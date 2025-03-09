@@ -2,6 +2,7 @@ package com.bidforsure.tools.utils;
 
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
 import java.util.HashMap;
@@ -86,5 +87,17 @@ public class ResponseModel {
 
     public static ResponseEntity<Object> deleted() {
         return new ResponseEntity<>(HttpStatus.ACCEPTED);
+    }
+
+    /**
+     * Send Media in Original format
+     *
+     * @param fileData  - original file data in byte
+     * @param fileType- type of the file like jpeg, jpg, pdf etc
+     * @return file as original format
+     * @author mayankjyotiverma
+     */
+    public static ResponseEntity<Object> sendMedia(byte[] fileData, String fileType) {
+        return ResponseEntity.status(HttpStatus.OK).contentType(MediaType.valueOf(fileType)).body(FileUtils.decompressFile(fileData));
     }
 }
