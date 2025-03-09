@@ -1,10 +1,14 @@
 package com.bidforsure.tools.users.controllers;
 
+import com.bidforsure.tools.users.models.User;
+import com.bidforsure.tools.users.models.UserRegistrationModel;
+import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.services.UserService;
+import com.bidforsure.tools.utils.ResponseModel;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @CrossOrigin
@@ -12,4 +16,22 @@ import org.springframework.web.bind.annotation.RestController;
 @AllArgsConstructor
 public class UserController {
     private UserService userService;
+
+    // ------------------Admin--------------------------------------
+    @PostMapping("admin")
+    public ResponseEntity<?> createAdmin(@RequestBody @Valid UserRegistrationModel userRegistrationModel) {
+        User user = this.userService.userByEmail(userRegistrationModel.getEmail()); // find the existing user with
+        if (user != null) {
+            return ResponseModel.error("Admin already exist with this user");
+        } else {
+            User newUser = new User();
+            newUser.setEmail(userRegistrationModel.getEmail());
+            newUser.setPhoneNumber(userRegistrationModel.getPhoneNumber());
+            newUser.setFullName(userRegistrationModel.getFullName());
+            newUser.setPassword(userRegistrationModel.getPassword());
+            newUser.setRole(UserRole.ADMIN);
+            this.userService.createUser(newUser);
+            return ResponseModel.created("Admin created successfully");
+        }
+    }
 }

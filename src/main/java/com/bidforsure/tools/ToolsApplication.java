@@ -17,14 +17,15 @@ public class ToolsApplication extends SpringBootServletInitializer {
 	public static void main(String[] args) {
 		SpringApplication.run(ToolsApplication.class, args);
 	}
-	@Bean
-	ModelMapper modelMapper() {
-		return new ModelMapper();
-	}
+
 	@Override
 	protected SpringApplicationBuilder configure(SpringApplicationBuilder builder) {
 		// TODO Auto-generated method stub
 		return builder.sources(ToolsApplication.class);
+	}
+	@Bean
+	ModelMapper modelMapper() {
+		return new ModelMapper();
 	}
 	@Bean
 	WebMvcConfigurer corsConfigurer() {

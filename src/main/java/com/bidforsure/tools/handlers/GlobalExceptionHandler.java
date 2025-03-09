@@ -23,7 +23,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Object> httpMessageNotReadableException(HttpMessageNotReadableException ex) {
-        log.error("HttpMessageNotReadableException");
+//        log.error("HttpMessageNotReadableException");
         InvalidFormatException invalidFormatException = (InvalidFormatException) ex.getCause();    // Extract the problematic value
         Object invalidValue = invalidFormatException.getValue();    // Build a meaningful error message
         String errorMessage = String.format("Invalid value for %s', '%s' should be in '%s' type", invalidValue, invalidValue, invalidFormatException.getTargetType().getSimpleName());
@@ -38,7 +38,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Object> handleValidationExceptions(MethodArgumentNotValidException ex) {
-        log.error("MethodArgumentNotValidException");
+//        log.error("MethodArgumentNotValidException");
         Map<String, String> errors = new HashMap<>();
         ex.getBindingResult().getAllErrors().forEach(error -> {
             String fieldName = ((FieldError) error).getField();
@@ -55,7 +55,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(value = DataIntegrityViolationException.class)
     public ResponseEntity<Object> dataIntegrityViolationException(DataIntegrityViolationException e) {
-        log.error("DataIntegrityViolationException");
+//        log.error("DataIntegrityViolationException");
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("status", "fail");
         if (e.getMessage().contains("Duplicate entry")) {
@@ -72,7 +72,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(value = RuntimeException.class)
     public ResponseEntity<Object> runTimeException(RuntimeException ex) {
-        log.error("RuntimeException {}", String.valueOf(ex));
+//        log.error("RuntimeException {}", String.valueOf(ex));
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("status", "fail");
         body.put("message", "Something went wrong");
@@ -82,8 +82,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(value = Exception.class)
     public ResponseEntity<Object> globalException(Exception ex) {
-        log.error("globalException ");
-        log.error(String.valueOf(ex));
+//        log.error("globalException ");
+//        log.error(String.valueOf(ex));
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("status", "fail");
         body.put("message", "Something went wrong");
