@@ -40,10 +40,17 @@ public class CategoryController {
         Page<Category> getAllCategory = this.categoryService.searchCategory(searchRequest);
         return ResponseModel.success("Category List", getAllCategory);
     }
+
     @GetMapping("icon/{categoryId}")
     ResponseEntity<?> getCategoryIcon(@PathVariable long categoryId) {
         Category category = this.categoryService.getById(categoryId);
-        return ResponseModel.sendMedia(category.getFile(),category.getFileType());
+        return ResponseModel.sendMedia(category.getFile(), category.getFileType());
+    }
+
+    @DeleteMapping("{categoryId}")
+    ResponseEntity<?> deleteCategory(@PathVariable long categoryId) {
+        this.categoryService.deleteCategory(categoryId);
+        return ResponseModel.deleted();
     }
 
 }

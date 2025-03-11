@@ -56,4 +56,9 @@ public class CategoryServiceImpl implements CategoryService {
     public Category getById(long categoryId) {
         return this.categoryRepo.findById(categoryId).orElse(null);
     }
+
+    @Override
+    public void deleteCategory(long categoryId) {
+        this.categoryRepo.deleteById(categoryId);
+    }
 }

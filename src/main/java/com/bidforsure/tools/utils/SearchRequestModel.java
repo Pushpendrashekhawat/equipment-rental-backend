@@ -13,7 +13,7 @@ import java.util.Date;
 @NoArgsConstructor
 public class SearchRequestModel {
     private int start =0;
-    private int size=50;
+    private int size=500;
 
     private String id ="";
 
@@ -22,14 +22,16 @@ public class SearchRequestModel {
 
     private String keyword="";
 
+    private long categoryId;
+
     public int getSize() {
-        if (size <1 || size >50)
-            return  50;
+        if (size <1 || size >500)
+            return  500;
         return size;
     }
 
     public void setSize(int size) {
-        if (size <1 || size >50) this.size = 50;
+        if (size <1 || size >500) this.size = 500;
         this.size = size;
     }
 }

@@ -13,4 +13,6 @@ public interface CategoryService {
     boolean addCategory(String categoryName, String categoryDesc, MultipartFile icon);
 
     Category getById(long categoryId);
+
+    void deleteCategory(long categoryId);
 }
