@@ -5,6 +5,7 @@ import com.bidforsure.tools.categories.repositories.CategoryRepo;
 import com.bidforsure.tools.utils.FileUtils;
 import com.bidforsure.tools.utils.SearchRequestModel;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -12,18 +13,20 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Objects;
 
 @Service
 @AllArgsConstructor
+@Slf4j
 public class CategoryServiceImpl implements CategoryService {
     private CategoryRepo categoryRepo;
 
     @Override
     public Category getByName(String categoryName) {
+        log.info("getByName {}",categoryName);
         return this.categoryRepo.findByCategoryName(categoryName);
     }
-
 
     @Override
     public Page<Category> searchCategory(SearchRequestModel searchRequest) {
@@ -60,5 +63,10 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public void deleteCategory(long categoryId) {
         this.categoryRepo.deleteById(categoryId);
+    }
+
+    @Override
+    public List<Category> getAll() {
+        return this.categoryRepo.findAll();
     }
 }

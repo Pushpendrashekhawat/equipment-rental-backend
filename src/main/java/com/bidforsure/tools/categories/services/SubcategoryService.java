@@ -5,6 +5,8 @@ import com.bidforsure.tools.utils.SearchRequestModel;
 import org.springframework.data.domain.Page;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 public interface SubcategoryService {
     Subcategory getByName(String subcategoryName);
 
@@ -15,4 +17,8 @@ public interface SubcategoryService {
     Subcategory getById(long subcategoryId);
 
     Page<Subcategory> getByCategory(SearchRequestModel searchRequest);
+
+    List<Subcategory> getAll();
+
+    List<Subcategory> getAllByCategory(long categoryId);
 }

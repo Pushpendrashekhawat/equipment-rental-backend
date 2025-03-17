@@ -5,6 +5,8 @@ import com.bidforsure.tools.utils.SearchRequestModel;
 import org.springframework.data.domain.Page;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 public interface CategoryService {
     Category getByName(String trim);
 
@@ -15,4 +17,6 @@ public interface CategoryService {
     Category getById(long categoryId);
 
     void deleteCategory(long categoryId);
+
+    List<Category> getAll();
 }
