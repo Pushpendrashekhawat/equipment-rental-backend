@@ -18,21 +18,21 @@ import lombok.Setter;
 public class Subcategory extends Tracker {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long subcategoryId;
+    private long id;
 
     @Column(nullable = false)
-    @Size(min = 3, max = 50, message = "Category name should contains 3-50 letters")
-    private String subcategoryName;
+    @Size(min = 3, max = 50, message = "Category name should contain 3-50 letters")
+    private String name;
 
     @Column(columnDefinition = "TEXT")
-    private String subcategoryDesc;
+    private String description;
 
-    private String fileName;
+    private String imageName;
 
     @JsonIgnore
-    private String fileType;
+    private String imageType;
     @JsonIgnore
-    private byte[] file;
+    private byte[] image;
 
     @ManyToOne
     @JoinColumn(name = "categoryId")

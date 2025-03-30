@@ -41,7 +41,7 @@ public class CategoryController {
         }
         else {
             log.info("Category failed to create");
-            return ResponseModel.error("Category not added");
+            return ResponseModel.error("Category creation failed");
         }
     }
 
@@ -62,7 +62,7 @@ public class CategoryController {
     @GetMapping("icon/{categoryId}")
     ResponseEntity<?> getCategoryIcon(@PathVariable long categoryId) {
         Category category = this.categoryService.getById(categoryId);
-        return ResponseModel.sendMedia(category.getFile(), category.getFileType());
+        return ResponseModel.sendMedia(category.getImage(), category.getImageType());
     }
 
     @DeleteMapping("{categoryId}")

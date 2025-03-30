@@ -25,28 +25,28 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public Category getByName(String categoryName) {
         log.info("getByName {}",categoryName);
-        return this.categoryRepo.findByCategoryName(categoryName);
+        return this.categoryRepo.findByName(categoryName);
     }
 
     @Override
     public Page<Category> searchCategory(SearchRequestModel searchRequest) {
         Pageable pageable = PageRequest.of(searchRequest.getStart(), searchRequest.getSize());
         if (searchRequest.getKeyword().isEmpty())
-            return this.categoryRepo.findAllByOrderByCategoryName(pageable);
+            return this.categoryRepo.findAllByOrderByName(pageable);
         else
-            return this.categoryRepo.findAllByCategoryNameContainingIgnoreCaseOrderByCategoryName(searchRequest.getKeyword(), pageable);
+            return this.categoryRepo.findAllByNameContainingIgnoreCaseOrderByName(searchRequest.getKeyword(), pageable);
     }
 
     @Override
     public boolean addCategory(String categoryName, String categoryDesc, MultipartFile icon) {
         try {
             Category newCategory = new Category();
-            newCategory.setCategoryName(categoryName.trim());
-            newCategory.setCategoryDesc(categoryDesc);
+            newCategory.setName(categoryName.trim());
+            newCategory.setDescription(categoryDesc);
             if (icon != null) {
-                newCategory.setFileName(categoryName + FileUtils.fileName(Objects.requireNonNull(icon.getOriginalFilename())));
-                newCategory.setFileType(icon.getContentType());
-                newCategory.setFile(FileUtils.compressFile(icon.getBytes()));
+                newCategory.setImageName(categoryName + FileUtils.fileName(Objects.requireNonNull(icon.getOriginalFilename())));
+                newCategory.setImageType(icon.getContentType());
+                newCategory.setImage(FileUtils.compressFile(icon.getBytes()));
             }
             this.categoryRepo.save(newCategory);
             return true;

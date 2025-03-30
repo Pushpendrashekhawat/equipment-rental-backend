@@ -23,19 +23,19 @@ public class SubcategoryServiceImpl implements SubcategoryService {
 
     @Override
     public Subcategory getByName(String subcategoryName) {
-        return this.subcategoryRepo.findBySubcategoryName(subcategoryName);
+        return this.subcategoryRepo.findByName(subcategoryName);
     }
 
     @Override
     public boolean addUpdate(String subcategoryName, String subcategoryDesc, long categoryId, MultipartFile icon) {
         try {
             Subcategory subcategory = new Subcategory();
-            subcategory.setSubcategoryName(subcategoryName.trim());
-            subcategory.setSubcategoryDesc(subcategoryDesc.trim());
+            subcategory.setName(subcategoryName.trim());
+            subcategory.setDescription(subcategoryDesc.trim());
             subcategory.setCategory(new Category(categoryId));
-            subcategory.setFileName("subcategory" + FileUtils.fileName(Objects.requireNonNull(icon.getOriginalFilename())));
-            subcategory.setFileType(icon.getContentType());
-            subcategory.setFile(FileUtils.compressFile(icon.getBytes()));
+            subcategory.setImageName("subcategory" + FileUtils.fileName(Objects.requireNonNull(icon.getOriginalFilename())));
+            subcategory.setImageType(icon.getContentType());
+            subcategory.setImage(FileUtils.compressFile(icon.getBytes()));
             this.subcategoryRepo.save(subcategory);
             return true;
         } catch (IOException e) {
@@ -49,7 +49,7 @@ public class SubcategoryServiceImpl implements SubcategoryService {
         if (searchRequest.getKeyword().isEmpty())
             return this.subcategoryRepo.findAll(pageable);
         else
-            return this.subcategoryRepo.findAllBySubcategoryNameContainingIgnoreCase(searchRequest.getKeyword(), pageable);
+            return this.subcategoryRepo.findAllByNameContainingIgnoreCase(searchRequest.getKeyword(), pageable);
     }
 
     @Override

@@ -6,9 +6,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface CategoryRepo extends JpaRepository<Category, Long> {
-    Category findByCategoryName(String categoryName);
+    Category findByName(String categoryName);
 
-    Page<Category> findAllByOrderByCategoryName(Pageable pageable);
+    Page<Category> findAllByOrderByName(Pageable pageable);
 
-    Page<Category> findAllByCategoryNameContainingIgnoreCaseOrderByCategoryName(String keyword, Pageable pageable);
+    Page<Category> findAllByNameContainingIgnoreCaseOrderByName(String keyword, Pageable pageable);
 }

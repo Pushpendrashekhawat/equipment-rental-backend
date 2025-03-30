@@ -61,7 +61,7 @@ public class SubcategoryController {
     @GetMapping("icon/{subcategoryId}")
     ResponseEntity<?> getCategoryIcon(@PathVariable long subcategoryId) {
         Subcategory subcategory = this.subcategoryService.getById(subcategoryId);
-        return ResponseModel.sendMedia(subcategory.getFile(), subcategory.getFileType());
+        return ResponseModel.sendMedia(subcategory.getImage(), subcategory.getImageType());
     }
 
     @PostMapping("byCategory")

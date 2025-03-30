@@ -20,27 +20,27 @@ import java.util.Set;
 public class Category extends Tracker {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long categoryId;
+    private long id;
 
     @Column(nullable = false)
-    @Size(min = 3, max = 50, message = "Category name should contains 3-50 letters")
-    private String categoryName;
+    @Size(min = 3, max = 50, message = "Category name should contain 3-50 letters")
+    private String name;
 
     @Column(columnDefinition = "TEXT")
-    private String categoryDesc;
+    private String description;
 
-    private String fileName;
+    private String imageName;
 
     @JsonIgnore
-    private String fileType;
+    private String imageType;
     @JsonIgnore
-    private byte[] file;
+    private byte[] image;
 
     @OneToMany(mappedBy = "category")
     @JsonManagedReference
     private Set<Subcategory> subcategories;
 
     public Category(long categoryId) {
-        this.categoryId = categoryId;
+        this.id = categoryId;
     }
 }
