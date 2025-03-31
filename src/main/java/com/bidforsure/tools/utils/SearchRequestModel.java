@@ -1,10 +1,12 @@
 package com.bidforsure.tools.utils;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.util.Date;
 
 @Getter
@@ -17,8 +19,10 @@ public class SearchRequestModel {
 
     private String id ="";
 
-    private Date dateFrom;
-    private Date dateTo;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd MMM yyyy")
+    private LocalDate dateFrom;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd MMM yyyy")
+    private LocalDate dateTo;
 
     private String keyword="";
 
@@ -34,4 +38,5 @@ public class SearchRequestModel {
         if (size <1 || size >500) this.size = 500;
         this.size = size;
     }
+
 }

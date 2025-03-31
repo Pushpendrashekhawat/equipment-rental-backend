@@ -8,13 +8,13 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 public interface SubcategoryService {
-    Subcategory getByName(String subcategoryName);
+    Subcategory getByName(String name);
 
-    boolean addUpdate(String subcategoryName, String subcategoryDesc, long categoryId, MultipartFile icon);
+    boolean addUpdate(String name, String description, long categoryId, MultipartFile image);
 
     Page<Subcategory> searchSubcategory(SearchRequestModel searchRequest);
 
-    Subcategory getById(long subcategoryId);
+    Subcategory getById(long id);
 
     Page<Subcategory> getByCategory(SearchRequestModel searchRequest);
 

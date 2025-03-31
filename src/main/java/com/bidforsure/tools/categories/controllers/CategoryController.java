@@ -26,15 +26,15 @@ public class CategoryController {
     private ModelMapper mapper;
 
     @PostMapping("add")
-    ResponseEntity<?> createCategory(@RequestParam String categoryName, @RequestParam String categoryDesc, @RequestParam MultipartFile icon) {
+    ResponseEntity<?> createCategory(@RequestParam String name, @RequestParam String description, @RequestParam MultipartFile image) {
         log.info("createCategory");
-        if (categoryName == null || categoryName.isEmpty())
+        if (name == null || name.isEmpty())
             return ResponseModel.error("Category Name should not be empty");
 
-        Category existingCategory = this.categoryService.getByName(categoryName.trim());
+        Category existingCategory = this.categoryService.getByName(name.trim());
         if (existingCategory != null)
             return ResponseModel.error("Category Name already existed");
-        boolean isAdded = this.categoryService.addCategory(categoryName, categoryDesc, icon);
+        boolean isAdded = this.categoryService.addCategory(name, description, image);
         if (isAdded){
             log.info("Category created successfully");
             return ResponseModel.created("Category created");

@@ -10,6 +10,6 @@ import lombok.Setter;
 @Setter
 @Getter
 public class CategoryModel {
-    private long categoryId;
-    private String categoryName;
+    private long id;
+    private String name;
 }

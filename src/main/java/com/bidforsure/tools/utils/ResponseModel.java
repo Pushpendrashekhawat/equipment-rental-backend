@@ -33,6 +33,14 @@ public class ResponseModel {
         data.put("count", payload.size());
         return new ResponseEntity<>(data, HttpStatus.OK);
     }
+    public static ResponseEntity<Object> success(String message, Object payload) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("status", "success");
+        data.put("message", message);
+        data.put("data", payload);
+        data.put("count", 1);
+        return new ResponseEntity<>(data, HttpStatus.OK);
+    }
 
     public static ResponseEntity<Object> success(String message, Page<?> payload) {
         Map<String, Object> data = new HashMap<>();

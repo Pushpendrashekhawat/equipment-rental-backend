@@ -26,6 +26,7 @@ public class CategoryServiceImpl implements CategoryService {
     public Category getByName(String categoryName) {
         log.info("getByName {}",categoryName);
         return this.categoryRepo.findByName(categoryName);
+
     }
 
     @Override
@@ -38,15 +39,16 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
-    public boolean addCategory(String categoryName, String categoryDesc, MultipartFile icon) {
+    public boolean addCategory(String name, String description, MultipartFile image) {
         try {
             Category newCategory = new Category();
-            newCategory.setName(categoryName.trim());
-            newCategory.setDescription(categoryDesc);
-            if (icon != null) {
-                newCategory.setImageName(categoryName + FileUtils.fileName(Objects.requireNonNull(icon.getOriginalFilename())));
-                newCategory.setImageType(icon.getContentType());
-                newCategory.setImage(FileUtils.compressFile(icon.getBytes()));
+
+            newCategory.setName(name.trim());
+            newCategory.setDescription(description);
+            if (image != null) {
+                newCategory.setImageName(name + FileUtils.fileName(Objects.requireNonNull(image.getOriginalFilename())));
+                newCategory.setImageType(image.getContentType());
+                newCategory.setImage(FileUtils.compressFile(image.getBytes()));
             }
             this.categoryRepo.save(newCategory);
             return true;

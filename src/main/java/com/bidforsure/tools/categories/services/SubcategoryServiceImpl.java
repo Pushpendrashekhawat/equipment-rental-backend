@@ -21,21 +21,21 @@ import java.util.Objects;
 public class SubcategoryServiceImpl implements SubcategoryService {
     private SubcategoryRepo subcategoryRepo;
 
-    @Override
-    public Subcategory getByName(String subcategoryName) {
-        return this.subcategoryRepo.findByName(subcategoryName);
+
+    public Subcategory getByName(String name) {
+        return this.subcategoryRepo.findByName(name);
     }
 
     @Override
-    public boolean addUpdate(String subcategoryName, String subcategoryDesc, long categoryId, MultipartFile icon) {
+    public boolean addUpdate(String name, String description, long categoryId, MultipartFile image) {
         try {
             Subcategory subcategory = new Subcategory();
-            subcategory.setName(subcategoryName.trim());
-            subcategory.setDescription(subcategoryDesc.trim());
+            subcategory.setName(name.trim());
+            subcategory.setDescription(description.trim());
             subcategory.setCategory(new Category(categoryId));
-            subcategory.setImageName("subcategory" + FileUtils.fileName(Objects.requireNonNull(icon.getOriginalFilename())));
-            subcategory.setImageType(icon.getContentType());
-            subcategory.setImage(FileUtils.compressFile(icon.getBytes()));
+            subcategory.setImageName("subcategory" + FileUtils.fileName(Objects.requireNonNull(image.getOriginalFilename())));
+            subcategory.setImageType(image.getContentType());
+            subcategory.setImage(FileUtils.compressFile(image.getBytes()));
             this.subcategoryRepo.save(subcategory);
             return true;
         } catch (IOException e) {

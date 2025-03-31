@@ -24,20 +24,20 @@ public class SubcategoryController {
     private ModelMapper mapper;
 
     @PostMapping("add")
-    ResponseEntity<?> createSubcategory(@RequestParam String subcategoryName, @RequestParam String subcategoryDesc, @RequestParam long categoryId, @RequestParam MultipartFile icon) {
-        if (subcategoryName == null || subcategoryName.isEmpty())
-            return ResponseModel.error("Category Name should not be empty");
+    ResponseEntity<?> createSubcategory(@RequestParam String name, @RequestParam String description, @RequestParam long categoryId, @RequestParam MultipartFile image) {
+        if (name == null || name.isEmpty())
+            return ResponseModel.error("Name should not be empty");
         if (categoryId < 1)
-            return ResponseModel.error("CategoryId should not be empty");
+            return ResponseModel.error("Id should not be empty");
 
-        Subcategory existingSubcategory = this.subcategoryService.getByName(subcategoryName);
+        Subcategory existingSubcategory = this.subcategoryService.getByName(name);
         if (existingSubcategory != null)
             return ResponseModel.error("Subcategory Name already existed");
-        boolean isAdded = this.subcategoryService.addUpdate(subcategoryName, subcategoryDesc, categoryId, icon);
+        boolean isAdded = this.subcategoryService.addUpdate(name, description, categoryId, image);
         if (isAdded)
-            return ResponseModel.created("Category created");
+            return ResponseModel.created("Subcategory created");
         else
-            return ResponseModel.error("Category not added");
+            return ResponseModel.error("Subcategory not added");
     }
 
     @PostMapping("list")

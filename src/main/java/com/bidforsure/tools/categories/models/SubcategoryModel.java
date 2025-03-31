@@ -11,11 +11,11 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class SubcategoryModel {
-    private long subcategoryId;
-    private String subcategoryName;
+    private long id;
+    private String name;
 
     @JsonProperty("categoryId")
-    private long categoryCategoryId;
+    private long categoryId;
     @JsonProperty("categoryName")
-    private String categoryCategoryName;
+    private String categoryName;
 }

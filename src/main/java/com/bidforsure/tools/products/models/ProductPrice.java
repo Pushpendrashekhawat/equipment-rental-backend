@@ -1,0 +1,38 @@
+package com.bidforsure.tools.products.models;
+
+import com.bidforsure.tools.settings.models.City;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.List;
+
+@Setter
+@Getter
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity
+public class ProductPrice {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long ProductPriceId;
+
+    private int amount;
+
+    @ManyToOne
+    @JoinColumn(name = "cityId")
+    private City city;
+
+    private int amountDaily;
+    private int amountWeekly;
+    private int amountMonthly;
+
+    @ManyToOne
+    @JoinColumn(name = "variantId")
+    @JsonIgnore
+    private Variants variant;
+}

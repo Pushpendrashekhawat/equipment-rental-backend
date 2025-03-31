@@ -1,5 +1,6 @@
 package com.bidforsure.tools.categories.models;
 
+import com.bidforsure.tools.products.models.Product;
 import com.bidforsure.tools.utils.Tracker;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIncludeProperties;
@@ -9,6 +10,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.List;
 
 @Setter
 @Getter
@@ -21,7 +24,9 @@ public class Subcategory extends Tracker {
     private long id;
 
     @Column(nullable = false)
+
     @Size(min = 3, max = 50, message = "Category name should contain 3-50 letters")
+
     private String name;
 
     @Column(columnDefinition = "TEXT")
@@ -36,6 +41,14 @@ public class Subcategory extends Tracker {
 
     @ManyToOne
     @JoinColumn(name = "categoryId")
-    @JsonIncludeProperties({"categoryId","categoryName"})
+    @JsonIncludeProperties({"categoryId", "categoryName"})
     private Category category;
+
+    @ManyToMany(mappedBy = "subcategories")
+    @JsonIgnore
+    private List<Product> products;
+
+    public Subcategory(Long val) {
+        this.id = val;
+    }
 }
