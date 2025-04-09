@@ -1,5 +1,6 @@
 package com.bidforsure.tools.products.models;
 
+import com.bidforsure.tools.utils.Tracker;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -8,13 +9,15 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.List;
+import java.util.Set;
 
 @Setter
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-public class Variants {
+@Table(name = "productVariants")
+public class Variants extends Tracker {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,8 +34,8 @@ public class Variants {
 
     private int generalPrice;
 
-    @OneToMany(mappedBy = "variants", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<VariantImages> variantsImages;
+    private long primaryImage;
+    private Set<Long> secondaryImagesId;
 
     @OneToMany(mappedBy = "variant", cascade = CascadeType.ALL,orphanRemoval = true)
     private List<ProductPrice> prices;
@@ -43,4 +46,7 @@ public class Variants {
     @JsonIgnore
     private Product product;
 
+    public Variants(long variantId) {
+        this.variantId = variantId;
+    }
 }

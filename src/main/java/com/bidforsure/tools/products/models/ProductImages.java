@@ -1,6 +1,7 @@
 package com.bidforsure.tools.products.models;
 
 import com.bidforsure.tools.enums.ProductsImageType;
+import com.bidforsure.tools.utils.Tracker;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -13,7 +14,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-public class ProductImages {
+public class ProductImages extends Tracker {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,10 +26,4 @@ public class ProductImages {
     @JsonIgnore
     private byte[] image;
 
-    private ProductsImageType productImageType;
-
-    @ManyToOne
-    @JoinColumn(name = "productId")
-    @JsonIgnore
-    private Product product;
 }

@@ -2,18 +2,20 @@ package com.bidforsure.tools.products.models;
 
 import com.bidforsure.tools.categories.models.Category;
 import com.bidforsure.tools.categories.models.Subcategory;
+import com.bidforsure.tools.utils.Tracker;
 import com.fasterxml.jackson.annotation.JsonIncludeProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.List;
+import java.util.Set;
 
 @Setter
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-public class Product {
+public class Product extends Tracker {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
@@ -33,8 +35,8 @@ public class Product {
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL,orphanRemoval = true)
     private List<Variants> variants;
 
-    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<ProductImages> productImages;
+    private long primaryImage;
+    private Set<Long> secondaryImagesId;
 
     @ManyToMany
     @JoinTable(name = "projectCategory",joinColumns = @JoinColumn(name = "productId"),
@@ -48,4 +50,7 @@ public class Product {
     @JsonIncludeProperties({"id", "name"})
     private List<Subcategory> subcategories;
 
+    public Product(long id) {
+        this.id = id;
+    }
 }

@@ -32,7 +32,7 @@ public class AddProductModel {
         private String shortDescription;
         private String additionalSpecs;
         private String primaryImage;
-        private String secondaryImageName;
+        private List<String> secondaryImageName;
         private List<PriceList> priceList;
         private int generalPrice;
 

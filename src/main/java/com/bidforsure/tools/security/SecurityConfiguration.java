@@ -41,6 +41,8 @@ public class SecurityConfiguration {
         String[] urlPermitsAll = {"/login", // to generate the token -> entry in the project
                 "user/admin", // Create admin
                 "*/icon/*", // all icons
+                "*/productImage/*", // productImages
+                "*/variantImage/*", // variantImage
                 "*/list",
                 "*/all",
                 "*/byCategory",
