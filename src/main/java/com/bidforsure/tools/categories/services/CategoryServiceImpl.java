@@ -71,4 +71,9 @@ public class CategoryServiceImpl implements CategoryService {
         Pageable pageable = PageRequest.of(start,size);
         return this.categoryRepo.findAll(pageable);
     }
+
+    @Override
+    public void update(Category category) {
+        this.categoryRepo.save(category);
+    }
 }

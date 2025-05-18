@@ -41,6 +41,7 @@ public class Category extends Tracker {
 
     @OneToMany(mappedBy = "category")
     @JsonManagedReference
+    @JsonIgnore
     private Set<Subcategory> subcategories;
 
 

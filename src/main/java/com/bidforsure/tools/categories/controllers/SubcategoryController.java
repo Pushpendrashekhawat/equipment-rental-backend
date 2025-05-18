@@ -1,8 +1,10 @@
 package com.bidforsure.tools.categories.controllers;
 
+import com.bidforsure.tools.categories.models.Category;
 import com.bidforsure.tools.categories.models.Subcategory;
 import com.bidforsure.tools.categories.models.SubcategoryModel;
 import com.bidforsure.tools.categories.services.SubcategoryService;
+import com.bidforsure.tools.utils.FileUtils;
 import com.bidforsure.tools.utils.ResponseModel;
 import com.bidforsure.tools.utils.SearchRequestModel;
 import lombok.AllArgsConstructor;
@@ -13,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 @RestController
@@ -40,6 +43,37 @@ public class SubcategoryController {
             return ResponseModel.error("Subcategory not added");
     }
 
+    @PutMapping("update")
+    ResponseEntity<?> updateSubcategory(@RequestParam long id,@RequestParam String name, @RequestParam String description, @RequestParam long categoryId, @RequestParam(required = false) MultipartFile image) {
+
+        if (id <1 )
+            return ResponseModel.error("Id should not be empty");
+        if (name == null || name.isEmpty())
+            return ResponseModel.error("Name should not be empty");
+        if (categoryId < 1)
+            return ResponseModel.error("Id should not be empty");
+
+        Subcategory existingSubcategory = this.subcategoryService.getById(id);
+        if (existingSubcategory == null)
+            return ResponseModel.error("Subcategory not found");
+
+        existingSubcategory.setName(name);
+        existingSubcategory.setDescription(description);
+        existingSubcategory.setCategory(new Category(categoryId));
+        try {
+            if (image != null) {
+                existingSubcategory.setImage(FileUtils.compressFile(image.getBytes()));
+                existingSubcategory.setImageType(image.getContentType());
+                existingSubcategory.setImageName(image.getName());
+            }
+        } catch (IOException e) {
+            return ResponseModel.error("image error");
+        }
+        this.subcategoryService.update(existingSubcategory);
+        return ResponseModel.success("Subcategory updated successfully");
+    }
+
+
     @PostMapping("list")
     ResponseEntity<?> getSubcategoryList(@RequestBody(required = false) SearchRequestModel searchRequest) {
         Page<Subcategory> getAllCategory = this.subcategoryService.searchSubcategory(searchRequest);
@@ -47,17 +81,25 @@ public class SubcategoryController {
     }
     @GetMapping("all")
     ResponseEntity<?> getAllSubcategoryList(@RequestParam int start, @RequestParam int size) {
-        Page<Subcategory> getAllCategory = this.subcategoryService.getAll(start,size);
-        Page<SubcategoryModel> allCategory = this.mapper.map(getAllCategory, new TypeToken<Page<SubcategoryModel>>(){}.getType());
-        return ResponseModel.success("Subcategory List", allCategory);
+        Page<Subcategory> getAllSubcategory = this.subcategoryService.getAll(start,size);
+        List<SubcategoryModel> allSubcategory = this.mapper.map(getAllSubcategory.getContent(), new TypeToken<List<SubcategoryModel>>(){}.getType());
+        return ResponseModel.success("Subcategory List", allSubcategory, getAllSubcategory);
     }
     @GetMapping("byCategory/all/{categoryId}")
     ResponseEntity<?> getAllSubcategoryList(@PathVariable long categoryId, @RequestParam int start, @RequestParam int size) {
-        Page<Subcategory> getAllCategory = this.subcategoryService.getAllByCategory(categoryId, start,size);
-        Page<SubcategoryModel> allCategoryWiseSubcategory = this.mapper.map(getAllCategory, new TypeToken<Page<SubcategoryModel>>(){}.getType());
-        return ResponseModel.success("Subcategory List", allCategoryWiseSubcategory);
+        Page<Subcategory> getAllSubcategory = this.subcategoryService.getAllByCategory(categoryId, start,size);
+        List<SubcategoryModel> allSubcategoryWiseSubcategory = this.mapper.map(getAllSubcategory.getContent(), new TypeToken<List<SubcategoryModel>>(){}.getType());
+        return ResponseModel.success("Subcategory List", allSubcategoryWiseSubcategory, getAllSubcategory);
     }
-
+    @PutMapping("changeStatus/{subcategoryId}")
+    ResponseEntity<?> changeStatusCategoryIcon(@PathVariable long subcategoryId) {
+        Subcategory subcategory = this.subcategoryService.getById(subcategoryId);
+        if (subcategory == null)
+            return ResponseModel.error("Category not found");
+        subcategory.setStatus(!subcategory.isStatus());
+        this.subcategoryService.update(subcategory);
+        return ResponseModel.success("Subcategory "+ (subcategory.isStatus()? " enabled" : " Disabled"));
+    }
     @GetMapping("icon/{subcategoryId}")
     ResponseEntity<?> getCategoryIcon(@PathVariable long subcategoryId) {
         Subcategory subcategory = this.subcategoryService.getById(subcategoryId);
@@ -69,4 +111,12 @@ public class SubcategoryController {
         Page<Subcategory> subcategory = this.subcategoryService.getByCategory(searchRequest);
         return ResponseModel.success("Subcategory by category", subcategory);
     }
+
+    @DeleteMapping("{subcategoryId}")
+    ResponseEntity<?> deleteCategory(@PathVariable long subcategoryId) {
+        this.subcategoryService.deleteCategory(subcategoryId);
+        return ResponseModel.deleted();
+    }
+
+
 }

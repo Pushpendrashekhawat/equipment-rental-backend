@@ -38,4 +38,6 @@ public abstract class Tracker {
     @LastModifiedBy
     @Column(nullable = false)
     private String modifiedBy;
+
+    private boolean status = true;
 }

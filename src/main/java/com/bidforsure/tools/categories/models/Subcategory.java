@@ -41,7 +41,7 @@ public class Subcategory extends Tracker {
 
     @ManyToOne
     @JoinColumn(name = "categoryId")
-    @JsonIncludeProperties({"categoryId", "categoryName"})
+    @JsonIncludeProperties({"id", "name"})
     private Category category;
 
     @ManyToMany(mappedBy = "subcategories")

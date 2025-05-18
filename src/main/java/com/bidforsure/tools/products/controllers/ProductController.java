@@ -39,7 +39,7 @@ public class ProductController {
     public ResponseEntity<?> addProduct(@RequestParam String name,
                                         @RequestParam String description,
                                         @RequestParam String shortDescription,
-                                        @RequestParam Map<String, String> additionalDescription,
+                                        @RequestParam String additionalDescription,
                                         @RequestParam List<ProductPrice> prices,
                                         @RequestParam Set<Long> categories,
                                         @RequestParam Set<Long> subcategories,

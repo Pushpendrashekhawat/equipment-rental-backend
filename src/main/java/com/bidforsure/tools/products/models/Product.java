@@ -30,7 +30,7 @@ public class Product extends Tracker {
     private String shortDescription;
 
     @Column(columnDefinition = "TEXT")
-    private Map<String,String> additionalDescription;
+    private String additionalDescription;
 
    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL,orphanRemoval = true)
    private List<ProductImages> images;

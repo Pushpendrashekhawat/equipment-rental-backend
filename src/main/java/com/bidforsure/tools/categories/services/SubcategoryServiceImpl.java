@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.List;
 import java.util.Objects;
 
 @Service
@@ -73,5 +72,15 @@ public class SubcategoryServiceImpl implements SubcategoryService {
     public Page<Subcategory> getAllByCategory(long categoryId,int start, int size) {
         Pageable pageable = PageRequest.of(start,size);
         return this.subcategoryRepo.findAllByCategory(new Category(categoryId), pageable);
+    }
+
+    @Override
+    public void deleteCategory(long subcategoryId) {
+        this.subcategoryRepo.deleteById(subcategoryId);
+    }
+
+    @Override
+    public void update(Subcategory subcategory) {
+        this.subcategoryRepo.save(subcategory);
     }
 }

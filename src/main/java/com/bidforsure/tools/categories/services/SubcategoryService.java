@@ -21,4 +21,8 @@ public interface SubcategoryService {
     Page<Subcategory> getAll(int start, int size);
 
     Page<Subcategory> getAllByCategory(long categoryId,int start, int size);
+
+    void deleteCategory(long subcategoryId);
+
+    void update(Subcategory subcategory);
 }

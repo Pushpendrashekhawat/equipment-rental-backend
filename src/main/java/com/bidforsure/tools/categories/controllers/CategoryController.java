@@ -3,6 +3,7 @@ package com.bidforsure.tools.categories.controllers;
 import com.bidforsure.tools.categories.models.Category;
 import com.bidforsure.tools.categories.models.CategoryModel;
 import com.bidforsure.tools.categories.services.CategoryService;
+import com.bidforsure.tools.utils.FileUtils;
 import com.bidforsure.tools.utils.ResponseModel;
 import com.bidforsure.tools.utils.SearchRequestModel;
 import lombok.AllArgsConstructor;
@@ -13,6 +14,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.util.List;
 
 @RestController
 @CrossOrigin
@@ -42,18 +46,51 @@ public class CategoryController {
         }
     }
 
+    @PutMapping("update")
+    ResponseEntity<?> updateCategory(@RequestParam long id,@RequestParam String name, @RequestParam String description, @RequestParam(required = false) MultipartFile image) {{
+        Category category = this.categoryService.getById(id);
+        if (category == null)
+            return ResponseModel.error("Category not found");
+        if (name == null || name.isEmpty())
+            return ResponseModel.error("Category Name should not be empty");
+        category.setName(name);
+        category.setDescription(description);
+        try {
+            if (image != null) {
+                category.setImage(FileUtils.compressFile(image.getBytes()));
+                category.setImageType(image.getContentType());
+                category.setImageName(image.getName());
+            }
+        } catch (IOException e) {
+            return ResponseModel.error("image error");
+        }
+        this.categoryService.update(category);
+        return ResponseModel.success("Category updated successfully");
+
+    }}
+
     @PostMapping("list")
     ResponseEntity<?> getCategoryList(@RequestBody(required = false) SearchRequestModel searchRequest) {
         Page<Category> getAllCategory = this.categoryService.searchCategory(searchRequest);
         return ResponseModel.success("Category List", getAllCategory);
     }
 
+    @PutMapping("changeStatus/{categoryId}")
+    ResponseEntity<?> getCategoryList(@PathVariable long categoryId) {
+        Category category = this.categoryService.getById(categoryId);
+        if (category == null)
+            return ResponseModel.error("Category not found");
+        category.setStatus(!category.isStatus());
+        this.categoryService.update(category);
+        return ResponseModel.success("Category "+ (category.isStatus()? " enabled" : " Disabled"));
+    }
+
     @GetMapping("all")
     ResponseEntity<?> getAllCategoryList(@RequestParam int start, @RequestParam int size) {
         Page<Category> getAllCategory = this.categoryService.getAll(start, size);
-        Page<CategoryModel> allCategoryLst = this.mapper.map(getAllCategory, new TypeToken<Page<CategoryModel>>() {
+        List<CategoryModel> allCategoryLst = this.mapper.map(getAllCategory.getContent(), new TypeToken<List<CategoryModel>>() {
         }.getType());
-        return ResponseModel.success("Category List", allCategoryLst);
+        return ResponseModel.success("Category List", allCategoryLst, getAllCategory);
     }
 
     @GetMapping("icon/{categoryId}")
