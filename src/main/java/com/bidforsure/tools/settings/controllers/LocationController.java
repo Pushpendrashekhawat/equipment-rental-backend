@@ -6,6 +6,7 @@ import com.bidforsure.tools.settings.services.LocationService;
 import com.bidforsure.tools.utils.ResponseModel;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -40,14 +41,14 @@ public class LocationController {
     }
 
     @GetMapping("cityList")
-    ResponseEntity<?> getAllCity() {
-        List<City> allCity = this.locationService.getAllCity();
+    ResponseEntity<?> getAllCity(@RequestParam int start, @RequestParam int size) {
+        Page<City> allCity = this.locationService.getAllCity(start,size);
         return ResponseModel.success("All cities", allCity);
     }
 
     @GetMapping("cityList/{stateId}")
-    ResponseEntity<?> getAllCityByState(@PathVariable long stateId) {
-        List<City> allCity = this.locationService.getAllCityByState(stateId);
+    ResponseEntity<?> getAllCityByState(@PathVariable long stateId,@RequestParam int start, @RequestParam int size) {
+        Page<City> allCity = this.locationService.getAllCityByState(stateId,start,size);
         return ResponseModel.success("All cities", allCity);
     }
 
@@ -64,8 +65,8 @@ public class LocationController {
     }
 
     @GetMapping("stateList")
-    ResponseEntity<?> getAllState() {
-        List<State> stateList = this.locationService.getAllState();
+    ResponseEntity<?> getAllState(@RequestParam int start, @RequestParam int size) {
+        Page<State> stateList = this.locationService.getAllState(start,size);
         return ResponseModel.success("All state", stateList);
     }
 }

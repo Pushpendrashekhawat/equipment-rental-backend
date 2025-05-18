@@ -18,5 +18,5 @@ public interface CategoryService {
 
     void deleteCategory(long categoryId);
 
-    List<Category> getAll();
+    Page<Category> getAll(int start, int size);
 }

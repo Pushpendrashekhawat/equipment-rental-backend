@@ -8,7 +8,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 
 @Setter
 @Getter
@@ -30,13 +30,13 @@ public class Product extends Tracker {
     private String shortDescription;
 
     @Column(columnDefinition = "TEXT")
-    private String additionalDescription;
+    private Map<String,String> additionalDescription;
+
+   @OneToMany(mappedBy = "product", cascade = CascadeType.ALL,orphanRemoval = true)
+   private List<ProductImages> images;
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL,orphanRemoval = true)
-    private List<Variants> variants;
-
-    private long primaryImage;
-    private Set<Long> secondaryImagesId;
+    private List<ProductPrice> prices;
 
     @ManyToMany
     @JoinTable(name = "projectCategory",joinColumns = @JoinColumn(name = "productId"),

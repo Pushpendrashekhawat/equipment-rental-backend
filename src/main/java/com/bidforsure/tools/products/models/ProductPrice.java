@@ -35,7 +35,7 @@ public class ProductPrice extends Tracker {
     private int amountMonthly;
 
     @ManyToOne
-    @JoinColumn(name = "variantId")
+    @JoinColumn(name = "projectId")
     @JsonIgnore
-    private Variants variant;
+    private Product product;
 }

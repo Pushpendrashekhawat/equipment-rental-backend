@@ -19,11 +19,14 @@ public class ProductImages extends Tracker {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long productImageId;
-
+    private ProductsImageType productsImageType;
     private String imageName;
     @JsonIgnore
-    private String imageType;
+    private String imageContentType;
     @JsonIgnore
     private byte[] image;
+
+    @ManyToOne(cascade = CascadeType.MERGE)
+    private Product product;
 
 }

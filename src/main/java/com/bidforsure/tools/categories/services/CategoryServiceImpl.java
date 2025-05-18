@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.List;
 import java.util.Objects;
 
 @Service
@@ -68,7 +67,8 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
-    public List<Category> getAll() {
-        return this.categoryRepo.findAll();
+    public Page<Category> getAll(int start, int size) {
+        Pageable pageable = PageRequest.of(start,size);
+        return this.categoryRepo.findAll(pageable);
     }
 }

@@ -6,6 +6,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.data.domain.Page;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -14,13 +16,13 @@ public interface LocationService {
 
     void addNewCity(City city);
 
-    List<City> getAllCity();
+    Page<City> getAllCity(int start, int size);
 
     State getStateByName(String name);
 
     void addNewState(State state);
 
-    List<State> getAllState();
+    Page<State> getAllState(int start, int size);
 
-    List<City> getAllCityByState(long stateId);
+    Page<City> getAllCityByState(long stateId,int start, int size);
 }

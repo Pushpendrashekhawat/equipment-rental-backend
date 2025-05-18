@@ -18,7 +18,7 @@ public interface SubcategoryService {
 
     Page<Subcategory> getByCategory(SearchRequestModel searchRequest);
 
-    List<Subcategory> getAll();
+    Page<Subcategory> getAll(int start, int size);
 
-    List<Subcategory> getAllByCategory(long categoryId);
+    Page<Subcategory> getAllByCategory(long categoryId,int start, int size);
 }

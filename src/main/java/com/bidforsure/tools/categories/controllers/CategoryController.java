@@ -14,8 +14,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
-
 @RestController
 @CrossOrigin
 @RequestMapping("category")
@@ -35,11 +33,10 @@ public class CategoryController {
         if (existingCategory != null)
             return ResponseModel.error("Category Name already existed");
         boolean isAdded = this.categoryService.addCategory(name, description, image);
-        if (isAdded){
+        if (isAdded) {
             log.info("Category created successfully");
             return ResponseModel.created("Category created");
-        }
-        else {
+        } else {
             log.info("Category failed to create");
             return ResponseModel.error("Category creation failed");
         }
@@ -52,9 +49,9 @@ public class CategoryController {
     }
 
     @GetMapping("all")
-    ResponseEntity<?> getAllCategoryList() {
-        List<Category> getAllCategory = this.categoryService.getAll();
-        List<CategoryModel> allCategoryLst = this.mapper.map(getAllCategory, new TypeToken<List<CategoryModel>>() {
+    ResponseEntity<?> getAllCategoryList(@RequestParam int start, @RequestParam int size) {
+        Page<Category> getAllCategory = this.categoryService.getAll(start, size);
+        Page<CategoryModel> allCategoryLst = this.mapper.map(getAllCategory, new TypeToken<Page<CategoryModel>>() {
         }.getType());
         return ResponseModel.success("Category List", allCategoryLst);
     }

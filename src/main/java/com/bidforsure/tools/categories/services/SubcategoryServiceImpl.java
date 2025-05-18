@@ -64,12 +64,14 @@ public class SubcategoryServiceImpl implements SubcategoryService {
     }
 
     @Override
-    public List<Subcategory> getAll() {
-        return this.subcategoryRepo.findAll();
+    public Page<Subcategory> getAll(int start, int size) {
+        Pageable pageable = PageRequest.of(start,size);
+        return this.subcategoryRepo.findAll(pageable);
     }
 
     @Override
-    public List<Subcategory> getAllByCategory(long categoryId) {
-        return this.subcategoryRepo.findAllByCategory(new Category(categoryId));
+    public Page<Subcategory> getAllByCategory(long categoryId,int start, int size) {
+        Pageable pageable = PageRequest.of(start,size);
+        return this.subcategoryRepo.findAllByCategory(new Category(categoryId), pageable);
     }
 }

@@ -46,16 +46,16 @@ public class SubcategoryController {
         return ResponseModel.success("Subcategory List", getAllCategory);
     }
     @GetMapping("all")
-    ResponseEntity<?> getAllSubcategoryList() {
-        List<Subcategory> getAllCategory = this.subcategoryService.getAll();
-        List<SubcategoryModel> allCategory = this.mapper.map(getAllCategory, new TypeToken<List<SubcategoryModel>>(){}.getType());
+    ResponseEntity<?> getAllSubcategoryList(@RequestParam int start, @RequestParam int size) {
+        Page<Subcategory> getAllCategory = this.subcategoryService.getAll(start,size);
+        Page<SubcategoryModel> allCategory = this.mapper.map(getAllCategory, new TypeToken<Page<SubcategoryModel>>(){}.getType());
         return ResponseModel.success("Subcategory List", allCategory);
     }
     @GetMapping("byCategory/all/{categoryId}")
-    ResponseEntity<?> getAllSubcategoryList(@PathVariable long categoryId) {
-        List<Subcategory> getAllCategory = this.subcategoryService.getAllByCategory(categoryId);
-        List<SubcategoryModel> allCategory = this.mapper.map(getAllCategory, new TypeToken<List<SubcategoryModel>>(){}.getType());
-        return ResponseModel.success("Subcategory List", allCategory);
+    ResponseEntity<?> getAllSubcategoryList(@PathVariable long categoryId, @RequestParam int start, @RequestParam int size) {
+        Page<Subcategory> getAllCategory = this.subcategoryService.getAllByCategory(categoryId, start,size);
+        Page<SubcategoryModel> allCategoryWiseSubcategory = this.mapper.map(getAllCategory, new TypeToken<Page<SubcategoryModel>>(){}.getType());
+        return ResponseModel.success("Subcategory List", allCategoryWiseSubcategory);
     }
 
     @GetMapping("icon/{subcategoryId}")

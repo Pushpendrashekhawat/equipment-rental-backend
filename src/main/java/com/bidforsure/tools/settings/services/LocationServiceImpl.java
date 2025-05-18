@@ -5,7 +5,11 @@ import com.bidforsure.tools.settings.models.State;
 import com.bidforsure.tools.settings.repositories.CityRepository;
 import com.bidforsure.tools.settings.repositories.StateRepository;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -26,8 +30,9 @@ public class LocationServiceImpl implements LocationService {
     }
 
     @Override
-    public List<City> getAllCity() {
-        return this.cityRepository.findAll();
+    public Page<City> getAllCity(int start, int size) {
+        Pageable pageable = PageRequest.of(start,size);
+        return this.cityRepository.findAll(pageable);
     }
 
     @Override
@@ -41,12 +46,14 @@ public class LocationServiceImpl implements LocationService {
     }
 
     @Override
-    public List<State> getAllState() {
-        return this.stateRepository.findAll();
+    public Page<State> getAllState(int start, int size) {
+        Pageable pageable = PageRequest.of(start,size);
+        return this.stateRepository.findAll(pageable);
     }
 
     @Override
-    public List<City> getAllCityByState(long stateId) {
-        return this.cityRepository.findAllByState(new State(stateId));
+    public Page<City> getAllCityByState(long stateId,int start, int size) {
+        Pageable pageable = PageRequest.of(start,size);
+        return this.cityRepository.findAllByState(new State(stateId),pageable);
     }
 }

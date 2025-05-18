@@ -2,19 +2,23 @@ package com.bidforsure.tools.products.controllers;
 
 import com.bidforsure.tools.categories.models.Category;
 import com.bidforsure.tools.categories.models.Subcategory;
-import com.bidforsure.tools.products.models.*;
+import com.bidforsure.tools.enums.ProductsImageType;
+import com.bidforsure.tools.products.models.Product;
+import com.bidforsure.tools.products.models.ProductImages;
+import com.bidforsure.tools.products.models.ProductPrice;
 import com.bidforsure.tools.products.services.ProductServices;
-import com.bidforsure.tools.settings.models.City;
 import com.bidforsure.tools.utils.FileUtils;
 import com.bidforsure.tools.utils.ResponseModel;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @CrossOrigin
 @RestController
@@ -27,107 +31,64 @@ public class ProductController {
     /**
      * Add product all details in one with images
      *
-     * @param productDetails - product details with their variant and price
-     * @param prodPriImg     - product Primary Image
-     * @param proSecImg      - list of product secondary images
-     * @param variantImages  - list of all product Secondary image
+     * @param primaryImg - product Primary Image
+     * @param othersImg  - list of product secondary images
      * @return status doe 201 as created
      */
     @PostMapping("add")
-    public ResponseEntity<?> addProduct(@RequestParam String productDetails, @RequestParam MultipartFile prodPriImg, @RequestParam MultipartFile[] proSecImg, @RequestParam MultipartFile[] variantImages) {
+    public ResponseEntity<?> addProduct(@RequestParam String name,
+                                        @RequestParam String description,
+                                        @RequestParam String shortDescription,
+                                        @RequestParam Map<String, String> additionalDescription,
+                                        @RequestParam List<ProductPrice> prices,
+                                        @RequestParam Set<Long> categories,
+                                        @RequestParam Set<Long> subcategories,
+                                        @RequestParam MultipartFile primaryImg,
+                                        @RequestParam MultipartFile[] othersImg) {
         try {
-            ObjectMapper objectMapper = new ObjectMapper();
-            AddProductModel addProductModel = objectMapper.readValue(productDetails, new TypeReference<AddProductModel>() {
-            });
-
+            Product product = new Product();
             //------------productImage
             List<ProductImages> productImages = new ArrayList<>();
             // -- PrimaryImage ----
             ProductImages primaryImage = new ProductImages();
-            primaryImage.setImageName(prodPriImg.getOriginalFilename());
-            primaryImage.setImageType(prodPriImg.getContentType());
-            primaryImage.setImage(FileUtils.compressFile(prodPriImg.getBytes()));
+            primaryImage.setProductsImageType(ProductsImageType.MAIN);
+            primaryImage.setImageName(primaryImg.getOriginalFilename());
+            primaryImage.setImageContentType(primaryImg.getContentType());
+            primaryImage.setImage(FileUtils.compressFile(primaryImg.getBytes()));
             productImages.add(primaryImage);
-            for (MultipartFile item : proSecImg) {
+
+            for (MultipartFile item : othersImg) {
                 ProductImages secondaryImage = new ProductImages();
+                secondaryImage.setProductsImageType(ProductsImageType.SECONDARY);
                 secondaryImage.setImageName(item.getOriginalFilename());
-                secondaryImage.setImageType(item.getContentType());
+                secondaryImage.setImageContentType(item.getContentType());
                 secondaryImage.setImage(FileUtils.compressFile(item.getBytes()));
                 productImages.add(secondaryImage);
             }
-            List<ProductImages> savedImages = this.productServices.saveProductsImages(productImages);
-            Long primaryImageId = 0L;
-            Set<Long> secondaryImages = new HashSet<>();
-            for (ProductImages img : savedImages) {
-                if (img.getImageName().equalsIgnoreCase(addProductModel.getPrimaryImageName()))
-                    primaryImageId = img.getProductImageId();
-                else secondaryImages.add(img.getProductImageId());
-            }
-
-            List<VariantImages> savedVariantImages = this.productServices.saveVariantImages(variantImages);
-            Map<String, Long> variantImgMapped = new HashMap<>();
-            for (VariantImages item : savedVariantImages) {
-                variantImgMapped.put(item.getImageName(), item.getImageId());
-            }
-            // -- productImage ----
-
             // -----------product details
-            Product product = new Product();
-            product.setName(addProductModel.getName());
-            product.setDescription(addProductModel.getDescription());
-            product.setShortDescription(addProductModel.getShortDescription());
-            product.setAdditionalDescription(addProductModel.getAdditionalDescription());
-            product.setPrimaryImage(primaryImageId);
-            product.setSecondaryImagesId(secondaryImages);
-            // ---- ProductCategoryMap--------------
-            List<Category> categories = new ArrayList<>();
-            addProductModel.getCategories().forEach((val) -> {
-                categories.add(new Category(val));
-            });
-            product.setCategories(categories);
+            product.setName(name);
+            product.setDescription(description);
+            product.setShortDescription(shortDescription);
+            product.setAdditionalDescription(additionalDescription);
+            product.setImages(productImages);
 
-            List<Subcategory> subcategories = new ArrayList<>();
-            addProductModel.getSubcategories().forEach((val) -> {
-                subcategories.add(new Subcategory(val));
+            // ---- ProductCategoryMap--------------
+            List<Category> categoryList = new ArrayList<>();
+            categories.forEach((val) -> {
+                categoryList.add(new Category(val));
             });
-            product.setSubcategories(subcategories);
+            product.setCategories(categoryList);
+
+            List<Subcategory> subcategoyList = new ArrayList<>();
+            subcategories.forEach((val) -> {
+                subcategoyList.add(new Subcategory(val));
+            });
+            product.setSubcategories(subcategoyList);
             // ---- ProductCategoryMap--------------
 
+            // ------- Prices -------------
+            product.setPrices(prices);
             Product savedProduct = this.productServices.saveProduct(product);
-
-            // -------------Variant-------------
-            for (AddProductModel.VariantData item : addProductModel.getVariants()) {
-                Variants newVariant = new Variants();
-                newVariant.setName(item.getName());
-                newVariant.setDescription(item.getDescription());
-                newVariant.setShortDescription(item.getShortDescription());
-                newVariant.setAdditionalSpecs(item.getAdditionalSpecs());
-                newVariant.setGeneralPrice(item.getGeneralPrice());
-                newVariant.setProduct(savedProduct);
-                newVariant.setPrimaryImage(variantImgMapped.get(item.getPrimaryImage()));
-                Set<Long> secImg = new HashSet<>();
-                for (String img : item.getSecondaryImageName())
-                    secImg.add(variantImgMapped.get(img));
-                newVariant.setSecondaryImagesId(secImg);
-                Variants savedVariant = this.productServices.saveVariant(newVariant);
-                // ----product prices----
-                List<ProductPrice> productPriceList = new ArrayList<>();
-                for (AddProductModel.VariantData.PriceList priceItem : item.getPriceList()) {
-                    ProductPrice productPrice = new ProductPrice();
-                    productPrice.setCity(new City(priceItem.getCityId()));
-                    productPrice.setAmount(item.getGeneralPrice());
-                    productPrice.setAmountDaily(priceItem.getAmountDaily());
-                    productPrice.setAmountWeekly(priceItem.getAmountWeekly());
-                    productPrice.setAmountMonthly(priceItem.getAmountMonthly());
-                    productPrice.setVariant(savedVariant);
-                    productPriceList.add(productPrice);
-                }
-                List<ProductPrice> savedProductPricesList = this.productServices.saveProductPriceList(productPriceList);
-                newVariant.setPrices(savedProductPricesList);
-                // ----End product prices----
-            }
-            // -------------End Variant-------------
-
 
             return ResponseModel.created("Product added successfully");
         } catch (Exception e) {
@@ -156,63 +117,29 @@ public class ProductController {
     @GetMapping("productImage/{imageId}")
     ResponseEntity<?> getProductImage(@PathVariable long imageId) {
         ProductImages productImages = this.productServices.getProductImageById(imageId);
-        return ResponseModel.sendMedia(productImages.getImage(), productImages.getImageType());
+        return ResponseModel.sendMedia(productImages.getImage(), productImages.getImageContentType());
     }
 
-    /**
-     * Get Variant Images
-     *
-     * @param imageId variant image Id given as primaryImage or secondaryImage List
-     * @return image
-     */
-    @GetMapping("variantImage/{imageId}")
-    ResponseEntity<?> getVariantImage(@PathVariable long imageId) {
-        VariantImages variantImages = this.productServices.getVariantImageById(imageId);
-        return ResponseModel.sendMedia(variantImages.getImage(), variantImages.getImageType());
+    @DeleteMapping("productImage/{imageId}")
+    ResponseEntity<?> deleteProductImage(@PathVariable long imageId) {
+        Product existingProduct = this.productServices.getById(imageId);
+        if (existingProduct != null) {
+            return ResponseModel.error("product not found");
+        }
+        this.productServices.deleteProductImage(imageId);
+        return ResponseModel.deleted();
     }
 
-    /**
-     * Get All variants of a product
-     * @param productId productId
-     * @return
-     */
-    @GetMapping("variants/{productId}")
-    ResponseEntity<?> getVariantByProduct(@PathVariable long productId) {
-        List<Variants> variantsList = this.productServices.getVariantByProductId(productId);
-        return ResponseModel.success("Variant by productId", variantsList);
+    @GetMapping("category/{categoryId}")
+    ResponseEntity<?> getProductsListByCategoryId(@PathVariable long categoryId, @RequestParam int start, @RequestParam int size) {
+        Page<Product> productList = this.productServices.findAllByCategory(categoryId, start, size);
+        return ResponseModel.success("Categories products", productList);
     }
 
-    /**
-     * Specific Variant details by id
-     * @param variantId - variantId
-     * @return
-     */
-    @GetMapping("variantDetail/{variantId}")
-    ResponseEntity<?> getVariantDetailById(@PathVariable long variantId) {
-        Variants variant = this.productServices.getVariantId(variantId);
-        return ResponseModel.success("Variant by productId", variant);
-    }
-
-    /**
-     * Variant price List by variantId
-     * @param variantId - variant Id
-     * @return PriceList
-     */
-    @GetMapping("prices/{variantId}")
-    ResponseEntity<?> getVariantPriceByVariantId(@PathVariable long variantId) {
-        List<ProductPrice> pricesList = this.productServices.getPricesByVariantId(variantId);
-        return ResponseModel.success("Variant by productId", pricesList);
-    }
-
-    /**
-     * Get specific price Details by id
-     * @param priceId - priceId
-     * @return price details
-     */
-    @GetMapping("pricesDetail/{priceId}")
-    ResponseEntity<?> getVariantPriceDetailById(@PathVariable long priceId) {
-        ProductPrice productPrice = this.productServices.getPriceDetailId(priceId);
-        return ResponseModel.success("Variant by productId", productPrice);
+    @GetMapping("subcategory/{subcategoryId}")
+    ResponseEntity<?> getProductsListBySubcategoryId(@PathVariable long subcategoryId, @RequestParam int start, @RequestParam int size) {
+        Page<Product> productList = this.productServices.findAllBySubcategory(subcategoryId, start, size);
+        return ResponseModel.success("subcategories products", productList);
     }
 
 }

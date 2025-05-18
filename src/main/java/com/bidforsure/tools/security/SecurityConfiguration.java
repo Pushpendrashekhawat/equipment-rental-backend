@@ -47,7 +47,8 @@ public class SecurityConfiguration {
                 "*/all",
                 "*/byCategory",
                 "*/byCategory/all/*",
-                "*/byCategory/all/*"
+                "*/byCategory/all/*",
+                "/product/**"
         };
         http.cors(withDefaults()).csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(request -> request
