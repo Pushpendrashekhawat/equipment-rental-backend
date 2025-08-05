@@ -21,7 +21,7 @@ import java.util.List;
 public class ProductPrice extends Tracker {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long ProductPriceId;
+    private long productPriceId;
 
     private int amount;
 

@@ -3,12 +3,13 @@ package com.bidforsure.tools.products.models;
 import com.bidforsure.tools.categories.models.Category;
 import com.bidforsure.tools.categories.models.Subcategory;
 import com.bidforsure.tools.utils.Tracker;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIncludeProperties;
+import com.fasterxml.jackson.annotation.JsonRawValue;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.List;
-import java.util.Map;
 
 @Setter
 @Getter
@@ -30,12 +31,16 @@ public class Product extends Tracker {
     private String shortDescription;
 
     @Column(columnDefinition = "TEXT")
+    @JsonRawValue
     private String additionalDescription;
 
+
    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL,orphanRemoval = true)
+   @JsonIncludeProperties({"productImageId","productsImageType"})
    private List<ProductImages> images;
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL,orphanRemoval = true)
+    @JsonIgnoreProperties({"createdDate","modifiedDate","createdBy","modifiedBy","status"})
     private List<ProductPrice> prices;
 
     @ManyToMany
