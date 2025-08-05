@@ -38,7 +38,7 @@ public class SecurityConfiguration {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        String[] urlPermitsAll = {"/login", // to generate the token -> entry in the project
+        String[] urlPermitsAll = {"/login", "/refreshToken","/guestUser",// to generate the token -> entry in the project
                 "user/admin", // Create admin
                 "*/icon/*", // all icons
                 "*/productImage/*", // productImages
@@ -48,7 +48,8 @@ public class SecurityConfiguration {
                 "*/byCategory",
                 "*/byCategory/all/*",
                 "*/byCategory/all/*",
-                "/product/**"
+                "/product/**",
+                "/location/**"
         };
         http.cors(withDefaults()).csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(request -> request

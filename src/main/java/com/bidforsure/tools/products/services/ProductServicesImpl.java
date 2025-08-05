@@ -2,6 +2,7 @@ package com.bidforsure.tools.products.services;
 
 import com.bidforsure.tools.categories.models.Category;
 import com.bidforsure.tools.categories.models.Subcategory;
+import com.bidforsure.tools.enums.ProductsImageType;
 import com.bidforsure.tools.products.models.*;
 import com.bidforsure.tools.products.repositories.*;
 import lombok.AllArgsConstructor;
@@ -21,9 +22,9 @@ public class ProductServicesImpl implements ProductServices {
     private ProductImagesRepo productImagesRepo;
 
     @Override
-    public Product saveProduct(Product product) {
+    public void saveProduct(Product product) {
 
-        return this.productRepo.save(product);
+        this.productRepo.save(product);
     }
 
     @Override
@@ -34,8 +35,8 @@ public class ProductServicesImpl implements ProductServices {
 
 
     @Override
-    public ProductImages getProductImageById(long imageId) {
-        return this.productImagesRepo.findById(imageId).orElse(null);
+    public ProductImages getProductImageByProductIdAndType(long imageId, ProductsImageType productsImageType) {
+        return this.productImagesRepo.findByProductAndProductsImageType(new Product(imageId), productsImageType);
     }
 
 
@@ -45,8 +46,8 @@ public class ProductServicesImpl implements ProductServices {
     }
 
     @Override
-    public ProductImages saveUpdateProductsImages(ProductImages productImages) {
-        return null;
+    public void saveUpdateProductsImages(ProductImages productImages) {
+        this.productImagesRepo.save(productImages);
     }
 
     @Override
@@ -68,5 +69,17 @@ public class ProductServicesImpl implements ProductServices {
     @Override
     public void deleteProductImage(long imageId) {
         this.productImagesRepo.deleteById(imageId);
+    }
+
+    @Override
+    public Page<Product> getAllProducts(int start, int size) {
+        Pageable pageable = PageRequest.of(start,size);
+
+        return this.productRepo.findAll(pageable);
+    }
+
+    @Override
+    public ProductImages getProductImageById(long productImageId) {
+        return this.productImagesRepo.findById(productImageId).orElse(null);
     }
 }

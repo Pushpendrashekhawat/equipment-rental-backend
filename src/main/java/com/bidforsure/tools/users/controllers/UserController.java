@@ -4,6 +4,7 @@ import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.models.UserRegistrationModel;
 import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.services.UserService;
+import com.bidforsure.tools.utils.DateTimeUtils;
 import com.bidforsure.tools.utils.ResponseModel;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -38,4 +39,5 @@ public class UserController {
             return ResponseModel.created("Admin created successfully");
         }
     }
+
 }

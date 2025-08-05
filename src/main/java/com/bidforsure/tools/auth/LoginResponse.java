@@ -10,6 +10,7 @@ import lombok.*;
 @AllArgsConstructor
 public class LoginResponse {
     private String email;
+    private long userId;
     private String contactNumber;
     private String fullName;
     private String token;
