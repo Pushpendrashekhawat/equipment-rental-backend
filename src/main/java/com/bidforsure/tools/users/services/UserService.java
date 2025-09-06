@@ -19,4 +19,5 @@ public interface UserService {
 
     Page<User> getAllUsersByRole(UserRole role, Integer start, Integer size);
 
+    void updateUser(User user);
 }

@@ -27,7 +27,7 @@ public class State extends Tracker {
     @NotEmpty(message = "State Name should not be empty")
     private String name;
 
-    @OneToMany(mappedBy = "state", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "state", cascade = CascadeType.ALL)
     @JsonIgnore
     private List<City> cities;
 

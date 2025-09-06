@@ -3,10 +3,8 @@ package com.bidforsure.tools.cartCheckout.services;
 import com.bidforsure.tools.cartCheckout.models.CheckoutDetails;
 import org.springframework.data.domain.Page;
 
-import java.util.List;
-
 public interface CheckoutService {
-    void saveCheckout(CheckoutDetails details);
+    CheckoutDetails saveCheckout(CheckoutDetails details);
     void updateCheckout(CheckoutDetails details);
     void deleteCheckout(long checkoutId);
     CheckoutDetails getById(long checkoutId);

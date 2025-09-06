@@ -24,4 +24,6 @@ public interface ProductServices {
     Page<Product> getAllProducts(int start, int size);
 
     ProductImages getProductImageById(long productImageId);
+
+    boolean deleteProductById(long productId);
 }

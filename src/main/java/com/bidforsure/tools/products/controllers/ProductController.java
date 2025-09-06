@@ -22,9 +22,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @CrossOrigin
 @RestController
@@ -101,12 +99,6 @@ public class ProductController {
             // Convert string to Map (or JsonNode)
             JsonNode json = mapper.readTree(prices);
 
-            System.out.println(json);
-            System.out.println(json.toString());
-            System.out.println(json.asText());
-            product.setAdditionalDescription(json.toString());
-
-
             this.productServices.saveProduct(product);
 
             return ResponseModel.created("Product added successfully");
@@ -128,7 +120,10 @@ public class ProductController {
 
         if (product == null)
             return ResponseModel.error("Product not found");
-        product.setAdditionalDescription((product.getAdditionalDescription()==null || product.getAdditionalDescription().isEmpty())? "NA" :product.getAdditionalDescription());
+        if (product.getAdditionalDescription()==null || product.getAdditionalDescription().isEmpty()){
+            String rawValue = "{}";
+            product.setAdditionalDescription(rawValue);
+        }
         return ResponseModel.success("Product", product);
     }
 
@@ -215,6 +210,16 @@ public class ProductController {
             return ResponseModel.error("Products not found");
         List<ProductResponseModel> products = mapper.map(productList.getContent(), new TypeToken<List<ProductResponseModel>>(){}.getType());
         return ResponseModel.success("Categories products",products, productList);
+    }
+
+    @DeleteMapping("{productId}")
+    ResponseEntity<?> deleteProduct(@PathVariable long productId) {
+        Product product = this.productServices.getById(productId);
+
+        if (product == null)
+            return ResponseModel.error("Product not found");
+        boolean  isDeleted = this.productServices.deleteProductById(productId);
+        return ResponseModel.deleted();
     }
 
 }
