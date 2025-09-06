@@ -54,9 +54,21 @@ public class CheckoutDetails {
 
     private boolean diffBillAddress;
 
-    private int rentalCharge;
-    private int totalGST;
-    private int subTotal;
+    private double rentalCharge;
+    private double totalGST;
+    private double subTotal;
+    private boolean isPartial;
+    private double partialAmount;
+
+    private String checkoutStatus;
+
+    private String orderId;
+    private String bankReferenceId;
+    private String bankPaymentLink;
+    private String bankReferenceStaus;
+    private String bankReferenceMessage;
+    private double totalAmountPay;
+
 
     @Transient
     private List<Cart> cartDetails;

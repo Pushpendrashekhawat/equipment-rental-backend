@@ -53,6 +53,16 @@ public class User implements UserDetails {
 
     private UserRole role;
 
+    private String gst;
+    private String panCard;
+
+    private String jobSiteAddress;
+    private String address1;
+    private String address2;
+    private String city;
+    private String state;
+    private String pinCode;
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of();

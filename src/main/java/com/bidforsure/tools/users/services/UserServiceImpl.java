@@ -72,4 +72,9 @@ public class UserServiceImpl implements UserService {
         return this.userRepository.findAllByRole(role, pageable);
     }
 
+    @Override
+    public void updateUser(User user) {
+        this.userRepository.save(user);
+    }
+
 }

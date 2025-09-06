@@ -49,7 +49,10 @@ public class SecurityConfiguration {
                 "*/byCategory/all/*",
                 "*/byCategory/all/*",
                 "/product/**",
-                "/location/**"
+                "/location/**",
+                "/checkout/checkoutProceedDetails/**",
+                "payment/**",
+                "/payment",
         };
         http.cors(withDefaults()).csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(request -> request

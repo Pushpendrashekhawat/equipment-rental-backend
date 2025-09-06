@@ -3,7 +3,6 @@ package com.bidforsure.tools.settings.models;
 import com.bidforsure.tools.products.models.ProductPrice;
 import com.bidforsure.tools.utils.Tracker;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonIncludeProperties;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -29,7 +28,7 @@ public class City extends Tracker {
     private String name;
 
     @ManyToOne
-    @JoinColumn(name = "state_id", nullable = false)
+    @JoinColumn(name = "stateId", nullable = false)
     @JsonIgnore
     private State state;
 

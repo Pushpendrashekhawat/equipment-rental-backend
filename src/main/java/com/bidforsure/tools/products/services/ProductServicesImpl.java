@@ -82,4 +82,14 @@ public class ProductServicesImpl implements ProductServices {
     public ProductImages getProductImageById(long productImageId) {
         return this.productImagesRepo.findById(productImageId).orElse(null);
     }
+
+    @Override
+    public boolean deleteProductById(long productId) {
+        try {
+            this.productRepo.deleteById(productId);
+            return true;
+        } catch (Exception e) {
+           return false;
+        }
+    }
 }
