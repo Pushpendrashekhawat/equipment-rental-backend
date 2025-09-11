@@ -28,7 +28,7 @@ public class RazorpayServiceImpl implements RazorpayService {
         String contactNumber = "+91"+savedCheckoutDetails.getPhoneNumber();
         String email = savedCheckoutDetails.getEmail();
         String productName = "";
-        String webHookUrl = "http://139.59.45.128:3000";
+        String webHookUrl = "http://139.59.45.128:3000/checkoutPage";
         String payload = "{\n" +
                 "  \"amount\": "+payableAmount+",\n" +
                 "  \"currency\": \"INR\",\n" +
