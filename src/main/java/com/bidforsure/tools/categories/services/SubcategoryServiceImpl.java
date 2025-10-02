@@ -83,4 +83,9 @@ public class SubcategoryServiceImpl implements SubcategoryService {
     public void update(Subcategory subcategory) {
         this.subcategoryRepo.save(subcategory);
     }
+
+    @Override
+    public Integer getMinimumPriceForSubcategory(long subcategoryId) {
+        return this.subcategoryRepo.findMinimumDailyPriceBySubcategoryId(subcategoryId);
+    }
 }

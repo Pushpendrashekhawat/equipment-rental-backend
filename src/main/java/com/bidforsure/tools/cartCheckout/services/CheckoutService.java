@@ -1,6 +1,7 @@
 package com.bidforsure.tools.cartCheckout.services;
 
 import com.bidforsure.tools.cartCheckout.models.CheckoutDetails;
+import com.bidforsure.tools.utils.SearchRequestModel;
 import org.springframework.data.domain.Page;
 
 public interface CheckoutService {
@@ -10,4 +11,6 @@ public interface CheckoutService {
     CheckoutDetails getById(long checkoutId);
 
     Page<CheckoutDetails> getAllCheckouts(int start, int size);
+
+    Page<CheckoutDetails> searchCheckouts(SearchRequestModel searchRequest);
 }

@@ -11,10 +11,27 @@ import org.springframework.web.servlet.config.annotation.ContentNegotiationConfi
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import java.util.TimeZone;
+import jakarta.annotation.PostConstruct;
+
 @SpringBootApplication
 public class ToolsApplication extends SpringBootServletInitializer {
 
+	// Static block to set timezone before any Spring context initialization
+	static {
+		TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
+		System.setProperty("user.timezone", "UTC");
+	}
+
+	@PostConstruct
+	void started() {
+		TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
+	}
+
 	public static void main(String[] args) {
+		// Set the default timezone to UTC before starting the application
+		TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
+		System.setProperty("user.timezone", "UTC");
 		SpringApplication.run(ToolsApplication.class, args);
 	}
 

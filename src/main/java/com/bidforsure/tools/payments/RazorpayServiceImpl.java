@@ -32,8 +32,6 @@ public class RazorpayServiceImpl implements RazorpayService {
         String payload = "{\n" +
                 "  \"amount\": "+payableAmount+",\n" +
                 "  \"currency\": \"INR\",\n" +
-                "  \"accept_partial\": false,\n" +
-                "  \"first_min_partial_amount\": "+payableAmount+",\n" +
                 "  \"expire_by\": "+DateTimeUtils.linkExpireTime()+",\n" +
                 "  \"reference_id\": \""+orderId+"\",\n" +
                 "  \"description\": \""+orderDetails+"\",\n" +

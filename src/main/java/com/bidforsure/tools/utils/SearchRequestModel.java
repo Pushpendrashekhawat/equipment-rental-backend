@@ -18,6 +18,7 @@ public class SearchRequestModel {
     private int size=500;
 
     private String id ="";
+    private long userId =0;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd MMM yyyy")
     private LocalDate dateFrom;
@@ -27,6 +28,7 @@ public class SearchRequestModel {
     private String keyword="";
 
     private long categoryId;
+    private long subcategoryId;
 
     public int getSize() {
         if (size <1 || size >500)

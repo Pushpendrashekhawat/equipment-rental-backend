@@ -39,6 +39,8 @@ public class Subcategory extends Tracker {
     @JsonIgnore
     private byte[] image;
 
+
+
     @ManyToOne
     @JoinColumn(name = "categoryId")
     @JsonIncludeProperties({"id", "name"})
@@ -51,4 +53,8 @@ public class Subcategory extends Tracker {
     public Subcategory(Long val) {
         this.id = val;
     }
+
+
+    @Transient
+    private double minValue;
 }

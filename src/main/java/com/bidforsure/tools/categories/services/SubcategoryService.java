@@ -25,4 +25,6 @@ public interface SubcategoryService {
     void deleteCategory(long subcategoryId);
 
     void update(Subcategory subcategory);
+
+    Integer getMinimumPriceForSubcategory(long subcategoryId);
 }

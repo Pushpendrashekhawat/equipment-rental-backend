@@ -10,6 +10,7 @@ import com.bidforsure.tools.products.models.ProductResponseModel;
 import com.bidforsure.tools.products.services.ProductServices;
 import com.bidforsure.tools.utils.FileUtils;
 import com.bidforsure.tools.utils.ResponseModel;
+import com.bidforsure.tools.utils.SearchRequestModel;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -211,6 +212,15 @@ public class ProductController {
         List<ProductResponseModel> products = mapper.map(productList.getContent(), new TypeToken<List<ProductResponseModel>>(){}.getType());
         return ResponseModel.success("Categories products",products, productList);
     }
+    @PostMapping("search")
+    ResponseEntity<?> searchProductsList(@RequestBody SearchRequestModel searchRequest) {
+        Page<Product> productList = this.productServices.searchProduct(searchRequest);
+        if (productList == null)
+            return ResponseModel.error("Products not found");
+        List<ProductResponseModel> products = mapper.map(productList.getContent(), new TypeToken<List<ProductResponseModel>>(){}.getType());
+        return ResponseModel.success("Search products",products, productList);
+    }
+
 
     @DeleteMapping("{productId}")
     ResponseEntity<?> deleteProduct(@PathVariable long productId) {
