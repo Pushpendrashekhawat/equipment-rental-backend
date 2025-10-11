@@ -53,7 +53,8 @@ public class SecurityConfiguration {
                 "/checkout/checkoutProceedDetails/**",
                 "payment/**",
                 "/payment",
-                "/supplierQuery/newQuery"
+                "/supplierQuery/newQuery",
+                "/contactUs/new"
         };
         http.cors(withDefaults()).csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(request -> request

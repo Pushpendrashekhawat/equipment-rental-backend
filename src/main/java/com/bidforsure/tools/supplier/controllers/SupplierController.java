@@ -17,24 +17,20 @@ public class SupplierController {
     private SupplierQueryServices supplierQueryServices;
 
     @PostMapping("newQuery")
-    ResponseEntity<?> newQuery(@RequestBody SupplierQuery supplierQuery){
+    ResponseEntity<?> newQuery(@RequestBody SupplierQuery supplierQuery) {
         this.supplierQueryServices.newQuery(supplierQuery);
         return ResponseModel.success("Query Submitted Successfully");
     }
 
     @PostMapping("search")
-    ResponseEntity<?> SearchQuery(@RequestBody SearchRequestModel searchRequest){
+    ResponseEntity<?> SearchQuery(@RequestBody SearchRequestModel searchRequest) {
         Page<SupplierQuery> supplierQueries = this.supplierQueryServices.searchQuery(searchRequest);
         return ResponseModel.success("Query Submitted Successfully", supplierQueries);
     }
 
     @DeleteMapping("deleteById/{id}")
-    ResponseEntity<?> deleteQuery(@PathVariable long id){
+    ResponseEntity<?> deleteQuery(@PathVariable long id) {
         this.supplierQueryServices.delete(id);
         return ResponseModel.deleted();
     }
-
-
-
-
 }
