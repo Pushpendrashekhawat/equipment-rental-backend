@@ -26,4 +26,6 @@ public interface ProductServices {
     ProductImages getProductImageById(long productImageId);
 
     boolean deleteProductById(long productId);
+
+    void updateProduct(Product product);
 }

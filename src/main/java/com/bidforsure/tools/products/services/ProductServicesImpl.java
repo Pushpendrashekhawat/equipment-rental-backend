@@ -92,4 +92,54 @@ public class ProductServicesImpl implements ProductServices {
            return false;
         }
     }
+
+    @Override
+    public void updateProduct(Product product) {
+        Product existingProduct = this.productRepo.findById(product.getId()).orElse(null);
+        if (existingProduct != null) {
+            // Update basic fields
+            existingProduct.setName(product.getName());
+            existingProduct.setDescription(product.getDescription());
+            existingProduct.setShortDescription(product.getShortDescription());
+            existingProduct.setAdditionalDescription(product.getAdditionalDescription());
+
+            // Update categories
+            existingProduct.setCategories(product.getCategories());
+
+            // Update subcategories
+            existingProduct.setSubcategories(product.getSubcategories());
+
+            // Update prices - smart merge logic
+            if (product.getPrices() != null && !product.getPrices().isEmpty()) {
+                // Initialize prices list if null
+                if (existingProduct.getPrices() == null) {
+                    existingProduct.setPrices(new ArrayList<>());
+                }
+
+                for (ProductPrice newPrice : product.getPrices()) {
+                    if (newPrice.getProductPriceId() > 0) {
+                        // Update existing price entry
+                        ProductPrice existingPrice = existingProduct.getPrices().stream()
+                                .filter(p -> p.getProductPriceId() == newPrice.getProductPriceId())
+                                .findFirst()
+                                .orElse(null);
+                        
+                        if (existingPrice != null) {
+                            existingPrice.setAmount(newPrice.getAmount());
+                            existingPrice.setAmountDaily(newPrice.getAmountDaily());
+                            existingPrice.setAmountWeekly(newPrice.getAmountWeekly());
+                            existingPrice.setAmountMonthly(newPrice.getAmountMonthly());
+                            existingPrice.setCity(newPrice.getCity());
+                        }
+                    } else {
+                        // Add new price entry
+                        newPrice.setProduct(existingProduct);
+                        existingProduct.getPrices().add(newPrice);
+                    }
+                }
+            }
+
+            this.productRepo.save(existingProduct);
+        }
+    }
 }
