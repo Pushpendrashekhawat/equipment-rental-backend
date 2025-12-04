@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -29,7 +31,33 @@ public class ProductServicesImpl implements ProductServices {
 
     @Override
     public Product getById(long productId) {
-        return this.productRepo.findById(productId).orElse(null);
+        Product product = this.productRepo.findById(productId).orElse(null);
+        if (product != null) {
+            filterDeletedPrices(product);
+        }
+        return product;
+    }
+
+    /**
+     * Helper method to filter out deleted prices from a product
+     * Removes price entries where isDeleted = true
+     */
+    private void filterDeletedPrices(Product product) {
+        if (product.getPrices() != null) {
+            List<ProductPrice> activePrices = product.getPrices().stream()
+                    .filter(price -> !price.isDeleted())
+                    .collect(Collectors.toList());
+            product.setPrices(activePrices);
+        }
+    }
+
+    /**
+     * Helper method to filter deleted prices from a list of products
+     */
+    private void filterDeletedPricesFromList(List<Product> products) {
+        if (products != null) {
+            products.forEach(this::filterDeletedPrices);
+        }
     }
 
 
@@ -55,7 +83,9 @@ public class ProductServicesImpl implements ProductServices {
         Pageable pageable = PageRequest.of(start,size);
         List<Category> categories = new ArrayList<>();
         categories.add(new Category(categoryId));
-        return this.productRepo.findAllByCategories(categories, pageable);
+        Page<Product> products = this.productRepo.findAllByCategories(categories, pageable);
+        filterDeletedPricesFromList(products.getContent());
+        return products;
     }
 
     @Override
@@ -63,7 +93,9 @@ public class ProductServicesImpl implements ProductServices {
         Pageable pageable = PageRequest.of(start,size);
         List<Subcategory> subcategories = new ArrayList<>();
         subcategories.add(new Subcategory(subcategoryId));
-        return this.productRepo.findAllBySubcategories(subcategories, pageable);
+        Page<Product> products = this.productRepo.findAllBySubcategories(subcategories, pageable);
+        filterDeletedPricesFromList(products.getContent());
+        return products;
     }
 
     @Override
@@ -74,8 +106,9 @@ public class ProductServicesImpl implements ProductServices {
     @Override
     public Page<Product> getAllProducts(int start, int size) {
         Pageable pageable = PageRequest.of(start,size);
-
-        return this.productRepo.findAll(pageable);
+        Page<Product> products = this.productRepo.findAll(pageable);
+        filterDeletedPricesFromList(products.getContent());
+        return products;
     }
 
     @Override
@@ -109,31 +142,63 @@ public class ProductServicesImpl implements ProductServices {
             // Update subcategories
             existingProduct.setSubcategories(product.getSubcategories());
 
-            // Update prices - smart merge logic
-            if (product.getPrices() != null && !product.getPrices().isEmpty()) {
+            // Images are NOT updated via this endpoint - preserve existing images
+            // Images are managed separately via dedicated endpoints:
+            // - PUT /product/replaceMainImage
+            // - PUT /product/addProductOthersImage
+            // - DELETE /product/productImage/{productImageId}
+            // IMPORTANT: Do NOT call existingProduct.setImages() here!
+            // With orphanRemoval=true, setting images to null/empty would DELETE all images.
+            // existingProduct.getImages() remains unchanged - images are preserved automatically.
+
+            // Update prices with simple logic:
+            // 1. Soft delete prices not in request
+            // 2. Update existing prices (has productPriceId)
+            // 3. Add new prices (no productPriceId)
+            if (product.getPrices() != null) {
                 // Initialize prices list if null
                 if (existingProduct.getPrices() == null) {
                     existingProduct.setPrices(new ArrayList<>());
                 }
 
+                // Get IDs from request (only those with productPriceId != null)
+                Set<Long> requestPriceIds = product.getPrices().stream()
+                        .filter(p -> p.getProductPriceId() != null)
+                        .map(ProductPrice::getProductPriceId)
+                        .collect(Collectors.toSet());
+
+                // 1. SOFT DELETE: Mark existing prices not in request as deleted
+                for (ProductPrice existingPrice : existingProduct.getPrices()) {
+                    if (existingPrice.getProductPriceId() != null && !requestPriceIds.contains(existingPrice.getProductPriceId())) {
+                        existingPrice.setDeleted(true); // Soft delete using isDeleted flag
+                        // Explicitly save to ensure deletion flag is persisted
+                        this.productPriceRepo.save(existingPrice);
+                    }
+                }
+
+                // 2. UPDATE existing and 3. ADD new prices
                 for (ProductPrice newPrice : product.getPrices()) {
-                    if (newPrice.getProductPriceId() > 0) {
-                        // Update existing price entry
+                    if (newPrice.getProductPriceId() != null) {
+                        // UPDATE: Find and update existing price entry
                         ProductPrice existingPrice = existingProduct.getPrices().stream()
-                                .filter(p -> p.getProductPriceId() == newPrice.getProductPriceId())
+                                .filter(p -> newPrice.getProductPriceId().equals(p.getProductPriceId()))
                                 .findFirst()
                                 .orElse(null);
-                        
+
                         if (existingPrice != null) {
                             existingPrice.setAmount(newPrice.getAmount());
                             existingPrice.setAmountDaily(newPrice.getAmountDaily());
                             existingPrice.setAmountWeekly(newPrice.getAmountWeekly());
                             existingPrice.setAmountMonthly(newPrice.getAmountMonthly());
                             existingPrice.setCity(newPrice.getCity());
+                            existingPrice.setDeleted(false); // Ensure it's not deleted
+                            // Explicitly save to ensure changes are persisted
+                            this.productPriceRepo.save(existingPrice);
                         }
                     } else {
-                        // Add new price entry
+                        // ADD: Create new price entry
                         newPrice.setProduct(existingProduct);
+                        newPrice.setDeleted(false); // New entries are not deleted
                         existingProduct.getPrices().add(newPrice);
                     }
                 }

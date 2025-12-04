@@ -11,6 +11,7 @@ import com.bidforsure.tools.products.services.ProductServices;
 import com.bidforsure.tools.utils.FileUtils;
 import com.bidforsure.tools.utils.ResponseModel;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AllArgsConstructor;
 import org.modelmapper.ModelMapper;
@@ -94,6 +95,9 @@ public class ProductController {
             });
             product.setPrices(pricesList);
             pricesList.forEach((ProductPrice item) -> item.setProduct(product));
+
+            // Convert string to Map (or JsonNode)
+            JsonNode json = mapper.readTree(prices);
 
             this.productServices.saveProduct(product);
 
@@ -214,7 +218,7 @@ public class ProductController {
 
         if (product == null)
             return ResponseModel.error("Product not found");
-        this.productServices.deleteProductById(productId);
+        boolean  isDeleted = this.productServices.deleteProductById(productId);
         return ResponseModel.deleted();
     }
 
@@ -228,18 +232,9 @@ public class ProductController {
      * @param shortDescription - updated short description for listing view (required)
      * @param additionalDescription - updated additional description/specifications in JSON format (optional)
      * @param prices - prices JSON array with smart merge logic:
-     *                 - If productPriceId is provided (>0): Updates existing price entry
-     *                 - If productPriceId is not provided/0: Adds new price entry
-     *                 - Price entries not included in request are kept unchanged
-     *                 Each price entry contains:
-     *                   - productPriceId (optional, for updating existing)
-     *                   - amount (Base Amount)
-     *                   - amountDaily (Daily Amount)
-     *                   - amountWeekly (Weekly Amount)
-     *                   - amountMonthly (Monthly Amount)
-     *                   - city (object with id field)
-     *                 Example for UPDATE: [{"productPriceId":1,"amount":8000,"amountDaily":8000,"amountWeekly":40000,"amountMonthly":130000,"city":{"id":1}}]
-     *                 Example for ADD NEW: [{"amount":7917,"amountDaily":7917,"amountWeekly":39583,"amountMonthly":126667,"city":{"id":2}}]
+     *                 - If productPriceId is provided: Updates existing price entry
+     *                 - If productPriceId is not provided (null/missing): Adds new price entry
+     *                 - Price entries not included in request are soft deleted (isDeleted=true)
      * @param categories - updated category IDs (can be multiple)
      * @param subcategories - updated subcategory IDs (can be multiple)
      * @return status 200 OK with success message or error message
