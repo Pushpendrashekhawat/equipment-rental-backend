@@ -48,6 +48,11 @@ public class Subcategory extends Tracker {
     @JsonIgnore
     private List<Product> products;
 
+    // Transient field - calculated at service layer, not stored in database
+    // Minimum amountDaily from all products in this subcategory
+    @Transient
+    private Integer priceStartsFrom;
+
     public Subcategory(Long val) {
         this.id = val;
     }

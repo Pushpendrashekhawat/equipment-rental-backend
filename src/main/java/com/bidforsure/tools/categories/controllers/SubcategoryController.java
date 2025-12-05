@@ -108,8 +108,9 @@ public class SubcategoryController {
 
     @PostMapping("byCategory")
     ResponseEntity<?> getSubcategoryIcon(@RequestBody SearchRequestModel searchRequest) {
-        Page<Subcategory> subcategory = this.subcategoryService.getByCategory(searchRequest);
-        return ResponseModel.success("Subcategory by category", subcategory);
+        Page<Subcategory> subcategoryPage = this.subcategoryService.getByCategory(searchRequest);
+        // priceStartsFrom is calculated at service layer and set on Subcategory entity (transient field)
+        return ResponseModel.success("Subcategory by category", subcategoryPage);
     }
 
     @DeleteMapping("{subcategoryId}")

@@ -18,4 +18,9 @@ public class SubcategoryModel {
     private long categoryId;
     @JsonProperty("categoryName")
     private String categoryName;
+    
+    // Minimum price (amountDaily) for products in this subcategory
+    // Only included if subcategory has products with prices
+    @JsonProperty("priceStartsFrom")
+    private Integer priceStartsFrom;
 }

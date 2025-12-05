@@ -31,33 +31,8 @@ public class ProductServicesImpl implements ProductServices {
 
     @Override
     public Product getById(long productId) {
-        Product product = this.productRepo.findById(productId).orElse(null);
-        if (product != null) {
-            filterDeletedPrices(product);
-        }
-        return product;
-    }
-
-    /**
-     * Helper method to filter out deleted prices from a product
-     * Removes price entries where isDeleted = true
-     */
-    private void filterDeletedPrices(Product product) {
-        if (product.getPrices() != null) {
-            List<ProductPrice> activePrices = product.getPrices().stream()
-                    .filter(price -> !price.isDeleted())
-                    .collect(Collectors.toList());
-            product.setPrices(activePrices);
-        }
-    }
-
-    /**
-     * Helper method to filter deleted prices from a list of products
-     */
-    private void filterDeletedPricesFromList(List<Product> products) {
-        if (products != null) {
-            products.forEach(this::filterDeletedPrices);
-        }
+        // @Where annotation on Product.prices automatically filters out deleted prices
+        return this.productRepo.findById(productId).orElse(null);
     }
 
 
@@ -83,9 +58,8 @@ public class ProductServicesImpl implements ProductServices {
         Pageable pageable = PageRequest.of(start,size);
         List<Category> categories = new ArrayList<>();
         categories.add(new Category(categoryId));
-        Page<Product> products = this.productRepo.findAllByCategories(categories, pageable);
-        filterDeletedPricesFromList(products.getContent());
-        return products;
+        // @Where annotation on Product.prices automatically filters out deleted prices
+        return this.productRepo.findAllByCategories(categories, pageable);
     }
 
     @Override
@@ -93,9 +67,8 @@ public class ProductServicesImpl implements ProductServices {
         Pageable pageable = PageRequest.of(start,size);
         List<Subcategory> subcategories = new ArrayList<>();
         subcategories.add(new Subcategory(subcategoryId));
-        Page<Product> products = this.productRepo.findAllBySubcategories(subcategories, pageable);
-        filterDeletedPricesFromList(products.getContent());
-        return products;
+        // @Where annotation on Product.prices automatically filters out deleted prices
+        return this.productRepo.findAllBySubcategories(subcategories, pageable);
     }
 
     @Override
@@ -106,9 +79,8 @@ public class ProductServicesImpl implements ProductServices {
     @Override
     public Page<Product> getAllProducts(int start, int size) {
         Pageable pageable = PageRequest.of(start,size);
-        Page<Product> products = this.productRepo.findAll(pageable);
-        filterDeletedPricesFromList(products.getContent());
-        return products;
+        // @Where annotation on Product.prices automatically filters out deleted prices
+        return this.productRepo.findAll(pageable);
     }
 
     @Override
