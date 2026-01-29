@@ -7,28 +7,34 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AllArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-@Slf4j
 @Service
 @AllArgsConstructor
 public class RazorpayServiceImpl implements RazorpayService {
     private CheckoutService checkoutService;
+    private static final Logger log = LoggerFactory.getLogger(RazorpayServiceImpl.class);
+
+
+
     @Override
     public String createLink(CheckoutDetails savedCheckoutDetails, double amount) {
         String url = RazorpayConfig.url;
+        log.debug("Processing wallet deposit - Pay Amount {}", amount);
 
-        int payableAmount = (int) (amount * 100);
+
+        int payableAmount = (int) (amount);
         String orderId = "OrderId" + savedCheckoutDetails.getCheckoutId();
         String orderDetails = "book the order for " + savedCheckoutDetails.getJobsiteAddress();
         String customerName = savedCheckoutDetails.getFirstName();
         String contactNumber = "+91"+savedCheckoutDetails.getPhoneNumber();
         String email = savedCheckoutDetails.getEmail();
         String productName = "";
-        String webHookUrl = "http://139.59.45.128:3000/checkoutPage";
+        String webHookUrl = "http://localhost:8080/checkoutPage";
         String payload = "{\n" +
                 "  \"amount\": "+payableAmount+",\n" +
                 "  \"currency\": \"INR\",\n" +

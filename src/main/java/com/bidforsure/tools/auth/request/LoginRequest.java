@@ -1,4 +1,4 @@
-package com.bidforsure.tools.auth;
+package com.bidforsure.tools.auth.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;

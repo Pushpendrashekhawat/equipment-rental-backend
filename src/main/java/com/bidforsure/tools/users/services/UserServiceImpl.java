@@ -17,8 +17,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Set;
-
 @Service
 @AllArgsConstructor
 public class UserServiceImpl implements UserService {
@@ -58,6 +56,12 @@ public class UserServiceImpl implements UserService {
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         newUser.setPassword(passwordEncoder.encode(newUser.getPassword()));
         return this.userRepository.save(newUser);
+
+}
+    @Override
+    public User getUserByPhoneNumber(String phoneNumber) {
+        return userRepository.getUserByPhoneNumber(phoneNumber)
+                .orElseThrow(() -> new RuntimeException("User not found with phone number: " + phoneNumber));
     }
 
     @Override

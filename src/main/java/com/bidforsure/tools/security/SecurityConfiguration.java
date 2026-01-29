@@ -38,7 +38,7 @@ public class SecurityConfiguration {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        String[] urlPermitsAll = {"/login", "/refreshToken","/guestUser",// to generate the token -> entry in the project
+        String[] urlPermitsAll = {"/login", "/refreshToken","/user-login","/verify-otp","/resend-otp",// to generate the token -> entry in the project
                 "user/admin", // Create admin
                 "*/icon/*", // all icons
                 "*/productImage/*", // productImages
