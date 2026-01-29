@@ -20,46 +20,19 @@ public class RazorpayServiceImpl implements RazorpayService {
     private static final Logger log = LoggerFactory.getLogger(RazorpayServiceImpl.class);
 
 
-
     @Override
     public String createLink(CheckoutDetails savedCheckoutDetails, double amount) {
         String url = RazorpayConfig.url;
-        log.debug("Processing wallet deposit - Pay Amount {}", amount);
-
-
-        int payableAmount = (int) (amount);
+        int payableAmount = (int) (amount * 100);
         String orderId = "OrderId" + savedCheckoutDetails.getCheckoutId();
         String orderDetails = "book the order for " + savedCheckoutDetails.getJobsiteAddress();
         String customerName = savedCheckoutDetails.getFirstName();
-        String contactNumber = "+91"+savedCheckoutDetails.getPhoneNumber();
+        String contactNumber = "+91" + savedCheckoutDetails.getPhoneNumber();
         String email = savedCheckoutDetails.getEmail();
         String productName = "";
-        String webHookUrl = "http://localhost:8080/checkoutPage";
-        String payload = "{\n" +
-                "  \"amount\": "+payableAmount+",\n" +
-                "  \"currency\": \"INR\",\n" +
-                "  \"accept_partial\": false,\n" +
-                "  \"first_min_partial_amount\": "+payableAmount+",\n" +
-                "  \"expire_by\": "+DateTimeUtils.linkExpireTime()+",\n" +
-                "  \"reference_id\": \""+orderId+"\",\n" +
-                "  \"description\": \""+orderDetails+"\",\n" +
-                "  \"customer\": {\n" +
-                "    \"name\": \""+customerName+"\",\n" +
-                "    \"contact\": \""+contactNumber+"\",\n" +
-                "    \"email\": \""+email+"\"\n" +
-                "  },\n" +
-                "  \"notify\": {\n" +
-                "    \"sms\": true,\n" +
-                "    \"email\": true\n" +
-                "  },\n" +
-                "  \"reminder_enable\": true,\n" +
-                "  \"notes\": {\n" +
-                "    \"policy_name\": \""+productName+"\"\n" +
-                "  },\n" +
-                "  \"callback_url\": \""+webHookUrl+"\",\n" +
-                "  \"callback_method\": \"get\"\n" +
-                "}";
-            log.info("Payload {}", payload);
+        String webHookUrl = "http://139.59.45.128:3000/checkoutPage";
+        String payload = "{\n" + "  \"amount\": " + payableAmount + ",\n" + "  \"currency\": \"INR\",\n" + "  \"accept_partial\": false,\n" + "  \"first_min_partial_amount\": " + payableAmount + ",\n" + "  \"expire_by\": " + DateTimeUtils.linkExpireTime() + ",\n" + "  \"reference_id\": \"" + orderId + "\",\n" + "  \"description\": \"" + orderDetails + "\",\n" + "  \"customer\": {\n" + "    \"name\": \"" + customerName + "\",\n" + "    \"contact\": \"" + contactNumber + "\",\n" + "    \"email\": \"" + email + "\"\n" + "  },\n" + "  \"notify\": {\n" + "    \"sms\": true,\n" + "    \"email\": true\n" + "  },\n" + "  \"reminder_enable\": true,\n" + "  \"notes\": {\n" + "    \"policy_name\": \"" + productName + "\"\n" + "  },\n" + "  \"callback_url\": \"" + webHookUrl + "\",\n" + "  \"callback_method\": \"get\"\n" + "}";
+        log.info("Payload {}", payload);
         try {
             // Headers
             HttpHeaders headers = new HttpHeaders();
@@ -71,8 +44,8 @@ public class RazorpayServiceImpl implements RazorpayService {
             // RestTemplate
             RestTemplate restTemplate = new RestTemplate();
             ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
-            log.info("response {}",response);
-            log.info("responseBody {}",response.getBody());
+            log.info("response {}", response);
+            log.info("responseBody {}", response.getBody());
             System.out.println("Response Code: " + response.getStatusCode());
             System.out.println("Response Body: " + response.getBody());
 
@@ -90,7 +63,7 @@ public class RazorpayServiceImpl implements RazorpayService {
             // Extract short_url
             return rootNode.get("short_url").asText();
         } catch (JsonProcessingException e) {
-            log.error("error {}",e.toString());
+            log.error("error {}", e.toString());
             return "error";
         }
     }
