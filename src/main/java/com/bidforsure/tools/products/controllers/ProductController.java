@@ -10,7 +10,6 @@ import com.bidforsure.tools.products.models.ProductResponseModel;
 import com.bidforsure.tools.products.services.ProductServices;
 import com.bidforsure.tools.utils.FileUtils;
 import com.bidforsure.tools.utils.ResponseModel;
-import com.bidforsure.tools.utils.SearchRequestModel;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -212,15 +211,6 @@ public class ProductController {
         List<ProductResponseModel> products = mapper.map(productList.getContent(), new TypeToken<List<ProductResponseModel>>(){}.getType());
         return ResponseModel.success("Categories products",products, productList);
     }
-    @PostMapping("search")
-    ResponseEntity<?> searchProductsList(@RequestBody SearchRequestModel searchRequest) {
-        Page<Product> productList = this.productServices.searchProduct(searchRequest);
-        if (productList == null)
-            return ResponseModel.error("Products not found");
-        List<ProductResponseModel> products = mapper.map(productList.getContent(), new TypeToken<List<ProductResponseModel>>(){}.getType());
-        return ResponseModel.success("Search products",products, productList);
-    }
-
 
     @DeleteMapping("{productId}")
     ResponseEntity<?> deleteProduct(@PathVariable long productId) {
@@ -230,6 +220,87 @@ public class ProductController {
             return ResponseModel.error("Product not found");
         boolean  isDeleted = this.productServices.deleteProductById(productId);
         return ResponseModel.deleted();
+    }
+
+    /**
+     * Update product details including name, description, prices, categories, and subcategories
+     * This endpoint updates all product information except images (images are handled separately)
+     *
+     * @param productId - ID of the product to update
+     * @param name - updated product name (required)
+     * @param description - updated product description (required)
+     * @param shortDescription - updated short description for listing view (required)
+     * @param additionalDescription - updated additional description/specifications in JSON format (optional)
+     * @param prices - prices JSON array with smart merge logic:
+     *                 - If productPriceId is provided: Updates existing price entry
+     *                 - If productPriceId is not provided (null/missing): Adds new price entry
+     *                 - Price entries not included in request are soft deleted (isDeleted=true)
+     * @param categories - updated category IDs (can be multiple)
+     * @param subcategories - updated subcategory IDs (can be multiple)
+     * @return status 200 OK with success message or error message
+     */
+    @PutMapping("update/{productId}")
+    public ResponseEntity<?> updateProduct(@PathVariable long productId,
+                                          @RequestParam String name,
+                                          @RequestParam String description,
+                                          @RequestParam String shortDescription,
+                                          @RequestParam(required = false, defaultValue = "{}") String additionalDescription,
+                                          @RequestParam String prices,
+                                          @RequestParam Set<Long> categories,
+                                          @RequestParam Set<Long> subcategories) {
+        try {
+            // Validate required fields
+            if (name == null || name.trim().isEmpty()) {
+                return ResponseModel.error("Product name is required");
+            }
+            if (categories == null || categories.isEmpty()) {
+                return ResponseModel.error("At least one category is required");
+            }
+            if (subcategories == null || subcategories.isEmpty()) {
+                return ResponseModel.error("At least one subcategory is required");
+            }
+
+            // Check if product exists
+            Product existingProduct = this.productServices.getById(productId);
+            if (existingProduct == null) {
+                return ResponseModel.error("Product not found");
+            }
+
+            // Create product object with updated values
+            Product product = new Product();
+            product.setId(productId);
+            product.setName(name.trim());
+            product.setDescription(description.trim());
+            product.setShortDescription(shortDescription.trim());
+            product.setAdditionalDescription(additionalDescription);
+
+            // Update categories
+            List<Category> categoryList = new ArrayList<>();
+            categories.forEach((val) -> categoryList.add(new Category(val)));
+            product.setCategories(categoryList);
+
+            // Update subcategories
+            List<Subcategory> subcategoryList = new ArrayList<>();
+            subcategories.forEach((val) -> subcategoryList.add(new Subcategory(val)));
+            product.setSubcategories(subcategoryList);
+
+            // Parse and validate prices
+            ObjectMapper mapper = new ObjectMapper();
+            List<ProductPrice> pricesList = mapper.readValue(prices, new TypeReference<>() {});
+            
+            if (pricesList == null || pricesList.isEmpty()) {
+                return ResponseModel.error("At least one price entry is required");
+            }
+
+            product.setPrices(pricesList);
+
+            // Update the product
+            this.productServices.updateProduct(product);
+
+            return ResponseModel.success("Product updated successfully");
+        } catch (Exception e) {
+            return ResponseModel.error("Error updating product: " + e.getMessage());
+        }
     }
 
 }

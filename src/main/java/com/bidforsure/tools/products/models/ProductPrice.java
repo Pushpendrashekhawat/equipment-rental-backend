@@ -21,7 +21,7 @@ import java.util.List;
 public class ProductPrice extends Tracker {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long productPriceId;
+    private Long productPriceId;
 
     private int amount;
 
@@ -38,4 +38,9 @@ public class ProductPrice extends Tracker {
     @JoinColumn(name = "projectId")
     @JsonIgnore
     private Product product;
+
+    // Soft delete flag - when true, this price entry is considered deleted
+    // This is separate from Tracker.status to specifically handle price deletions
+    @JsonIgnore
+    private boolean isDeleted = false;
 }

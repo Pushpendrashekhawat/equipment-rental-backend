@@ -41,6 +41,7 @@ public class Product extends Tracker {
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL,orphanRemoval = true)
     @JsonIgnoreProperties({"createdDate","modifiedDate","createdBy","modifiedBy","status"})
+    @org.hibernate.annotations.SQLRestriction("is_deleted = false")
     private List<ProductPrice> prices;
 
     @ManyToMany

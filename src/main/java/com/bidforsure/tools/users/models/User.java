@@ -9,6 +9,7 @@ import lombok.Setter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
@@ -39,7 +40,7 @@ public class User implements UserDetails {
     @Size(max = 20, min = 2, message = "Name should be contain minimum 3 and maximum 20 digits")
     private String fullName;
 
-    @Column(nullable = false)
+    @Column(nullable = false,unique = true)
     @NotBlank(message = "Phone Number should not be empty")
     @NotNull(message = "Phone Number should not be empty")
     @NotEmpty(message = "Phone Number should not be empty")
@@ -63,6 +64,11 @@ public class User implements UserDetails {
     private String state;
     private String pinCode;
 
+//    Otp
+    private String otp;
+//    Otp Expiry Time
+    private LocalDateTime otpExpiry;
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of();
@@ -72,4 +78,5 @@ public class User implements UserDetails {
     public String getUsername() {
         return email;
     }
+
 }

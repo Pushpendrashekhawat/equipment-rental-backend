@@ -3,7 +3,6 @@ package com.bidforsure.tools.categories.controllers;
 import com.bidforsure.tools.categories.models.Category;
 import com.bidforsure.tools.categories.models.Subcategory;
 import com.bidforsure.tools.categories.models.SubcategoryModel;
-import com.bidforsure.tools.categories.models.SubcategoryWithPriceModel;
 import com.bidforsure.tools.categories.services.SubcategoryService;
 import com.bidforsure.tools.utils.FileUtils;
 import com.bidforsure.tools.utils.ResponseModel;
@@ -17,8 +16,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.math.RoundingMode;
-import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -112,40 +109,14 @@ public class SubcategoryController {
     @PostMapping("byCategory")
     ResponseEntity<?> getSubcategoryIcon(@RequestBody SearchRequestModel searchRequest) {
         Page<Subcategory> subcategoryPage = this.subcategoryService.getByCategory(searchRequest);
-        List<SubcategoryWithPriceModel> subcategoriesWithPrice = new ArrayList<>();
-
-        for (Subcategory item : subcategoryPage.getContent()) {
-            SubcategoryWithPriceModel subcategoryWithPrice = new SubcategoryWithPriceModel();
-            subcategoryWithPrice.setId(item.getId());
-            subcategoryWithPrice.setName(item.getName());
-            subcategoryWithPrice.setDescription(item.getDescription());
-            subcategoryWithPrice.setImageName(item.getImageName());
-            subcategoryWithPrice.setStatus(item.isStatus());
-            subcategoryWithPrice.setCategory(item.getCategory());
-
-            // Calculate minimum price for this subcategory
-            Integer minPrice = this.subcategoryService.getMinimumPriceForSubcategory(item.getId());
-            subcategoryWithPrice.setPriceStartsFrom(roundToSignificant(minPrice));
-
-            subcategoriesWithPrice.add(subcategoryWithPrice);
-        }
-
-        return ResponseModel.success("Subcategory by category with prices", subcategoriesWithPrice);
+        // priceStartsFrom is calculated at service layer and set on Subcategory entity (transient field)
+        return ResponseModel.success("Subcategory by category", subcategoryPage);
     }
 
     @DeleteMapping("{subcategoryId}")
     ResponseEntity<?> deleteCategory(@PathVariable long subcategoryId) {
         this.subcategoryService.deleteCategory(subcategoryId);
         return ResponseModel.deleted();
-    }
-
-    public static int roundToSignificant(int number) {
-        if (number == 0) return 0;
-
-        int power = (int) Math.floor(Math.log10(number));
-        int factor = (int) Math.pow(10, power);
-
-        return Math.round((float) number / factor) * factor;
     }
 
 

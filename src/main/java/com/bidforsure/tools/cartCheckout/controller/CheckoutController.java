@@ -10,7 +10,6 @@ import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.services.UserService;
 import com.bidforsure.tools.utils.ResponseModel;
-import com.bidforsure.tools.utils.SearchRequestModel;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -123,17 +122,6 @@ public class CheckoutController {
             throw new RuntimeException("Unable to fetch checkout list");
         }
     }
-    @PostMapping("user/list")
-    public ResponseEntity<?> listAllCheckoutsByUserId(@RequestBody SearchRequestModel searchRequest) {
-        try {
-
-            Page<CheckoutDetails> allCheckouts = this.checkoutService.searchCheckouts(searchRequest);
-            return ResponseModel.success("Checkout list search", allCheckouts);
-        } catch (Exception e) {
-            throw new RuntimeException("Unable to fetch checkout list");
-        }
-    }
-
 
     @GetMapping("details/{checkoutId}")
     public ResponseEntity<?> getCheckoutById(@PathVariable long checkoutId) {

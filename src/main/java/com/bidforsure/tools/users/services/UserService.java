@@ -15,6 +15,8 @@ public interface UserService {
 
     User createUser(User newUser);
 
+    User getUserByPhoneNumber(String phoneNumber);
+
     Page<User> getAllUsers(Integer start, Integer size);
 
     Page<User> getAllUsersByRole(UserRole role, Integer start, Integer size);
