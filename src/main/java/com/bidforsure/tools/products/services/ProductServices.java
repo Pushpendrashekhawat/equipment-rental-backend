@@ -28,4 +28,6 @@ public interface ProductServices {
     boolean deleteProductById(long productId);
 
     void updateProduct(Product product);
+    
+    Page<Product> searchProducts(String keyword, int start, int size);
 }

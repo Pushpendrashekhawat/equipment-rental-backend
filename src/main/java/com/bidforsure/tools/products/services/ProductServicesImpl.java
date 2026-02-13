@@ -179,4 +179,11 @@ public class ProductServicesImpl implements ProductServices {
             this.productRepo.save(existingProduct);
         }
     }
+
+    @Override
+    public Page<Product> searchProducts(String keyword, int start, int size) {
+        Pageable pageable = PageRequest.of(start, size);
+        // @Where annotation on Product.prices automatically filters out deleted prices
+        return this.productRepo.findByNameContainingIgnoreCase(keyword, pageable);
+    }
 }
