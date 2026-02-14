@@ -7,6 +7,7 @@ import com.bidforsure.tools.auth.response.GuestResponse;
 import com.bidforsure.tools.auth.response.LoginResponse;
 import com.bidforsure.tools.constant.AppConstant;
 import com.bidforsure.tools.security.JwtService;
+import com.bidforsure.tools.smsGateway.EmailService;
 import com.bidforsure.tools.smsGateway.MsgService;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.models.UserRole;
@@ -15,6 +16,7 @@ import com.bidforsure.tools.users.services.UserService;
 import com.bidforsure.tools.utils.DateTimeUtils;
 import com.bidforsure.tools.utils.ResponseModel;
 import io.jsonwebtoken.ExpiredJwtException;
+import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -51,6 +53,7 @@ public class AuthenticateController {
         this.userRepo = userRepo;
         this.msgService = msgService;
     }
+
 
     /**
      * Generate token and user details
