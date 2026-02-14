@@ -26,5 +26,5 @@ public interface SubcategoryService {
 
     void update(Subcategory subcategory);
 
-    Integer getMinimumPriceForSubcategory(long subcategoryId);
+//    Integer getMinimumPriceForSubcategory(long subcategoryId);
 }

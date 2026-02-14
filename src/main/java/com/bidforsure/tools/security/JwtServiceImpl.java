@@ -17,7 +17,7 @@ import java.util.function.Function;
 
 @Service
 public class JwtServiceImpl implements JwtService {
-    public static final long JWT_TOKEN_VALIDITY = 5 * 60 * 60;
+    public static final long JWT_TOKEN_VALIDITY =3 * 24 * 60 * 60; // 3 Days Valid after token generation
     @Value("${token}")
     private String jwtSigningKey;
 
