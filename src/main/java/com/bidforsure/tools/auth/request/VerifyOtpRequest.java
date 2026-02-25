@@ -8,7 +8,7 @@ import lombok.*;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class VerifyIOtpRequest {
+public class VerifyOtpRequest {
 
     @NotBlank(message = "Phone number is required")
     private String phoneNumber;

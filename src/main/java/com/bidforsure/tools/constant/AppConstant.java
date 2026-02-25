@@ -11,6 +11,7 @@ public class AppConstant {
     public static final String INVALID_OR_EXPIRED_OTP = "Invalid or expired OTP";
     public static final String USER_NOT_FOUND = "User not found";
     public static final String UNAUTHORIZED = "Unauthorized access";
+    public static final String IN_CODE = "+91";
 
 
 

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>New Order Received</title>
+</head>
+
+<body style="margin:0;padding:0;background:#f3f4f6;font-family:Arial,sans-serif;">
+
+<table width="100%" cellpadding="0" cellspacing="0" style="padding:20px 0;">
+    <tr>
+        <td align="center">
+
+            <table width="700" cellpadding="0" cellspacing="0"
+                   style="background:#ffffff;border-radius:8px;overflow:hidden;">
+
+                <!-- Header -->
+                <tr>
+                    <td align="center" style="background:#b91c1c;padding:20px;">
+                        <h2 style="color:#ffffff;margin:0;">
+                            🚨 New Order Received
+                        </h2>
+                    </td>
+                </tr>
+
+                <!-- Order Info -->
+                <tr>
+                    <td style="padding:30px;color:#333;">
+
+                        <h3 style="margin-top:0;">
+                            Order ID:
+                            <span style="color:#b91c1c;"
+                                  th:text="${checkout.orderId}"></span>
+                        </h3>
+
+                        <p>
+                            Status:
+                            <strong th:text="${checkout.checkoutStatus}"></strong>
+                        </p>
+
+                        <hr style="margin:25px 0;">
+
+                        <!-- CLIENT DETAILS -->
+                        <h3 style="color:#111827;">Client Details</h3>
+
+                        <table width="100%" cellpadding="6" cellspacing="0" style="font-size:14px;">
+                            <tr>
+                                <td width="30%"><strong>Name:</strong></td>
+                                <td>
+                                    <span th:text="${checkout.firstName}"></span>
+                                    <span th:text="${checkout.lastName}"></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Phone:</strong></td>
+                                <td style="color:#b91c1c;font-size:18px;">
+                                    <strong th:text="${checkout.phoneNumber}"></strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Email:</strong></td>
+                                <td th:text="${checkout.email}"></td>
+                            </tr>
+                            <tr>
+                                <td><strong>GST/PAN:</strong></td>
+                                <td th:text="${checkout.gstPan}"></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Duration:</strong></td>
+                                <td th:text="${checkout.duration}"></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Jobsite:</strong></td>
+                                <td>
+                                    <span th:text="${checkout.jobsiteAddress}"></span>,
+                                    <span th:text="${checkout.city}"></span>,
+                                    <span th:text="${checkout.state}"></span> -
+                                    <span th:text="${checkout.pinCode}"></span>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <hr style="margin:25px 0;">
+
+                        <!-- ORDER ITEMS -->
+                        <h3>Ordered Items</h3>
+
+                        <table width="100%" cellpadding="8" cellspacing="0" border="1"
+                               style="border-collapse:collapse;font-size:14px;">
+                            <tr style="background:#e5e7eb;">
+                                <th align="left">Product</th>
+                                <th align="center">Qty</th>
+                                <th align="right">Amount</th>
+                            </tr>
+
+                            <tr th:each="item : ${checkout.cartDetails}">
+                                <td th:text="${item.productName}"></td>
+                                <td align="center" th:text="${item.quantity}"></td>
+                                <td align="right">₹ <span th:text="${item.totalPrice}"></span></td>
+                            </tr>
+                        </table>
+
+                        <hr style="margin:25px 0;">
+
+                        <!-- PAYMENT SUMMARY -->
+                        <h3>Payment Summary</h3>
+
+                        <table width="100%" cellpadding="6" cellspacing="0" style="font-size:14px;">
+                            <tr>
+                                <td>Rental Charge</td>
+                                <td align="right">₹ <span th:text="${checkout.rentalCharge}"></span></td>
+                            </tr>
+                            <tr>
+                                <td>GST</td>
+                                <td align="right">₹ <span th:text="${checkout.totalGST}"></span></td>
+                            </tr>
+                            <tr>
+                                <td>Sub Total</td>
+                                <td align="right">₹ <span th:text="${checkout.subTotal}"></span></td>
+                            </tr>
+                            <tr th:if="${checkout.isPartial}">
+                                <td>Partial Paid</td>
+                                <td align="right">₹ <span th:text="${checkout.partialAmount}"></span></td>
+                            </tr>
+                            <tr style="font-weight:bold;">
+                                <td>Total Payable</td>
+                                <td align="right">₹ <span th:text="${checkout.totalAmountPay}"></span></td>
+                            </tr>
+                        </table>
+
+                        <hr style="margin:25px 0;">
+
+                        <!-- BANK DETAILS -->
+                        <h3>Bank Reference</h3>
+                        <p>
+                            Bank Ref ID:
+                            <strong th:text="${checkout.bankReferenceId}"></strong><br>
+
+                            Status:
+                            <strong th:text="${checkout.bankReferenceStaus}"></strong><br>
+
+                            Message:
+                            <span th:text="${checkout.bankReferenceMessage}"></span>
+                        </p>
+
+                        <div style="margin-top:30px;padding:15px;background:#fef2f2;border-radius:6px;">
+                            <strong>Action Required:</strong><br>
+                            Please contact the client immediately to confirm rental logistics.
+                        </div>
+
+                    </td>
+                </tr>
+
+            </table>
+
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>

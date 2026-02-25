@@ -2,7 +2,6 @@ package com.bidforsure.tools.cartCheckout.controller;
 
 import com.bidforsure.tools.cartCheckout.models.Cart;
 import com.bidforsure.tools.cartCheckout.services.CartService;
-import com.bidforsure.tools.products.models.Product;
 import com.bidforsure.tools.products.services.ProductServices;
 import com.bidforsure.tools.utils.ResponseModel;
 import lombok.AllArgsConstructor;
@@ -23,31 +22,32 @@ public class CartController {
     private CartService cartService;
     private ProductServices productServices;
 
+
     @PostMapping("add")
     ResponseEntity<?> addProductInCart(@RequestBody Cart cart) {
-        if (cart.getUserId() < 1)
-            return ResponseModel.error("userId should not be empty");
-        else if (cart.getProductId() < 1)
-            return ResponseModel.error("ProductId should not be empty");
-        else if (cart.getStartDate() == null)
-            return ResponseModel.error("Start Date should not be empty");
-        else if (cart.getEndDate() == null)
-            return ResponseModel.error("End Date should not be empty");
-        else if (cart.getLocation() == null || cart.getLocation().isEmpty())
-            return ResponseModel.error("Location should not be empty");
-        else {
+
+        try {
+            System.out.println("Product added to cart " + cart);
+            if (cart.getUserId() < 1) return ResponseModel.error("userId should not be empty");
+            if (cart.getProductId() < 1) return ResponseModel.error("ProductId should not be empty");
+            if (cart.getStartDate() == null) return ResponseModel.error("Start Date should not be empty");
+            if (cart.getEndDate() == null) return ResponseModel.error("End Date should not be empty");
+            if (cart.getLocation() == null || cart.getLocation().isEmpty())
+                return ResponseModel.error("Location should not be empty");
+
             cart.setCount(Math.max(cart.getCount(), 1));
             this.cartService.addToCart(cart);
-            return ResponseModel.created("Product add to cart");
+
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
+        return ResponseModel.created("Product add to cart");
     }
 
     @PostMapping("updateCount")
     ResponseEntity<?> updateProductCountInCart(@RequestBody Cart cart) {
-        if (cart.getCartId() < 1)
-            return ResponseModel.error("carId should not be empty");
-        else if (cart.getCount() < 1)
-            return ResponseModel.error("count should not be empty");
+        if (cart.getCartId() < 1) return ResponseModel.error("carId should not be empty");
+        else if (cart.getCount() < 1) return ResponseModel.error("count should not be empty");
         else {
             this.cartService.updateCount(cart);
             return ResponseModel.created("count updated");
@@ -68,8 +68,8 @@ public class CartController {
     ResponseEntity<?> cartByUserId(@PathVariable long userId) {
         try {
             List<Cart> cartList = this.cartService.cartByUserId(userId);
-            List<Cart> cartListWithPro= new ArrayList<>();
-            for (Cart item: cartList){
+            List<Cart> cartListWithPro = new ArrayList<>();
+            for (Cart item : cartList) {
                 item.setProduct(this.productServices.getById(item.getProductId()));
                 cartListWithPro.add(item);
             }

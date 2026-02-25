@@ -2,12 +2,11 @@ package com.bidforsure.tools.auth;
 
 import com.bidforsure.tools.auth.request.GuestUserRequest;
 import com.bidforsure.tools.auth.request.LoginRequest;
-import com.bidforsure.tools.auth.request.VerifyIOtpRequest;
+import com.bidforsure.tools.auth.request.VerifyOtpRequest;
 import com.bidforsure.tools.auth.response.GuestResponse;
 import com.bidforsure.tools.auth.response.LoginResponse;
 import com.bidforsure.tools.constant.AppConstant;
 import com.bidforsure.tools.security.JwtService;
-import com.bidforsure.tools.smsGateway.EmailService;
 import com.bidforsure.tools.smsGateway.MsgService;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.models.UserRole;
@@ -16,13 +15,13 @@ import com.bidforsure.tools.users.services.UserService;
 import com.bidforsure.tools.utils.DateTimeUtils;
 import com.bidforsure.tools.utils.ResponseModel;
 import io.jsonwebtoken.ExpiredJwtException;
-import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -45,13 +44,15 @@ public class AuthenticateController {
     private UserService userService;
     private UserRepo userRepo;
     private MsgService msgService;
+    private PasswordEncoder passwordEncoder;
 
-    public AuthenticateController(AuthenticationManager authenticationManager, JwtService jwtService, UserService userService, UserRepo userRepo, MsgService msgService) {
+    public AuthenticateController(AuthenticationManager authenticationManager, PasswordEncoder passwordEncoder, JwtService jwtService, UserService userService, UserRepo userRepo, MsgService msgService) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.userService = userService;
         this.userRepo = userRepo;
         this.msgService = msgService;
+        this.passwordEncoder = passwordEncoder;
     }
 
 
@@ -101,19 +102,15 @@ public class AuthenticateController {
 
         String phoneNumber = request.getPhoneNumber();
 
-        // 1️⃣ Validate phone number
         if (phoneNumber == null || !phoneNumber.matches("\\d{10}")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid phone number");
         }
 
-        // 2️⃣ Generate OTP & expiry
+
         String otp = String.valueOf((int) (Math.random() * 9000) + 1000);
         LocalDateTime expiry = LocalDateTime.now().plusMinutes(10);
-
-        // 3️⃣ Find user
         Optional<User> optionalUser = userRepo.getUserByPhoneNumber(phoneNumber);
         User user;
-
         if (optionalUser.isPresent()) {
             user = optionalUser.get();
             user.setOtp(otp);
@@ -121,50 +118,42 @@ public class AuthenticateController {
         } else {
             String userId = DateTimeUtils.dateToken();
             user = new User();
-            user.setFullName("Guest");
-            user.setEmail(userId + "@guest.user");
+            user.setFullName("guest");
+            user.setEmail(null);
             user.setPhoneNumber(phoneNumber);
-            user.setPassword(userId);
+            user.setPassword(passwordEncoder.encode(String.valueOf(userId)));
             user.setRole(UserRole.RENTER);
             user.setOtp(otp);
             user.setOtpExpiry(expiry);
         }
-
-        // 4️⃣ Save user
         userRepo.save(user);
-
-        // 5️⃣ Send OTP
-//        String smsError = String.valueOf(msgService.sendOtp(phoneNumber, otp, AppConstant.TEMPLATE_ID));
-
         return ResponseEntity.ok(new GuestResponse(phoneNumber, otp, AppConstant.OTP_SENT_SUCCESS));
-        // ✅ Success response
     }
 
     // in progress
     @PostMapping("verify-otp")
-    public ResponseEntity<?> verifyOtp(@RequestBody VerifyIOtpRequest request) {
+    public ResponseEntity<?> verifyOtp(@RequestBody VerifyOtpRequest request) {
 
         String phoneNumber = request.getPhoneNumber();
         String otp = request.getOtp();
 
-        // 1️⃣ Fetch user from DB by phone number
+        // 1️⃣ Fetch unique user
         User guestUser = userRepo.getUserByPhoneNumber(phoneNumber).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, AppConstant.USER_NOT_FOUND));
-
-        // 2️⃣ Check OTP & expiry
+        System.out.println(guestUser);
+        // 2️⃣ Validate OTP
         if (guestUser.getOtp() == null || !guestUser.getOtp().equals(otp) || guestUser.getOtpExpiry() == null || guestUser.getOtpExpiry().isBefore(LocalDateTime.now())) {
+
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, AppConstant.INVALID_OR_EXPIRED_OTP);
         }
 
-        // 3️⃣ OTP verified ✅, generate JWT
-        UserDetails userDetails = userService.loadUserByUsername(guestUser.getUsername());
+        // 3️⃣ Generate JWT
+        UserDetails userDetails = userService.getUserByPhoneNumber(phoneNumber);
         String token = jwtService.generateToken(userDetails);
-
-        // 4️⃣ Clear OTP fields after successful verification
+        // 4️⃣ Clear OTP
         guestUser.setOtp(null);
         guestUser.setOtpExpiry(null);
-        userService.createUser(guestUser); // save updated user
+        userRepo.save(guestUser);
         return ResponseEntity.ok(new LoginResponse(guestUser.getUserId(), guestUser.getEmail(), guestUser.getFullName(), guestUser.getPhoneNumber(), guestUser.getRole(), token));
-
     }
 
     @PostMapping("resend-otp")
@@ -174,7 +163,8 @@ public class AuthenticateController {
 
         // 1️⃣ Fetch user by phone number
         User user = userRepo.getUserByPhoneNumber(phoneNumber).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, AppConstant.USER_NOT_FOUND));
-
+        user.setOtp(null);
+        user.setOtpExpiry(null);
         // 2️⃣ Generate new OTP
         String otp = String.valueOf((int) (Math.random() * 9000) + 1000);
 

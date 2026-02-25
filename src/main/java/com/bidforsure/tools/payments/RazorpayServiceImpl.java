@@ -1,7 +1,9 @@
 package com.bidforsure.tools.payments;
 
 import com.bidforsure.tools.cartCheckout.models.CheckoutDetails;
+import com.bidforsure.tools.cartCheckout.repositories.CheckoutRepository;
 import com.bidforsure.tools.cartCheckout.services.CheckoutService;
+import com.bidforsure.tools.constant.AppConstant;
 import com.bidforsure.tools.utils.DateTimeUtils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -16,18 +18,20 @@ import org.springframework.web.client.RestTemplate;
 @Service
 @AllArgsConstructor
 public class RazorpayServiceImpl implements RazorpayService {
-    private CheckoutService checkoutService;
+    private final CheckoutRepository checkoutRepository;
     private static final Logger log = LoggerFactory.getLogger(RazorpayServiceImpl.class);
 
 
     @Override
     public String createLink(CheckoutDetails savedCheckoutDetails, double amount) {
         String url = RazorpayConfig.url;
+
+//        here multiply is 100 because Razorpay accept amount in paise not in rupees
         int payableAmount = (int) (amount * 100);
         String orderId = "OrderId" + savedCheckoutDetails.getCheckoutId();
         String orderDetails = "book the order for " + savedCheckoutDetails.getJobsiteAddress();
         String customerName = savedCheckoutDetails.getFirstName();
-        String contactNumber = "+91" + savedCheckoutDetails.getPhoneNumber();
+        String contactNumber = AppConstant.IN_CODE + savedCheckoutDetails.getPhoneNumber();
         String email = savedCheckoutDetails.getEmail();
         String productName = "";
         String webHookUrl = "http://139.59.45.128:3000/checkoutPage";
@@ -59,7 +63,7 @@ public class RazorpayServiceImpl implements RazorpayService {
             savedCheckoutDetails.setBankReferenceStaus("PENDING");
             savedCheckoutDetails.setBankReferenceMessage("PAYMENT Link Generate");
             savedCheckoutDetails.setTotalAmountPay(0);
-            this.checkoutService.saveCheckout(savedCheckoutDetails);
+            checkoutRepository.save(savedCheckoutDetails);
             // Extract short_url
             return rootNode.get("short_url").asText();
         } catch (JsonProcessingException e) {
