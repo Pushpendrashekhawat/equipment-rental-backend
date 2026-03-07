@@ -39,7 +39,8 @@ public class RazorpayServiceImpl implements RazorpayService {
         String email = savedCheckoutDetails.getEmail();
         String productName = "";
         String payload = "{\n" + "  \"amount\": " + payableAmount + ",\n" + "  \"currency\": \"INR\",\n" + "  \"accept_partial\": false,\n" + "  \"first_min_partial_amount\": " + payableAmount + ",\n" + "  \"expire_by\": " + DateTimeUtils.linkExpireTime() + ",\n" + "  \"reference_id\": \"" + orderId + "\",\n" + "  \"description\": \"" + orderDetails + "\",\n" + "  \"customer\": {\n" + "    \"name\": \"" + customerName + "\",\n" + "    \"contact\": \"" + contactNumber + "\",\n" + "    \"email\": \"" + email + "\"\n" + "  },\n" + "  \"notify\": {\n" + "    \"sms\": true,\n" + "    \"email\": true\n" + "  },\n" + "  \"reminder_enable\": true,\n" + "  \"notes\": {\n" + "    \"policy_name\": \"" + productName + "\"\n" + "  },\n" + "  \"callback_url\": \"" + callbackUrl + "\",\n" + "  \"callback_method\": \"get\"\n" + "}";
-        log.info("Payload {}", payload);
+        log.info("Creating payment link for order={}, amount=INR {}", orderId, amount);
+        log.debug("Razorpay payload: {}", payload);
         try {
             // Headers
             HttpHeaders headers = new HttpHeaders();
@@ -51,8 +52,6 @@ public class RazorpayServiceImpl implements RazorpayService {
             // RestTemplate
             RestTemplate restTemplate = new RestTemplate();
             ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
-            log.info("Razorpay response status: {}", response.getStatusCode());
-
             ObjectMapper mapper = new ObjectMapper();
             JsonNode rootNode = mapper.readTree(response.getBody());
 
@@ -64,10 +63,11 @@ public class RazorpayServiceImpl implements RazorpayService {
             savedCheckoutDetails.setBankReferenceMessage("PAYMENT Link Generate");
             savedCheckoutDetails.setTotalAmountPay(0);
             checkoutRepository.save(savedCheckoutDetails);
-            // Extract short_url
-            return rootNode.get("short_url").asText();
-        } catch (JsonProcessingException e) {
-            log.error("error {}", e.toString());
+            String shortUrl = rootNode.get("short_url").asText();
+            log.info("Payment link created successfully for order={}, razorpayRef={}, link={}", orderId, rootNode.get("id").asText(), shortUrl);
+            return shortUrl;
+        } catch (Exception e) {
+            log.error("Payment link creation failed for order={}, error={}", orderId, e.getMessage(), e);
             return "error";
         }
     }
