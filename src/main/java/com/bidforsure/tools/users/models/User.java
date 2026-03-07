@@ -27,7 +27,7 @@ public class User implements UserDetails {
     //    @NotBlank(message = "User Name should not be null")
 //    @NotNull(message = "User Name should not be null")
 //    @NotEmpty(message = "User Name should not be null")
-    @Column(unique = false, nullable = false)
+    @Column(unique = false, nullable = true)
     @Size(max = 50)
     @Email(message = "invalid email")
     private String email;

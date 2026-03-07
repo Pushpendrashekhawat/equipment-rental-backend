@@ -27,7 +27,6 @@ public class CartController {
     ResponseEntity<?> addProductInCart(@RequestBody Cart cart) {
 
         try {
-            System.out.println("Product added to cart " + cart);
             if (cart.getUserId() < 1) return ResponseModel.error("userId should not be empty");
             if (cart.getProductId() < 1) return ResponseModel.error("ProductId should not be empty");
             if (cart.getStartDate() == null) return ResponseModel.error("Start Date should not be empty");

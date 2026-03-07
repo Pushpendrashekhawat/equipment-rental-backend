@@ -1,27 +1,34 @@
 package com.bidforsure.tools.payments;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
 import java.util.Base64;
 
+@Component
 public class RazorpayConfig {
 
-//    static String id="rzp_test_RAqNTP1VLTcncN";
-//    static String key="pgkeQZ3WofjZAA93IqNbqZq5";
+    static String id;
+    static String key;
+    static String url;
 
+    @Value("${razorpay.key-id}")
+    public void setId(String id) {
+        RazorpayConfig.id = id;
+    }
 
-    // mayank
-    static String id="rzp_test_RENEmx6sojC4tz";
-    static String key="7Hu13enMA7D328aaZa1ckq3A";
+    @Value("${razorpay.key-secret}")
+    public void setKey(String key) {
+        RazorpayConfig.key = key;
+    }
 
+    @Value("${razorpay.api-url:https://api.razorpay.com/v1/payment_links}")
+    public void setUrl(String url) {
+        RazorpayConfig.url = url;
+    }
 
-
-
-    // Urls
-   static String url = "https://api.razorpay.com/v1/payment_links";
-
-
-   static String authKey(){
-       String credentials = id + ":" + key;
-       return "Basic " + Base64.getEncoder().encodeToString(credentials.getBytes());
-   }
-
+    static String authKey() {
+        String credentials = id + ":" + key;
+        return "Basic " + Base64.getEncoder().encodeToString(credentials.getBytes());
+    }
 }

@@ -40,7 +40,6 @@ public class UserServiceImpl implements UserService {
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User user = this.userRepository.findByEmail(username);
         if (user == null) {
-            System.out.println("no user found");
             throw new UsernameNotFoundException("no user found!");
         }
         return user;

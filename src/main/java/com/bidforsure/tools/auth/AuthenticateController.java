@@ -13,6 +13,7 @@ import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.repositories.UserRepo;
 import com.bidforsure.tools.users.services.UserService;
 import com.bidforsure.tools.utils.DateTimeUtils;
+import com.bidforsure.tools.utils.OtpUtils;
 import com.bidforsure.tools.utils.ResponseModel;
 import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.validation.Valid;
@@ -81,7 +82,6 @@ public class AuthenticateController {
             userEmail = this.jwtService.extractUserName(jwt);
         } catch (ExpiredJwtException e) {
             String username = e.getClaims().getSubject();
-            System.out.println(username);
             UserDetails userDetails = this.userService.loadUserByUsername(username);
             String token = this.jwtService.generateToken(userDetails);
             final User user = this.userService.userByEmail(username);
@@ -107,8 +107,8 @@ public class AuthenticateController {
         }
 
 
-        String otp = String.valueOf((int) (Math.random() * 9000) + 1000);
-        LocalDateTime expiry = LocalDateTime.now().plusMinutes(10);
+        String otp = OtpUtils.generateOtp(4);
+        LocalDateTime expiry = OtpUtils.getOtpExpiry(10);
         Optional<User> optionalUser = userRepo.getUserByPhoneNumber(phoneNumber);
         User user;
         if (optionalUser.isPresent()) {
@@ -119,7 +119,7 @@ public class AuthenticateController {
             String userId = DateTimeUtils.dateToken();
             user = new User();
             user.setFullName("guest");
-            user.setEmail(null);
+            user.setEmail(phoneNumber + "@guest.user");
             user.setPhoneNumber(phoneNumber);
             user.setPassword(passwordEncoder.encode(String.valueOf(userId)));
             user.setRole(UserRole.RENTER);
@@ -127,7 +127,11 @@ public class AuthenticateController {
             user.setOtpExpiry(expiry);
         }
         userRepo.save(user);
-        return ResponseEntity.ok(new GuestResponse(phoneNumber, otp, AppConstant.OTP_SENT_SUCCESS));
+
+        // TODO: Send OTP via SMS/WhatsApp once integration is ready
+//        msgService.sendOtp(phoneNumber, otp, AppConstant.TEMPLATE_ID);
+
+        return ResponseEntity.ok(new GuestResponse(phoneNumber, AppConstant.OTP_SENT_SUCCESS));
     }
 
     // in progress
@@ -139,7 +143,7 @@ public class AuthenticateController {
 
         // 1️⃣ Fetch unique user
         User guestUser = userRepo.getUserByPhoneNumber(phoneNumber).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, AppConstant.USER_NOT_FOUND));
-        System.out.println(guestUser);
+
         // 2️⃣ Validate OTP
         if (guestUser.getOtp() == null || !guestUser.getOtp().equals(otp) || guestUser.getOtpExpiry() == null || guestUser.getOtpExpiry().isBefore(LocalDateTime.now())) {
 
@@ -166,19 +170,18 @@ public class AuthenticateController {
         user.setOtp(null);
         user.setOtpExpiry(null);
         // 2️⃣ Generate new OTP
-        String otp = String.valueOf((int) (Math.random() * 9000) + 1000);
+        String otp = OtpUtils.generateOtp(4);
 
         user.setOtp(otp);
-        user.setOtpExpiry(LocalDateTime.now().plusMinutes(10));
+        user.setOtpExpiry(OtpUtils.getOtpExpiry(10));
 
         // 3️⃣ Save updated OTP
         userRepo.save(user);
 
-        // 4️⃣ (Optional) Send OTP via SMS gateway
+        // TODO: Send OTP via SMS/WhatsApp once integration is ready
 //        msgService.sendOtp(phoneNumber, otp, AppConstant.TEMPLATE_ID);
 
-        // 5️⃣ Return response (OTP only for dev)
-        return ResponseEntity.ok(new GuestResponse(user.getPhoneNumber(), otp, AppConstant.OTP_GENERATED_SUCCESS));
+        return ResponseEntity.ok(new GuestResponse(user.getPhoneNumber(), AppConstant.OTP_GENERATED_SUCCESS));
     }
 
 

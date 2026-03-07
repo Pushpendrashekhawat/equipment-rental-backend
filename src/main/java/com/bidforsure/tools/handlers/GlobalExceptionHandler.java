@@ -31,9 +31,8 @@ public class GlobalExceptionHandler {
         body.put("status", "fail");
         body.put("message", errorMessage);
         body.put("errors", ex.getMessage());
-        System.out.println(body.get("errors"));
-        System.out.println(body.get("errors"));
-        return new ResponseEntity<>(body, HttpStatus.OK);
+        log.error("HttpMessageNotReadableException: {}", ex.getMessage());
+        return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -55,7 +54,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(value = DataIntegrityViolationException.class)
     public ResponseEntity<Object> dataIntegrityViolationException(DataIntegrityViolationException e) {
-        log.error("DataIntegrityViolationException");
+        log.error("DataIntegrityViolationException: {}", e.getMessage());
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("status", "fail");
         if (e.getMessage().contains("Duplicate entry")) {
@@ -66,29 +65,28 @@ public class GlobalExceptionHandler {
             body.put("message", "Data not found with selected field");
         } else body.put("message", "Cannot delete, Data assign to someone");
         body.put("errors", e.getMessage());
-        return new ResponseEntity<>(body, HttpStatus.OK);
+        return new ResponseEntity<>(body, HttpStatus.CONFLICT);
     }
 
 
     @ExceptionHandler(value = RuntimeException.class)
     public ResponseEntity<Object> runTimeException(RuntimeException ex) {
-//        log.error("RuntimeException {}", String.valueOf(ex));
+        log.error("RuntimeException: {}", ex.getMessage());
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("status", "fail");
         body.put("message", "Something went wrong");
         body.put("errors", ex.getLocalizedMessage());
-        return new ResponseEntity<>(body, HttpStatus.OK);
+        return new ResponseEntity<>(body, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     @ExceptionHandler(value = Exception.class)
     public ResponseEntity<Object> globalException(Exception ex) {
-//        log.error("globalException ");
-//        log.error(String.valueOf(ex));
+        log.error("Unhandled exception: {}", ex.getMessage());
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("status", "fail");
         body.put("message", "Something went wrong");
         body.put("errors", ex.getMessage());
-        return new ResponseEntity<>(body, HttpStatus.OK);
+        return new ResponseEntity<>(body, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 }
 

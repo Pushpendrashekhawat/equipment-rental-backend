@@ -67,15 +67,10 @@ public class CheckoutServiceImpl implements CheckoutService {
             productRepo.findById(cart.getProductId()).ifPresent(product -> productNames.add(product.getName()));
         }
 
-
-        emailService.sendMail("New Checkout Submitted - " + checkoutDetails.getPhoneNumber() + " " + productNames + " ", "order-create-notification", Map.of("checkout", checkoutDetails, "productNames", productNames), null);
-
-
         // ===== Update User =====
         User user = userService.getUserByPhoneNumber(checkoutDetails.getPhoneNumber());
-        checkoutDetails.setUserId(user.getUserId());
-
         if (user == null) throw new IllegalArgumentException("User not found");
+        checkoutDetails.setUserId(user.getUserId());
         // Update name
         String fullName = checkoutDetails.getFirstName() + (checkoutDetails.getLastName() != null && !checkoutDetails.getLastName().isBlank() ? " " + checkoutDetails.getLastName() : "");
 
@@ -128,6 +123,10 @@ public class CheckoutServiceImpl implements CheckoutService {
 
         saved.setBankPaymentLink(paymentLink);
         saved.setTotalAmountPay(amount);
+
+        // Send notification email after all DB operations succeed
+        emailService.sendMail("New Checkout Submitted - " + checkoutDetails.getPhoneNumber() + " " + productNames + " ", "order-create-notification", Map.of("checkout", checkoutDetails, "productNames", productNames), null);
+
         return saved;
     }
 
