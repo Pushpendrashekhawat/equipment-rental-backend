@@ -131,7 +131,7 @@ public class AuthenticateController {
         // TODO: Send OTP via SMS/WhatsApp once integration is ready
 //        msgService.sendOtp(phoneNumber, otp, AppConstant.TEMPLATE_ID);
 
-        return ResponseEntity.ok(new GuestResponse(phoneNumber, AppConstant.OTP_SENT_SUCCESS));
+        return ResponseEntity.ok(new GuestResponse(phoneNumber,otp, AppConstant.OTP_SENT_SUCCESS));
     }
 
     // in progress
@@ -181,7 +181,7 @@ public class AuthenticateController {
         // TODO: Send OTP via SMS/WhatsApp once integration is ready
 //        msgService.sendOtp(phoneNumber, otp, AppConstant.TEMPLATE_ID);
 
-        return ResponseEntity.ok(new GuestResponse(user.getPhoneNumber(), AppConstant.OTP_GENERATED_SUCCESS));
+        return ResponseEntity.ok(new GuestResponse(user.getPhoneNumber(),otp, AppConstant.OTP_GENERATED_SUCCESS));
     }
 
 
