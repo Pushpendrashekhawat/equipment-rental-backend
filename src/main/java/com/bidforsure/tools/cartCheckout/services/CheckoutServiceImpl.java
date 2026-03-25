@@ -15,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -55,12 +56,8 @@ public class CheckoutServiceImpl implements CheckoutService {
 
         // ===== Fetch Cart =====
         List<Cart> carts = cartService.getByIds(checkoutDetails.getCartIds());
-
         if (carts == null || carts.isEmpty()) throw new IllegalArgumentException("Invalid CartId");
-
         carts.forEach(cart -> cart.setCheckout(true));
-
-
         List<String> productNames = new ArrayList<>();
 
         for (Cart cart : carts) {
@@ -68,9 +65,12 @@ public class CheckoutServiceImpl implements CheckoutService {
         }
 
         // ===== Update User =====
-        User user = userService.getUserByPhoneNumber(checkoutDetails.getPhoneNumber());
-        if (user == null) throw new IllegalArgumentException("User not found");
-        checkoutDetails.setUserId(user.getUserId());
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if (user == null) {
+            throw new IllegalArgumentException("User session expired or not logged in");
+        };
+        checkoutDetails.setPhoneNumber(checkoutDetails.getPhoneNumber());
         // Update name
         String fullName = checkoutDetails.getFirstName() + (checkoutDetails.getLastName() != null && !checkoutDetails.getLastName().isBlank() ? " " + checkoutDetails.getLastName() : "");
 
@@ -79,7 +79,6 @@ public class CheckoutServiceImpl implements CheckoutService {
 
         // Update email if guest
         if (user.getEmail() != null && user.getEmail().contains("@guest") && checkoutDetails.getEmail() != null && !checkoutDetails.getEmail().isBlank()) {
-
             user.setEmail(checkoutDetails.getEmail());
         }
 
@@ -110,7 +109,7 @@ public class CheckoutServiceImpl implements CheckoutService {
 
 
         // ===== Save Checkout =====
-        checkoutDetails.setUserId(user.getUserId());
+//        checkoutDetails.setUserId(user.getUserId());
         CheckoutDetails saved = checkoutRepository.save(checkoutDetails);
 
         cartService.updateAll(carts);
