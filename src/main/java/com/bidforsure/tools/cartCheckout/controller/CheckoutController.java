@@ -12,6 +12,7 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -34,7 +35,13 @@ public class CheckoutController {
     @PostMapping("create")
     public ResponseEntity<?> createCheckout(@Valid @RequestBody CheckoutDetails checkoutDetails, Principal principal) {
 
+        String email = principal.getName();
+        User user = (User) userService.userByEmail(email);
+        Long currentUserId = user.getUserId();
+        System.out.println("Current Logged-in User ID: " + currentUserId);
+
         try {
+            checkoutDetails.setUserId(currentUserId);
             CheckoutDetails response = checkoutService.saveCheckout(checkoutDetails);
             return ResponseModel.success("Your order has been placed successfully", response);
 
