@@ -17,6 +17,7 @@ public class ContactUsController {
     private ContactUsService contactUsService;
     private EmailService emailService;
 
+
     public ContactUsController(ContactUsService contactUsService, EmailService emailService) {
         this.contactUsService = contactUsService;
         this.emailService = emailService;
@@ -25,14 +26,17 @@ public class ContactUsController {
     @PostMapping("new")
     public ResponseEntity<?> newQuery(@RequestBody ContactUs contactUs) {
 
-        boolean mailSent = emailService.sendMail("New Contact Us Enquiry " + contactUs.getFullName() + " " + contactUs.getContactNumber(), "contact-us-notification", Map.of("contactUs", contactUs, "submittedAt", LocalDateTime.now()), contactUs.getEmailId());
-
+        boolean mailSent = emailService.sendMail(
+            emailService.getSupportEmail(),
+            "New Contact Us Enquiry: " + contactUs.getFullName(),
+            "contact-us-notification",
+            Map.of("contactUs", contactUs, "submittedAt", LocalDateTime.now()),
+            null
+        );
 
         if (!mailSent) {
             return ResponseModel.error("Email sending failed. Please try again.");
         }
-
-        // Save only if mail successful
         this.contactUsService.newQuery(contactUs);
 
         return ResponseModel.success("Thank you for contacting us. We will get back to you shortly.");

@@ -19,10 +19,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @AllArgsConstructor
@@ -44,7 +41,6 @@ public class CheckoutServiceImpl implements CheckoutService {
     @Override
     public CheckoutDetails saveCheckout(CheckoutDetails checkoutDetails) {
 
-        // ===== Basic Validation =====
         if (checkoutDetails.getCartIds() == null || checkoutDetails.getCartIds().isEmpty())
             throw new IllegalArgumentException("CartId should not be empty");
 
@@ -54,7 +50,18 @@ public class CheckoutServiceImpl implements CheckoutService {
         if (checkoutDetails.getFirstName() == null || checkoutDetails.getFirstName().isBlank())
             throw new IllegalArgumentException("First name should not be empty");
 
-        // ===== Fetch Cart =====
+        if (checkoutDetails.getJobsiteAddress()==null || checkoutDetails.getJobsiteAddress().isBlank())
+            throw new IllegalArgumentException("Job site address should not be empty");
+
+        if (checkoutDetails.getCity()==null || checkoutDetails.getCity().isBlank())
+            throw new IllegalArgumentException("City/Town should not be empty");
+
+        if (checkoutDetails.getState()==null || checkoutDetails.getState().isBlank())
+            throw new IllegalArgumentException("State should not be empty");
+
+        if (checkoutDetails.getPinCode()==null || checkoutDetails.getPinCode().isBlank())
+            throw new IllegalArgumentException("Pincode should not be empty");
+
         List<Cart> carts = cartService.getByIds(checkoutDetails.getCartIds());
         if (carts == null || carts.isEmpty()) throw new IllegalArgumentException("Invalid CartId");
         carts.forEach(cart -> cart.setCheckout(true));
@@ -64,25 +71,21 @@ public class CheckoutServiceImpl implements CheckoutService {
             productRepo.findById(cart.getProductId()).ifPresent(product -> productNames.add(product.getName()));
         }
 
-        // ===== Update User =====
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
         if (user == null) {
             throw new IllegalArgumentException("User session expired or not logged in");
         };
         checkoutDetails.setPhoneNumber(checkoutDetails.getPhoneNumber());
-        // Update name
         String fullName = checkoutDetails.getFirstName() + (checkoutDetails.getLastName() != null && !checkoutDetails.getLastName().isBlank() ? " " + checkoutDetails.getLastName() : "");
 
         user.setFullName(fullName);
         user.setRole(UserRole.RENTER);
 
-        // Update email if guest
         if (user.getEmail() != null && user.getEmail().contains("@guest") && checkoutDetails.getEmail() != null && !checkoutDetails.getEmail().isBlank()) {
             user.setEmail(checkoutDetails.getEmail());
         }
 
-        // ===== PAN / GST Logic =====
         String taxId = checkoutDetails.getGstPan();
 
         if (taxId == null || taxId.isBlank()) throw new IllegalArgumentException("PAN or GST is required");
@@ -99,7 +102,6 @@ public class CheckoutServiceImpl implements CheckoutService {
             throw new IllegalArgumentException("Invalid PAN or GST format");
         }
 
-        // ===== Address Details =====
         user.setJobSiteAddress(checkoutDetails.getJobsiteAddress());
         user.setCity(checkoutDetails.getCity());
         user.setState(checkoutDetails.getState());
@@ -108,14 +110,11 @@ public class CheckoutServiceImpl implements CheckoutService {
         userService.updateUser(user);
 
 
-        // ===== Save Checkout =====
-//        checkoutDetails.setUserId(user.getUserId());
         CheckoutDetails saved = checkoutRepository.save(checkoutDetails);
 
         cartService.updateAll(carts);
 
 
-        // ===== Create Payment Link =====
         double amount = saved.isPartial() ? saved.getPartialAmount() : saved.getSubTotal();
 
         String paymentLink = razorpayService.createLink(saved, amount);
@@ -123,9 +122,17 @@ public class CheckoutServiceImpl implements CheckoutService {
         saved.setBankPaymentLink(paymentLink);
         saved.setTotalAmountPay(amount);
 
-        // Send notification email after all DB operations succeed
-        emailService.sendMail("New Checkout Submitted - " + checkoutDetails.getPhoneNumber() + " " + productNames + " ", "order-create-notification", Map.of("checkout", checkoutDetails, "productNames", productNames), null);
+        Map<String, Object> mailData = new HashMap<>();
+        mailData.put("checkout", saved);
+        mailData.put("productNames", productNames);
 
+        emailService.sendMail(
+            emailService.getSalesEmail().trim(),
+            "New Checkout Submitted - " + saved.getPhoneNumber(),
+            "order-create-notification",
+            mailData,
+            null
+        );
         return saved;
     }
 
@@ -136,7 +143,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         if (!checkoutRepository.existsById(details.getCheckoutId())) {
             throw new RuntimeException("Checkout not found with ID: " + details.getCheckoutId());
         }
-        checkoutRepository.save(details);  // save acts as update if ID is present
+        checkoutRepository.save(details);
     }
 
     @Override

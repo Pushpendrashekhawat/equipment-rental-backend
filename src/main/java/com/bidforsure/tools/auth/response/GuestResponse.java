@@ -2,5 +2,6 @@ package com.bidforsure.tools.auth.response;
 
 public record GuestResponse(
         String phoneNumber,
-        String message
+        String message,
+        String otp
 ) {}
