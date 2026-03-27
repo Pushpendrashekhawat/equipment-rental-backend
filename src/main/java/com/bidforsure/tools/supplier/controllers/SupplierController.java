@@ -23,10 +23,16 @@ public class SupplierController {
     @PostMapping("newQuery")
     ResponseEntity<?> newQuery(@RequestBody SupplierQuery supplierQuery) {
 
-        // there is an issue that ke data is not comeing but working everything work only with dataflow
 
-        boolean mailSent = emailService.sendMail("🚀 New Supplier Registration - " + supplierQuery.getCompanyName() + " " + supplierQuery.getCity(), "suppiler-admin-notification", Map.of("supplier", supplierQuery, "submittedAt", java.time.LocalDateTime.now()), supplierQuery.getEmailId());
+        Map<String, Object> mailData = Map.of(
+            "supplier", supplierQuery,
+            "submittedAt", java.time.LocalDateTime.now()
+        );
 
+        boolean mailSent = emailService.sendMail(
+            emailService.getSupportEmail(), "🚀 New Supplier Registration - " + supplierQuery.getCompanyName(),
+            "suppiler-admin-notification", mailData,
+            null);
 
         if (!mailSent) {
             return ResponseModel.error("Query submitting failed. Please try again.");
