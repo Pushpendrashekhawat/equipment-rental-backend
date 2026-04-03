@@ -30,7 +30,7 @@
     </appender>
 
     <!-- ================= BUSINESS / PAYMENT LOGS ================= -->
-    <logger name="com.bidforsure.tools.payments"
+    <logger name="com.offleet.backend.lead.payments"
             level="INFO"
             additivity="false">
         <appender-ref ref="TRANSACTION_LOG"/>

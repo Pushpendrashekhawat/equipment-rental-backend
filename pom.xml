@@ -8,12 +8,12 @@
         <version>3.4.3</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>com.bidforsure</groupId>
-    <artifactId>tools</artifactId>
+    <groupId>com.offleet</groupId>
+    <artifactId>offleet-backend</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <packaging>war</packaging>
-    <name>tools</name>
-    <description>Bid for sure rental tools</description>
+    <name>offleet-backend</name>
+    <description>Offleet equipment rental platform backend</description>
     <url/>
     <licenses>
         <license/>

@@ -27,9 +27,9 @@ target/
 .env.test.local
 .env.production.local
 
-# Profile-specific properties with secrets
+# Local-only overrides (may contain real secrets)
 src/main/resources/application-local.properties
-src/main/resources/application-prod.properties
+# application-uat.properties + application-prod.properties are committed (placeholders only; secrets via env).
 
 # Database dumps
 *.dump

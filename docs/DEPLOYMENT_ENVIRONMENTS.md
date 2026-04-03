@@ -1,6 +1,6 @@
 # Environment deployment guide (Tomcat + Spring profiles)
 
-This document is a **reference template** for deploying the equipment-rental backend (`tools` WAR) to any server (UAT, production, or another region). It summarizes the approach used for UAT on Digital Ocean and should be repeated for **production** while replacing environment-specific values.
+This document is a **reference template** for deploying the Offleet backend (`offleet-backend` WAR) to any server (UAT, production, or another region). It summarizes the approach used for UAT on Digital Ocean and should be repeated for **production** while replacing environment-specific values.
 
 **Related docs**
 
@@ -14,7 +14,7 @@ This document is a **reference template** for deploying the equipment-rental bac
 
 | Piece | Role |
 |-------|------|
-| **Build** | Maven WAR: `target/tools-0.0.1-SNAPSHOT.war` |
+| **Build** | Maven WAR: `target/offleet-backend-0.0.1-SNAPSHOT.war` |
 | **Runtime** | Java 17, Apache Tomcat 10, deployed as `ROOT.war` (app at `/`) |
 | **Config** | `application.properties` (shared) + `application-{profile}.properties` (per env) |
 | **Secrets** | Environment variables (never committed); Tomcat loads them via `bin/setenv.sh` |
@@ -37,16 +37,16 @@ You **do not** edit `application.properties` or paste secrets for Maven. The WAR
    ./mvnw clean package -DskipTests
    ```
 
-4. **Output:** `target/tools-0.0.1-SNAPSHOT.war` → upload as Tomcat `ROOT.war`.
+4. **Output:** `target/offleet-backend-0.0.1-SNAPSHOT.war` → upload as Tomcat `ROOT.war`.
 
 **Verify the UAT file is inside the WAR** (Tomcat layout uses `WEB-INF/classes`, not `BOOT-INF`):
 
 ```bash
-unzip -l tools-0.0.1-SNAPSHOT.war | grep application-uat
-unzip -p tools-0.0.1-SNAPSHOT.war WEB-INF/classes/application-uat.properties | head -5
+unzip -l offleet-backend-0.0.1-SNAPSHOT.war | grep application-uat
+unzip -p offleet-backend-0.0.1-SNAPSHOT.war WEB-INF/classes/application-uat.properties | head -5
 ```
 
-If `spring.profiles.active=uat` is set but **`application-uat.properties` is missing** from the WAR, Spring still logs profile `uat` as active but **applies no UAT overrides** — you get defaults from `application.properties` (e.g. database **`tools`** instead of **`uat`**).
+If `spring.profiles.active=uat` is set but **`application-uat.properties` is missing** from the WAR, Spring still logs profile `uat` as active but **applies no UAT overrides** — you get defaults from `application.properties` (e.g. database **`offleet`** instead of **`uat`**).
 
 ---
 
@@ -85,7 +85,7 @@ If `spring.profiles.active=uat` is set but **`application-uat.properties` is mis
    - For **prod**, either keep the same if you see startup failures, or fix SMTP/network so validation succeeds and remove the exclude.
 
 4. **Artifact**  
-   - Output: `target/tools-0.0.1-SNAPSHOT.war`  
+   - Output: `target/offleet-backend-0.0.1-SNAPSHOT.war`  
    - Deploy to Tomcat as `webapps/ROOT.war` if the API is served at `/` (match existing prod layout).
 
 ---
@@ -168,7 +168,7 @@ export CATALINA_OPTS="-Dspring.profiles.active=uat"
 
 4. **From your laptop — upload**
    ```bash
-   scp target/tools-0.0.1-SNAPSHOT.war user@HOST:{tomcat}/webapps/ROOT.war
+   scp target/offleet-backend-0.0.1-SNAPSHOT.war user@HOST:{tomcat}/webapps/ROOT.war
    ```
 
 5. **Start**
@@ -181,7 +181,7 @@ export CATALINA_OPTS="-Dspring.profiles.active=uat"
    tail -f {tomcat}/logs/catalina.out
    ```
    - Look for: `The following 1 profile is active: "uat"` (or `prod`).
-   - Look for: `Started ToolsApplication in … seconds`.
+   - Look for: `Started OffleetApplication in … seconds`.
    - `curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8080/` → often **403** if Spring Security blocks `/` without auth (expected).
 
 ---
@@ -258,7 +258,7 @@ Use this after cloning a snapshot or if you suspect compromise.
 ./mvnw clean package -DskipTests
 
 # Deploy (adapt paths)
-scp target/tools-0.0.1-SNAPSHOT.war root@SERVER:/path/to/tomcat/webapps/ROOT.war
+scp target/offleet-backend-0.0.1-SNAPSHOT.war root@SERVER:/path/to/tomcat/webapps/ROOT.war
 
 # Tomcat
 /path/to/tomcat/bin/shutdown.sh
