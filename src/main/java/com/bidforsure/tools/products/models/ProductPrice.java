@@ -4,14 +4,11 @@ import com.bidforsure.tools.settings.models.City;
 import com.bidforsure.tools.utils.Tracker;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIncludeProperties;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.List;
 
 @Setter
 @Getter
@@ -35,7 +32,7 @@ public class ProductPrice extends Tracker {
     private int amountMonthly;
 
     @ManyToOne
-    @JoinColumn(name = "projectId")
+    @JoinColumn(name = "productId")
     @JsonIgnore
     private Product product;
 

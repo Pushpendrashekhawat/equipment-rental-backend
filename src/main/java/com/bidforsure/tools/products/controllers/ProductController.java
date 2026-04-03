@@ -203,13 +203,13 @@ public class ProductController {
     }
 
     @PutMapping("addProductOthersImage")
-    ResponseEntity<?> addProductOthersImage(@RequestParam MultipartFile image, @RequestParam long projectId) throws IOException {
+    ResponseEntity<?> addProductOthersImage(@RequestParam MultipartFile image, @RequestParam long productId) throws IOException {
         ProductImages productImages = new ProductImages();
         productImages.setProductsImageType(ProductsImageType.SECONDARY);
         productImages.setImageName(image.getOriginalFilename());
         productImages.setImageContentType(image.getContentType());
         productImages.setImage(FileUtils.compressFile(image.getBytes()));
-        productImages.setProduct(new Product(projectId));
+        productImages.setProduct(new Product(productId));
         this.productServices.saveUpdateProductsImages(productImages);
         return ResponseModel.deleted();
     }
