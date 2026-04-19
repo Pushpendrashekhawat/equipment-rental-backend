@@ -14,4 +14,6 @@ public interface UserRepo extends JpaRepository<User, Long> {
     Optional<User> getUserByPhoneNumber(String phoneNumber);
 
     Page<User> findAllByRole(UserRole userRole, Pageable pageable);
+
+    Optional<User> findByPhoneNumber(String phoneNumber);
 }

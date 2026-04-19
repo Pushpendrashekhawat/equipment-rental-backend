@@ -57,6 +57,10 @@ public class SecurityConfiguration {
                 "/checkout/**",
                 "/contactUs/**",
                 "/supplierQuery/**",
+                "/api/v1/supplier/register/mobile",
+                "/api/v1/supplier/*/register/**",
+                "/api/v1/supplier/mobile/get"
+
         };
         http.cors(withDefaults()).csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(request -> request

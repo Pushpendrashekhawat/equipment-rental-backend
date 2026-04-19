@@ -18,7 +18,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "USERS")
+@Table(name = "USERS")// need t refactor to user as table name because of reserved keyword in sql
 public class User implements UserDetails {
 
     @Id
