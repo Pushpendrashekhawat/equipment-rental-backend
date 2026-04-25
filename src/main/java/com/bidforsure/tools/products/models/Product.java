@@ -47,9 +47,11 @@ public class Product extends Tracker {
     @org.hibernate.annotations.SQLRestriction("is_deleted = false")
     private List<ProductPrice> prices;
 
+    private boolean enquiry  = false;
+
     @ManyToMany
     @JoinTable(
-        name = "project_category",
+        name = "product_category",
         joinColumns = @JoinColumn(name = "product_id"),
         inverseJoinColumns = @JoinColumn(name = "category_id")
     )

@@ -1,6 +1,8 @@
 package com.bidforsure.tools.cartCheckout.services;
 
 import com.bidforsure.tools.cartCheckout.models.CheckoutDetails;
+import com.bidforsure.tools.products.models.ProductEnquiry;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 
 public interface CheckoutService {
@@ -8,6 +10,7 @@ public interface CheckoutService {
     void updateCheckout(CheckoutDetails details);
     void deleteCheckout(long checkoutId);
     CheckoutDetails getById(long checkoutId);
+    CheckoutDetails saveEnquiry(@Valid CheckoutDetails details, ProductEnquiry enquiry);
 
     Page<CheckoutDetails> getAllCheckouts(int start, int size);
 }

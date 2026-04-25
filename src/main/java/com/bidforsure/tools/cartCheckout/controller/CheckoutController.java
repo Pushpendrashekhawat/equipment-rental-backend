@@ -4,6 +4,9 @@ import com.bidforsure.tools.cartCheckout.models.CheckoutDetails;
 import com.bidforsure.tools.cartCheckout.models.CheckoutDetailsToProceed;
 import com.bidforsure.tools.cartCheckout.services.CartService;
 import com.bidforsure.tools.cartCheckout.services.CheckoutService;
+import com.bidforsure.tools.products.models.ProductEnquiry;
+import com.bidforsure.tools.products.services.ProductServices;
+import com.bidforsure.tools.smsGateway.EmailService;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.services.UserService;
 import com.bidforsure.tools.utils.ResponseModel;
@@ -15,6 +18,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @CrossOrigin
@@ -26,6 +31,7 @@ public class CheckoutController {
     private CheckoutService checkoutService;
     private CartService cartService;
     private UserService userService;
+    private EmailService emailService;
 
     private static final String PAN_REGEX = "^[A-Z]{5}[0-9]{4}[A-Z]$";
     private static final String GST_REGEX = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$";
@@ -113,6 +119,25 @@ public class CheckoutController {
         checkoutDetailsToProceed.setPin(user.getPinCode());
 
         return ResponseModel.success("Checkout Detailed for proceed ", checkoutDetailsToProceed);
-
+    }
+    @PostMapping("enquiry")
+    public ResponseEntity<?> customerEnquiry(@Valid @RequestBody ProductEnquiry enquiry, Principal principal) {
+        Long currentUserId = null;
+        if (principal != null) {
+            User user = (User) userService.loadUserByUsername(principal.getName());
+            currentUserId = user != null ? user.getUserId() : null;
+        }
+        try {
+            CheckoutDetails checkoutDetails = new CheckoutDetails();
+            checkoutDetails.setUserId(currentUserId);
+            CheckoutDetails response = checkoutService.saveEnquiry(checkoutDetails, enquiry);
+            return ResponseModel.success("Your enquiry has been received.");
+        }catch (Exception e) {
+            log.error("Enquiry failed", e);
+            if (e instanceof IllegalArgumentException) {
+                return ResponseModel.error(e.getMessage());
+            }
+            return ResponseModel.error("Something went wrong. Please try again.");
+        }
     }
 }
