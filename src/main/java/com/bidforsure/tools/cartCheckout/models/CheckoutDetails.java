@@ -22,9 +22,6 @@ public class CheckoutDetails {
     private long userId;
     private List<Long> cartIds;
     private String duration;
-    //    @NotBlank(message = "Name should not be empty")
-//    @NotEmpty(message = "Name should not be empty")
-//    @NotNull(message = "Name should not be empty")
     @Size(max = 20, min = 2, message = "Name should be contain minimum 3 and maximum 20 digits")
     private String firstName;
     private String lastName;

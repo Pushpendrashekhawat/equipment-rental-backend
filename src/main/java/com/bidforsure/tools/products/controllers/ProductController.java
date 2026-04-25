@@ -3,26 +3,27 @@ package com.bidforsure.tools.products.controllers;
 import com.bidforsure.tools.categories.models.Category;
 import com.bidforsure.tools.categories.models.Subcategory;
 import com.bidforsure.tools.enums.ProductsImageType;
-import com.bidforsure.tools.products.models.Product;
-import com.bidforsure.tools.products.models.ProductImages;
-import com.bidforsure.tools.products.models.ProductPrice;
-import com.bidforsure.tools.products.models.ProductResponseModel;
+import com.bidforsure.tools.products.models.*;
 import com.bidforsure.tools.products.services.ProductServices;
 import com.bidforsure.tools.utils.FileUtils;
 import com.bidforsure.tools.utils.ResponseModel;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
@@ -33,7 +34,6 @@ import java.util.Set;
 public class ProductController {
     private ProductServices productServices;
     private ModelMapper mapper;
-
     /**
      * Convert Product entity to ProductResponseModel with category and subcategory IDs
      */
@@ -43,20 +43,14 @@ public class ProductController {
         responseModel.setName(product.getName());
         responseModel.setDescription(product.getDescription());
         responseModel.setShortDescription(product.getShortDescription());
-
-        // Extract category IDs
         if (product.getCategories() != null) {
             String categoryIds = product.getCategories().stream().map(Category::getId).map(String::valueOf).reduce((a, b) -> a + "," + b).orElse("");
             responseModel.setCategoryId(categoryIds);
         }
-
-        // Extract subcategory IDs
         if (product.getSubcategories() != null) {
             String subcategoryIds = product.getSubcategories().stream().map(Subcategory::getId).map(String::valueOf).reduce((a, b) -> a + "," + b).orElse("");
             responseModel.setSubcategoryId(subcategoryIds);
         }
-
-        // Calculate priceStartFrom as minimum of all pricing options
         if (product.getPrices() != null && !product.getPrices().isEmpty()) {
             int minPrice = Integer.MAX_VALUE;
             for (ProductPrice price : product.getPrices()) {
@@ -71,11 +65,8 @@ public class ProductController {
                 responseModel.setPriceStartFrom(minPrice);
             }
         }
-
         return responseModel;
     }
-
-
     /**
      * Add product all details in one with images
      *
@@ -83,62 +74,60 @@ public class ProductController {
      * @param othersImg  - list of product secondary images
      * @return status doe 201 as created
      */
-    @PostMapping("add")
-    public ResponseEntity<?> addProduct(@RequestParam String name, @RequestParam String description, @RequestParam String shortDescription, @RequestParam String additionalDescription, @RequestParam String prices, @RequestParam Set<Long> categories, @RequestParam Set<Long> subcategories, @RequestParam MultipartFile primaryImg, @RequestParam MultipartFile[] othersImg) {
+    @PostMapping(value = "/add", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> addProduct(@Valid @ModelAttribute ProductAddRequest request) {
         try {
             Product product = new Product();
-            //------------productImage
-            List<ProductImages> productImages = new ArrayList<>();
-            // -- PrimaryImage ----
-            ProductImages primaryImage = new ProductImages();
-            primaryImage.setProductsImageType(ProductsImageType.MAIN);
-            primaryImage.setImageName(primaryImg.getOriginalFilename());
-            primaryImage.setImageContentType(primaryImg.getContentType());
-            primaryImage.setImage(FileUtils.compressFile(primaryImg.getBytes()));
-            primaryImage.setProduct(product);
-            productImages.add(primaryImage);
-
-            for (MultipartFile item : othersImg) {
-                ProductImages secondaryImage = new ProductImages();
-                secondaryImage.setProductsImageType(ProductsImageType.SECONDARY);
-                secondaryImage.setImageName(item.getOriginalFilename());
-                secondaryImage.setImageContentType(item.getContentType());
-                secondaryImage.setImage(FileUtils.compressFile(item.getBytes()));
-                secondaryImage.setProduct(product);
-                productImages.add(secondaryImage);
+            product.setName(request.getName());
+            product.setDescription(request.getDescription());
+            product.setShortDescription(request.getShortDescription());
+            product.setAdditionalDescription(request.getAdditionalDescription());
+            product.setEnquiry(request.isEnquiry());
+            if (!request.isEnquiry() && (request.getPrices() == null || request.getPrices().isBlank())) {
+                return ResponseEntity.badRequest().body("Prices are required for rental products");
             }
-            // -----------product details
-            product.setName(name);
-            product.setDescription(description);
-            product.setShortDescription(shortDescription);
-            product.setAdditionalDescription(additionalDescription);
+            List<ProductImages> productImages = new ArrayList<>();
+            if (request.getPrimaryImg() != null && !request.getPrimaryImg().isEmpty()) {
+                ProductImages mainImg = new ProductImages();
+                mainImg.setProductsImageType(ProductsImageType.MAIN);
+                mainImg.setImageName(request.getPrimaryImg().getOriginalFilename());
+                mainImg.setImageContentType(request.getPrimaryImg().getContentType());
+                mainImg.setImage(FileUtils.compressFile(request.getPrimaryImg().getBytes()));
+                mainImg.setProduct(product);
+                productImages.add(mainImg);
+            }
+                for (MultipartFile item : request.getOthersImg()) {
+                        ProductImages secImg = new ProductImages();
+                        secImg.setProductsImageType(ProductsImageType.SECONDARY);
+                        secImg.setImageName(item.getOriginalFilename());
+                        secImg.setImageContentType(item.getContentType());
+                        secImg.setImage(FileUtils.compressFile(item.getBytes()));
+                        secImg.setProduct(product);
+                        productImages.add(secImg);
+            }
             product.setImages(productImages);
-
-            // ---- ProductCategoryMap--------------
             List<Category> categoryList = new ArrayList<>();
-            categories.forEach((val) -> categoryList.add(new Category(val)));
+            if (request.getCategories() != null) {
+                request.getCategories().forEach(id -> categoryList.add(new Category(id)));
+            }
             product.setCategories(categoryList);
-
-            List<Subcategory> subcategoyList = new ArrayList<>();
-            subcategories.forEach((val) -> subcategoyList.add(new Subcategory(val)));
-            product.setSubcategories(subcategoyList);
-            // ---- ProductCategoryMap--------------
-
-            // ------- Prices -------------
+            List<Subcategory> subcategoryList = new ArrayList<>();
+            if (request.getSubcategories() != null) {
+                request.getSubcategories().forEach(id -> subcategoryList.add(new Subcategory(id)));
+            }
+            product.setSubcategories(subcategoryList);
             ObjectMapper mapper = new ObjectMapper();
-            List<ProductPrice> pricesList = mapper.readValue(prices, new TypeReference<>() {
-            });
-            product.setPrices(pricesList);
-            pricesList.forEach((ProductPrice item) -> item.setProduct(product));
-
-            // Convert string to Map (or JsonNode)
-            JsonNode json = mapper.readTree(prices);
-
+            if (!request.isEnquiry()) {
+                List<ProductPrice> pricesList = mapper.readValue(request.getPrices(), new TypeReference<List<ProductPrice>>() {});
+                pricesList.forEach(item -> item.setProduct(product));
+                product.setPrices(pricesList);
+            } else {
+                product.setPrices(Collections.emptyList());
+            }
             this.productServices.saveProduct(product);
-
             return ResponseModel.created("Product added successfully");
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            return ResponseEntity.internalServerError().body("Error adding product: " + e.getMessage());
         }
     }
 
@@ -167,7 +156,6 @@ public class ProductController {
         if (allProduct == null) return ResponseModel.error("Products not found");
         List<ProductResponseModel> products = mapper.map(allProduct.getContent(), new TypeToken<List<ProductResponseModel>>() {
         }.getType());
-
         return ResponseModel.success("Product", products, allProduct);
     }
 
@@ -228,9 +216,7 @@ public class ProductController {
     ResponseEntity<?> getProductsListByCategoryId(@PathVariable long categoryId, @RequestParam int start, @RequestParam int size) {
         Page<Product> productList = this.productServices.findAllByCategory(categoryId, start, size);
         if (productList == null) return ResponseModel.error("Products not found");
-        List<ProductResponseModel> products = productList.getContent().stream()
-                .map(this::convertToProductResponseModel)
-                .toList();
+        List<ProductResponseModel> products = productList.getContent().stream().map(this::convertToProductResponseModel).toList();
         return ResponseModel.success("Categories products", products, productList);
     }
 
@@ -270,7 +256,7 @@ public class ProductController {
      * @return status 200 OK with success message or error message
      */
     @PutMapping("update/{productId}")
-    public ResponseEntity<?> updateProduct(@PathVariable long productId, @RequestParam String name, @RequestParam String description, @RequestParam String shortDescription, @RequestParam(required = false, defaultValue = "{}") String additionalDescription, @RequestParam String prices, @RequestParam Set<Long> categories, @RequestParam Set<Long> subcategories) {
+    public ResponseEntity<?> updateProduct(@PathVariable long productId, @RequestParam String name, @RequestParam String description, @RequestParam String shortDescription, @RequestParam(required = false, defaultValue = "{}") String additionalDescription, @RequestParam String prices, @RequestParam Set<Long> categories, @RequestParam Set<Long> subcategories, @RequestParam(required = false) Boolean enquiry) {
         try {
             // Validate required fields
             if (name == null || name.trim().isEmpty()) {
@@ -282,42 +268,37 @@ public class ProductController {
             if (subcategories == null || subcategories.isEmpty()) {
                 return ResponseModel.error("At least one subcategory is required");
             }
-
             // Check if product exists
             Product existingProduct = this.productServices.getById(productId);
             if (existingProduct == null) {
                 return ResponseModel.error("Product not found");
             }
-
             // Create product object with updated values
             Product product = new Product();
+            if (enquiry != null) {
+                existingProduct.setEnquiry(enquiry);
+            }
             product.setId(productId);
             product.setName(name.trim());
             product.setDescription(description.trim());
             product.setShortDescription(shortDescription.trim());
             product.setAdditionalDescription(additionalDescription);
-
             // Update categories
             List<Category> categoryList = new ArrayList<>();
             categories.forEach((val) -> categoryList.add(new Category(val)));
             product.setCategories(categoryList);
-
             // Update subcategories
             List<Subcategory> subcategoryList = new ArrayList<>();
             subcategories.forEach((val) -> subcategoryList.add(new Subcategory(val)));
             product.setSubcategories(subcategoryList);
-
             // Parse and validate prices
             ObjectMapper mapper = new ObjectMapper();
             List<ProductPrice> pricesList = mapper.readValue(prices, new TypeReference<>() {
             });
-
             if (pricesList == null || pricesList.isEmpty()) {
                 return ResponseModel.error("At least one price entry is required");
             }
-
             product.setPrices(pricesList);
-
             // Update the product
             this.productServices.updateProduct(product);
 
@@ -326,7 +307,6 @@ public class ProductController {
             return ResponseModel.error("Error updating product: " + e.getMessage());
         }
     }
-
     /**
      * Search products by name
      *
@@ -342,7 +322,6 @@ public class ProductController {
             if (keyword == null || keyword.trim().isEmpty()) {
                 return ResponseModel.error("Search keyword is required");
             }
-
             // Validate pagination parameters
             if (start < 0) {
                 start = 0;
@@ -350,15 +329,11 @@ public class ProductController {
             if (size < 1 || size > 500) {
                 size = 10;
             }
-
             // Search products by name
             Page<Product> searchResults = this.productServices.searchProducts(keyword.trim(), start, size);
-
             if (searchResults == null || searchResults.getContent().isEmpty()) {
                 return ResponseModel.error("No products found matching '" + keyword + "'");
             }
-
-            // Convert to response model with proper null handling for category/subcategory IDs
             List<ProductResponseModel> products = searchResults.getContent().stream().map(product -> {
                 ProductResponseModel responseModel = convertToProductResponseModel(product);
                 // Ensure categoryIds and subcategoryIds are never null
@@ -370,14 +345,9 @@ public class ProductController {
                 }
                 return responseModel;
             }).toList();
-
             return ResponseModel.success("Search results for '" + keyword + "'", products, searchResults);
-
         } catch (Exception e) {
             return ResponseModel.error("Error searching products: " + e.getMessage());
         }
     }
-
-
 }
-
