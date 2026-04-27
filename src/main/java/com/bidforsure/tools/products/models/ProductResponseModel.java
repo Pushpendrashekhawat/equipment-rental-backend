@@ -20,4 +20,5 @@ public class ProductResponseModel {
     private String categoryId;
     private String subcategoryId;
     private Integer priceStartFrom;
+    private boolean enquiry;
 }

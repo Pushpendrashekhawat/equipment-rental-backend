@@ -94,9 +94,9 @@
                             </tr>
 
                             <tr th:each="item : ${checkout.cartDetails}">
-                                <td th:text="${item.productName}"></td>
-                                <td align="center" th:text="${item.quantity}"></td>
-                                <td align="right">₹ <span th:text="${item.totalPrice}"></span></td>
+                                <td th:text="${item.product != null ? item.product.name : 'Product'}"></td>
+                                <td align="center" th:text="${item.count}"></td>
+                                <td align="right">₹ <span th:text="${item.product != null and item.product.prices != null and !item.product.prices.isEmpty() ? item.product.prices[0].amount * item.count : '0.00'}"></span></td>
                             </tr>
                         </table>
 

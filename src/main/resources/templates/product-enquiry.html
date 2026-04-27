@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>New Rental Enquiry</title>
+</head>
+
+<body style="margin:0;padding:0;background-color:#f3f4f6;font-family:Arial,sans-serif;-webkit-text-size-adjust:none;">
+
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f4f6;padding:20px 0;">
+  <tr>
+    <td align="center">
+
+      <table width="700" cellpadding="0" cellspacing="0" border="0"
+             style="background-color:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 4px 6px -1px rgba(0,0,0,0.1);border-collapse:separate;">
+
+        <tr>
+          <td align="center" style="background-color:#1e293b;padding:25px;">
+            <h2 style="color:#ffffff;margin:0;text-transform:uppercase;letter-spacing:1px;font-size:22px;">
+              📩 New Rental Enquiry Received
+            </h2>
+          </td>
+        </tr>
+
+        <tr>
+          <td style="padding:30px;color:#333333;">
+
+            <table width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td>
+                  <p style="margin:5px 0 20px 0;font-size:14px;color:#6b7280;">
+                    Status: <strong style="color:#1e293b;">Enquiry</strong>
+                  </p>
+                </td>
+              </tr>
+            </table>
+
+            <hr style="border:0;border-top:1px solid #e5e7eb;margin:20px 0;">
+
+            <h3 style="color:#111827;margin:0 0 15px 0;font-size:18px;">Prospect Information</h3>
+
+            <table width="100%" cellpadding="12" cellspacing="0" border="0"
+                   style="font-size:15px;background-color:#f9fafb;border-radius:6px;border-collapse:separate;">
+              <tr>
+                <td width="30%" style="border-bottom:1px solid #eeeeee;"><strong>Client Name:</strong></td>
+                <td style="border-bottom:1px solid #eeeeee;" th:text="${checkout.firstName}">John Doe</td>
+              </tr>
+              <tr>
+                <td style="border-bottom:1px solid #eeeeee;"><strong>Phone:</strong></td>
+                <td style="border-bottom:1px solid #eeeeee;color:#1e293b;font-weight:bold;font-size:18px;">
+                  <a th:href="'tel:' + ${checkout.phoneNumber}" style="color:#1e293b;text-decoration:none;"
+                     th:text="${checkout.phoneNumber}">+91 0000000000</a>
+                </td>
+              </tr>
+              <tr>
+                <td style="border-bottom:1px solid #eeeeee;"><strong>Email:</strong></td>
+                <td style="border-bottom:1px solid #eeeeee;" th:text="${checkout.email}">client@email.com</td>
+              </tr>
+              <tr>
+                <td style="border-bottom:1px solid #eeeeee;"><strong>City:</strong></td>
+                <td style="border-bottom:1px solid #eeeeee;" th:text="${checkout.city}">Location</td>
+              </tr>
+              <tr>
+                <td><strong>Requested Period:</strong></td>
+                <td th:text="${checkout.duration}">Duration</td>
+              </tr>
+            </table>
+
+            <div style="margin:25px 0;"></div>
+
+            <h3 style="color:#111827;margin:0 0 15px 0;font-size:18px;">Enquired Items</h3>
+
+            <table width="100%" cellpadding="12" cellspacing="0" border="0"
+                   style="border-collapse:collapse;font-size:14px;border:1px solid #e5e7eb;">
+              <thead>
+              <tr style="background-color:#f3f4f6;color:#374151;">
+                <th align="left" style="border:1px solid #e5e7eb;font-weight:bold;">Product</th>
+                <th align="left" style="border:1px solid #e5e7eb;font-weight:bold;">Equipment Details</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:if="${product != null}">
+                <td style="border:1px solid #e5e7eb;font-weight:bold;color:#111827;"
+                    th:text="${product.name}">Product Name
+                </td>
+                <td style="border:1px solid #e5e7eb;color:#4b5563;"
+                    th:text="${product.shortDescription != null ? product.shortDescription : 'Standard equipment rental'}">Specific details.
+                </td>
+              </tr>
+
+              <tr th:if="${product == null}">
+                <td colspan="2" style="border:1px solid #e5e7eb;text-align:center;padding:20px;color:#9ca3af;">
+                  Equipment
+                </td>
+              </tr>
+              </tbody>
+            </table>
+            <div
+              style="margin-top:35px;padding:20px;background-color:#f39c12;border:1px solid #bfdbfe;border-radius:6px;color:#1e40af;">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td>
+                    <strong style="font-size:16px;">🚨 Action Required : </strong><br>
+                    <p style="margin:8px 0 0 0;line-height:1.5;font-size:15px;">
+                      Immediate client outreach required to finalize rental logistics for this enquiry. Please verify
+                      delivery timelines and site access.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </div>
+
+          </td>
+        </tr>
+
+        <tr>
+          <td align="center" style="padding:20px;background-color:#f9fafb;color:#9ca3af;font-size:12px;">
+            © 2026 Internal Sales Notification | Rental Enquiry System
+          </td>
+        </tr>
+
+      </table>
+
+    </td>
+  </tr>
+</table>
+
+</body>
+</html>
