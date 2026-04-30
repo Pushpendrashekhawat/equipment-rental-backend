@@ -32,9 +32,6 @@ public class ContactUs {
     @NotBlank(message = "Contact Number should not be empty")
     private String contactNumber;
 
-    @NotNull(message = "EmailId should not be empty")
-    @NotEmpty(message = "EmailId should not be empty")
-    @NotBlank(message = "EmailId should not be empty")
     private String emailId;
 
     @NotNull(message = "State should not be empty")
