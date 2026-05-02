@@ -7,7 +7,10 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIncludeProperties;
 import com.fasterxml.jackson.annotation.JsonRawValue;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.List;
 
@@ -41,11 +44,17 @@ public class Product extends Tracker {
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL,orphanRemoval = true)
     @JsonIgnoreProperties({"createdDate","modifiedDate","createdBy","modifiedBy","status"})
+    @org.hibernate.annotations.SQLRestriction("is_deleted = false")
     private List<ProductPrice> prices;
 
+    private boolean enquiry  = false;
+
     @ManyToMany
-    @JoinTable(name = "projectCategory",joinColumns = @JoinColumn(name = "productId"),
-            inverseJoinColumns = @JoinColumn(name = "categoryId"))
+    @JoinTable(
+        name = "product_category",
+        joinColumns = @JoinColumn(name = "product_id"),
+        inverseJoinColumns = @JoinColumn(name = "category_id")
+    )
     @JsonIncludeProperties({"id", "name"})
     private List<Category> categories;
 

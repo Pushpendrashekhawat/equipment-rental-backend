@@ -3,7 +3,6 @@ package com.bidforsure.tools.categories.controllers;
 import com.bidforsure.tools.categories.models.Category;
 import com.bidforsure.tools.categories.models.Subcategory;
 import com.bidforsure.tools.categories.models.SubcategoryModel;
-import com.bidforsure.tools.categories.models.SubcategoryWithPriceModel;
 import com.bidforsure.tools.categories.services.SubcategoryService;
 import com.bidforsure.tools.utils.FileUtils;
 import com.bidforsure.tools.utils.ResponseModel;
@@ -17,14 +16,12 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.math.RoundingMode;
-import java.util.ArrayList;
 import java.util.List;
 
 @RestController
 @CrossOrigin
-@RequestMapping("subcategory")
 @AllArgsConstructor
+@RequestMapping("subcategory")
 public class SubcategoryController {
     private SubcategoryService subcategoryService;
     private ModelMapper mapper;
@@ -47,9 +44,9 @@ public class SubcategoryController {
     }
 
     @PutMapping("update")
-    ResponseEntity<?> updateSubcategory(@RequestParam long id,@RequestParam String name, @RequestParam String description, @RequestParam long categoryId, @RequestParam(required = false) MultipartFile image) {
+    ResponseEntity<?> updateSubcategory(@RequestParam long id, @RequestParam String name, @RequestParam String description, @RequestParam long categoryId, @RequestParam(required = false) MultipartFile image) {
 
-        if (id <1 )
+        if (id < 1)
             return ResponseModel.error("Id should not be empty");
         if (name == null || name.isEmpty())
             return ResponseModel.error("Name should not be empty");
@@ -82,18 +79,23 @@ public class SubcategoryController {
         Page<Subcategory> getAllCategory = this.subcategoryService.searchSubcategory(searchRequest);
         return ResponseModel.success("Subcategory List", getAllCategory);
     }
+
     @GetMapping("all")
     ResponseEntity<?> getAllSubcategoryList(@RequestParam int start, @RequestParam int size) {
-        Page<Subcategory> getAllSubcategory = this.subcategoryService.getAll(start,size);
-        List<SubcategoryModel> allSubcategory = this.mapper.map(getAllSubcategory.getContent(), new TypeToken<List<SubcategoryModel>>(){}.getType());
+        Page<Subcategory> getAllSubcategory = this.subcategoryService.getAll(start, size);
+        List<SubcategoryModel> allSubcategory = this.mapper.map(getAllSubcategory.getContent(), new TypeToken<List<SubcategoryModel>>() {
+        }.getType());
         return ResponseModel.success("Subcategory List", allSubcategory, getAllSubcategory);
     }
+
     @GetMapping("byCategory/all/{categoryId}")
     ResponseEntity<?> getAllSubcategoryList(@PathVariable long categoryId, @RequestParam int start, @RequestParam int size) {
-        Page<Subcategory> getAllSubcategory = this.subcategoryService.getAllByCategory(categoryId, start,size);
-        List<SubcategoryModel> allSubcategoryWiseSubcategory = this.mapper.map(getAllSubcategory.getContent(), new TypeToken<List<SubcategoryModel>>(){}.getType());
+        Page<Subcategory> getAllSubcategory = this.subcategoryService.getAllByCategory(categoryId, start, size);
+        List<SubcategoryModel> allSubcategoryWiseSubcategory = this.mapper.map(getAllSubcategory.getContent(), new TypeToken<List<SubcategoryModel>>() {
+        }.getType());
         return ResponseModel.success("Subcategory List", allSubcategoryWiseSubcategory, getAllSubcategory);
     }
+
     @PutMapping("changeStatus/{subcategoryId}")
     ResponseEntity<?> changeStatusCategoryIcon(@PathVariable long subcategoryId) {
         Subcategory subcategory = this.subcategoryService.getById(subcategoryId);
@@ -101,8 +103,9 @@ public class SubcategoryController {
             return ResponseModel.error("Category not found");
         subcategory.setStatus(!subcategory.isStatus());
         this.subcategoryService.update(subcategory);
-        return ResponseModel.success("Subcategory "+ (subcategory.isStatus()? " enabled" : " Disabled"));
+        return ResponseModel.success("Subcategory " + (subcategory.isStatus() ? " enabled" : " Disabled"));
     }
+
     @GetMapping("icon/{subcategoryId}")
     ResponseEntity<?> getCategoryIcon(@PathVariable long subcategoryId) {
         Subcategory subcategory = this.subcategoryService.getById(subcategoryId);
@@ -112,40 +115,14 @@ public class SubcategoryController {
     @PostMapping("byCategory")
     ResponseEntity<?> getSubcategoryIcon(@RequestBody SearchRequestModel searchRequest) {
         Page<Subcategory> subcategoryPage = this.subcategoryService.getByCategory(searchRequest);
-        List<SubcategoryWithPriceModel> subcategoriesWithPrice = new ArrayList<>();
-
-        for (Subcategory item : subcategoryPage.getContent()) {
-            SubcategoryWithPriceModel subcategoryWithPrice = new SubcategoryWithPriceModel();
-            subcategoryWithPrice.setId(item.getId());
-            subcategoryWithPrice.setName(item.getName());
-            subcategoryWithPrice.setDescription(item.getDescription());
-            subcategoryWithPrice.setImageName(item.getImageName());
-            subcategoryWithPrice.setStatus(item.isStatus());
-            subcategoryWithPrice.setCategory(item.getCategory());
-
-            // Calculate minimum price for this subcategory
-            Integer minPrice = this.subcategoryService.getMinimumPriceForSubcategory(item.getId());
-            subcategoryWithPrice.setPriceStartsFrom(roundToSignificant(minPrice));
-
-            subcategoriesWithPrice.add(subcategoryWithPrice);
-        }
-
-        return ResponseModel.success("Subcategory by category with prices", subcategoriesWithPrice);
+        // priceStartsFrom is calculated at service layer and set on Subcategory entity (transient field)
+        return ResponseModel.success("Subcategory by category", subcategoryPage);
     }
 
     @DeleteMapping("{subcategoryId}")
     ResponseEntity<?> deleteCategory(@PathVariable long subcategoryId) {
         this.subcategoryService.deleteCategory(subcategoryId);
         return ResponseModel.deleted();
-    }
-
-    public static int roundToSignificant(int number) {
-        if (number == 0) return 0;
-
-        int power = (int) Math.floor(Math.log10(number));
-        int factor = (int) Math.pow(10, power);
-
-        return Math.round((float) number / factor) * factor;
     }
 
 

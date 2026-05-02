@@ -17,7 +17,13 @@ public class SupplierQueryServicesImpl implements SupplierQueryServices{
     @Override
     public Page<SupplierQuery> searchQuery(SearchRequestModel searchRequest) {
         Pageable pageable = PageRequest.of(searchRequest.getStart(), searchRequest.getSize());
-        return this.supplierQueryRepo.findAll(pageable);
+        String keyword = searchRequest.getKeyword();
+        if (keyword == null || keyword.isBlank()) {
+            return this.supplierQueryRepo.findAll(pageable);
+        }
+        return this.supplierQueryRepo
+                .findByFullNameContainingIgnoreCaseOrCompanyNameContainingIgnoreCaseOrEquipmentTypeContainingIgnoreCase(
+                        keyword, keyword, keyword, pageable);
     }
 
     @Override

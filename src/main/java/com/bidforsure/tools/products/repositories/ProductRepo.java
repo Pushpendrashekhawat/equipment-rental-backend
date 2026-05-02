@@ -13,6 +13,6 @@ public interface ProductRepo extends JpaRepository<Product,Long> {
     Page<Product> findAllByCategories(List<Category> categories, Pageable pageable);
 
     Page<Product> findAllBySubcategories(List<Subcategory> subcategories, Pageable pageable);
-
-    Page<Product> findByNameContainingIgnoreCase(String keyword, Pageable pageable);
+    
+    Page<Product> findByNameContainingIgnoreCase(String name, Pageable pageable);
 }

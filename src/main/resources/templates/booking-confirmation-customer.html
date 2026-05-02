@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Booking Confirmation</title>
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333333;">
+
+<p>
+    Hi <span th:text="${firstName}">Customer</span>,
+</p>
+
+<p>
+    Your reservation with <strong>Offleet</strong> has been successfully confirmed.
+</p>
+
+<p>
+    Please note: The amount displayed during checkout was an estimated rental amount.<br/>
+    Our team will now shortly confirm the final rental price based on:
+</p>
+
+<ul>
+    <li>Exact site location</li>
+    <li>Site type &amp; access conditions</li>
+    <li>Duration &amp; operational requirements</li>
+    <li>Equipment availability</li>
+</ul>
+
+<p>
+    You will receive a follow-up email shortly with the final rental confirmation.
+</p>
+
+<hr/>
+
+<h3>RESERVATION DETAILS</h3>
+
+<p>
+    <strong>Booking ID:</strong>
+    <span th:text="${bookingId}">BK12345</span><br/>
+
+    <strong>Equipment:</strong>
+    <span th:text="${equipmentName}">Equipment Name</span><br/>
+
+    <strong>Rental Period:</strong>
+    <span th:text="${rentalStartDate}">Start Date</span>
+    to
+    <span th:text="${rentalEndDate}">End Date</span><br/>
+
+    <strong>Duration:</strong>
+    <span th:text="${rentalDuration}">3 Days</span>
+</p>
+
+<p>
+    <strong>Jobsite:</strong><br/>
+    <span th:text="${jobsiteAddress}">Address Line</span><br/>
+    <span th:text="${city}">City</span>,
+    <span th:text="${state}">State</span>
+</p>
+
+<hr/>
+
+<h3>PAYMENT SUMMARY</h3>
+
+<p>
+    <strong>Estimated Rental Amount:</strong>
+    ₹<span th:text="${totalAmount}">0</span><br/>
+
+    <strong>Booking Amount Paid:</strong>
+    ₹<span th:text="${bookingAmountPaid}">0</span><br/>
+
+    <strong>Remaining Estimated Balance:</strong>
+    ₹<span th:text="${remainingAmount}">0</span>
+</p>
+
+<p>
+    <strong>Payment Reference:</strong>
+    <span th:text="${paymentReference}">REF123456</span><br/>
+
+    <strong>Payment Time:</strong>
+    <span th:text="${paymentTimestamp}">Date & Time</span>
+</p>
+
+<hr/>
+
+<p>
+    <strong>IMPORTANT:</strong><br/>
+    The booking amount secures your reservation slot.<br/>
+    Final rental pricing will be confirmed separately after supplier validation.
+</p>
+
+<p>
+    Our team will contact you shortly.
+</p>
+
+<p>
+    For urgent queries:<br/>
+    +91 7851017056
+</p>
+
+<p>
+    Regards,<br/>
+    <strong>Team Offleet</strong>
+</p>
+
+</body>
+</html>

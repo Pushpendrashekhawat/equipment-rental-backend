@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment Received - Admin Notification</title>
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333333;">
+
+<p>
+    A reservation booking amount has been received.
+</p>
+
+<p>
+    <strong>This booking is NOT price-finalized yet.</strong>
+</p>
+
+<hr/>
+
+<h3>BOOKING DETAILS</h3>
+
+<p>
+    <strong>Booking ID:</strong>
+    <span th:text="${bookingId}">BK12345</span><br/>
+
+    <strong>Customer:</strong>
+    <span th:text="${firstName}">First</span>
+    <span th:text="${lastName}">Last</span><br/>
+
+    <strong>Phone:</strong>
+    <span th:text="${phoneNumber}">9876543210</span><br/>
+
+    <strong>Equipment:</strong>
+    <span th:text="${equipmentName}">Equipment Name</span><br/><br/>
+
+    <strong>Rental Period:</strong>
+    <span th:text="${rentalStartDate}">Start Date</span>
+    to
+    <span th:text="${rentalEndDate}">End Date</span>
+</p>
+
+<hr/>
+
+<h3>PAYMENT STATUS</h3>
+
+<p>
+    <strong>Estimated Rental:</strong>
+    ₹<span th:text="${totalAmount}">0</span><br/>
+
+    <strong>Booking Paid:</strong>
+    ₹<span th:text="${bookingAmountPaid}">0</span><br/>
+
+    <strong>Remaining (Estimated):</strong>
+    ₹<span th:text="${remainingAmount}">0</span>
+</p>
+
+<hr/>
+
+<h3>NEXT ACTION:</h3>
+
+<ul>
+    <li>Contact supplier</li>
+    <li>Confirm final rental price</li>
+    <li>Confirm site feasibility</li>
+    <li>Send final rental confirmation email to customer with rental price quote</li>
+</ul>
+
+<p>
+    <strong>Status:</strong>
+    RESERVATION SECURED – PRICE PENDING CONFIRMATION
+</p>
+
+</body>
+</html>

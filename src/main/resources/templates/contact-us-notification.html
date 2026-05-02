@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<p><strong>Subject Line:</strong> New Contact Us Enquiry – <span th:text="${name}"></span>
+    <span th:text="${contactUs.contactNumber}"></span></p>
+
+<p>Hello Admin,</p>
+
+<p>A new enquiry has been submitted via the Contact Us page.</p>
+
+<p><strong>User Details:</strong></p>
+<ul>
+    <li><strong>Name:</strong> <span th:text="${contactUs.fullName}"></span></li>
+    <li><strong>Phone Number:</strong> <span th:text="${contactUs.contactNumber}"></span></li>
+    <li><strong>Email:</strong> <span th:text="${contactUs.emailId}"></span></li>
+    <li><strong>State:</strong> <span th:text="${contactUs.state}"></span></li>
+</ul>
+
+<p><strong>Submitted At:</strong> <span th:text="${submitted_at}"></span></p>
+
+<p>Please review and follow up accordingly.</p>
+
+<p><strong>Recommended Actions:</strong></p>
+<ul>
+    <li>Call within 15 minutes (if hot lead)</li>
+    <li>Categorize enquiry (Buyer / Seller / Support)</li>
+    <li>Assign to relevant team</li>
+</ul>
+
+<p>Regards,<br>Offleet System</p>
+</body>
+</html>

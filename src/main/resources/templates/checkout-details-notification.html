@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>New Checkout Submitted</title>
+</head>
+<body style="font-family: Arial, sans-serif; color: #333333; line-height: 1.6; max-width: 600px; margin: 0 auto; padding: 20px;">
+
+<div style="background-color: #f4f4f4; padding: 10px; margin-bottom: 20px; border-radius: 4px; font-size: 14px;">
+    <strong>Subject Line:</strong> New Checkout Submitted – <span th:text="${phone_number}"></span> | <span th:text="${equipment_name}"></span> | <span th:text="${city}"></span>
+</div>
+
+<p>Hello Admin,</p>
+
+<p>A new checkout has been submitted on Offleet.</p>
+
+<h3 style="border-bottom: 1px solid #ddd; padding-bottom: 5px; color: #2c3e50;">Customer Details:</h3>
+<table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+    <tr><td style="padding: 4px 0; width: 40%;"><strong>First Name:</strong></td><td th:text="${first_name}"></td></tr>
+    <tr><td style="padding: 4px 0;"><strong>Last Name:</strong></td><td th:text="${last_name}"></td></tr>
+    <tr><td style="padding: 4px 0;"><strong>Phone Number:</strong></td><td th:text="${phone_number}"></td></tr>
+    <tr><td style="padding: 4px 0;"><strong>Email:</strong></td><td th:text="${email}"></td></tr>
+    <tr><td style="padding: 4px 0;"><strong>GST/PAN:</strong></td><td th:text="${gst_or_pan}"></td></tr>
+    <tr><td style="padding: 4px 0;"><strong>Jobsite Address:</strong></td><td th:text="${jobsite_address}"></td></tr>
+    <tr><td style="padding: 4px 0;"><strong>Town/City:</strong></td><td th:text="${city}"></td></tr>
+    <tr><td style="padding: 4px 0;"><strong>State:</strong></td><td th:text="${state}"></td></tr>
+    <tr><td style="padding: 4px 0;"><strong>PIN Code:</strong></td><td th:text="${pin_code}"></td></tr>
+</table>
+
+<h3 style="border-bottom: 1px solid #ddd; padding-bottom: 5px; color: #2c3e50;">Order Details:</h3>
+<table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+    <tr><td style="padding: 4px 0; width: 40%;"><strong>Equipment:</strong></td><td th:text="${equipment_name}"></td></tr>
+    <tr><td style="padding: 4px 0;"><strong>Estimated Rental Charges:</strong></td><td>₹<span th:text="${rental_amount}"></span></td></tr>
+    <tr><td style="padding: 4px 0;"><strong>GST (18%):</strong></td><td>₹<span th:text="${gst_amount}"></span></td></tr>
+    <tr><td style="padding: 4px 0;"><strong>Estimated Total Amount:</strong></td><td><strong>₹<span th:text="${total_amount}"></span></strong></td></tr>
+</table>
+
+<p><strong>Submitted At:</strong> <span th:text="${submitted_at}"></span></p>
+
+<div style="background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin-top: 20px;">
+    <h3 style="margin-top: 0; color: #856404;">Action Required:</h3>
+    <ul style="color: #856404; margin-bottom: 0;">
+        <li>Call customer within 10 minutes</li>
+        <li>Move to booking confirmation</li>
+        <li>Immediately notify supplier upon lead confirmation</li>
+        <li>Confirm equipment availability</li>
+    </ul>
+</div>
+
+<p style="font-weight: bold; color: #d9534f; margin-top: 15px;">This is a high-priority lead.</p>
+
+<p style="margin-top: 30px;">Regards,<br><strong>Offleet System</strong></p>
+
+</body>
+</html>

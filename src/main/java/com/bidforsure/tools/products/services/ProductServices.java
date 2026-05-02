@@ -2,7 +2,6 @@ package com.bidforsure.tools.products.services;
 
 import com.bidforsure.tools.enums.ProductsImageType;
 import com.bidforsure.tools.products.models.*;
-import com.bidforsure.tools.utils.SearchRequestModel;
 import org.springframework.data.domain.Page;
 
 public interface ProductServices {
@@ -28,5 +27,7 @@ public interface ProductServices {
 
     boolean deleteProductById(long productId);
 
-    Page<Product> searchProduct(SearchRequestModel searchRequest);
+    void updateProduct(Product product);
+    
+    Page<Product> searchProducts(String keyword, int start, int size);
 }

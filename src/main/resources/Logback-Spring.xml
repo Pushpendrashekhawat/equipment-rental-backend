@@ -1,0 +1,44 @@
+<configuration>
+
+    <!-- Log format -->
+    <property name="LOG_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n"/>
+
+    <!-- ================= CONSOLE (Only API + server info) ================= -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- ================= TRANSACTION FILE ================= -->
+    <appender name="TRANSACTION_LOG"
+              class="ch.qos.logback.core.rolling.RollingFileAppender">
+
+        <file>D:/DuneTech/equipment-rental/logs/transaction.log</file>
+
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>
+                D:/DuneTech/equipment-rental/logs/transaction.%d{yyyy-MM-dd}.log
+            </fileNamePattern>
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- ================= BUSINESS / PAYMENT LOGS ================= -->
+    <logger name="com.bidforsure.tools.payments"
+            level="INFO"
+            additivity="false">
+        <appender-ref ref="TRANSACTION_LOG"/>
+    </logger>
+
+    <!-- ================= ROOT (SERVER + API INFO ONLY) ================= -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+
+</configuration>

@@ -36,9 +36,6 @@ public class SupplierQuery extends Tracker {
     @NotBlank(message = "Contact Number should not be empty")
     private String contactNumber;
 
-    @NotNull(message = "EmailId should not be empty")
-    @NotEmpty(message = "EmailId should not be empty")
-    @NotBlank(message = "EmailId should not be empty")
     private String emailId;
 
     @NotNull(message = "Equipment Type should not be empty")

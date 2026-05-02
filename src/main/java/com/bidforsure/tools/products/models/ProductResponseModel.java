@@ -1,6 +1,5 @@
 package com.bidforsure.tools.products.models;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -18,7 +17,8 @@ public class ProductResponseModel {
     private String name;
     private String description;
     private String shortDescription;
-
-    @JsonIgnoreProperties({"createdDate","modifiedDate","createdBy","modifiedBy"})
-    private List<ProductPrice> prices;
+    private String categoryId;
+    private String subcategoryId;
+    private Integer priceStartFrom;
+    private boolean enquiry;
 }

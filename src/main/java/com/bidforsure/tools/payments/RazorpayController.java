@@ -22,12 +22,11 @@ public class RazorpayController {
     @PostMapping
     RequestEntity<?> webhookResponse(@RequestBody String webhookResponse) {
         try {
-            log.info("Webhook {}", webhookResponse);
+            log.debug("Razorpay webhook raw payload: {}", webhookResponse);
 
             ObjectMapper mapper = new ObjectMapper();
             JsonNode rootNode = mapper.readTree(webhookResponse);
 
-            // Navigate to payload → order → entity → status
             String orderStatus = rootNode
                     .path("payload")
                     .path("order")
@@ -40,15 +39,20 @@ public class RazorpayController {
                     .path("entity")
                     .path("receipt")
                     .asText();
-            CheckoutDetails existing = this.checkoutService.getById(Long.parseLong(orderId.replace("OrderId","")));
-            if (existing !=null) {
+
+            log.info("Payment webhook received: order={}, status={}", orderId, orderStatus);
+
+            CheckoutDetails existing = this.checkoutService.getById(Long.parseLong(orderId.replace("OrderId", "")));
+            if (existing != null) {
                 existing.setCheckoutStatus("PAID");
                 existing.setBankReferenceStaus("PAID");
                 existing.setBankReferenceMessage("Paid Successfully");
                 this.checkoutService.saveCheckout(existing);
+                log.info("Payment confirmed: order={} marked as PAID", orderId);
             }
 
         } catch (JsonProcessingException e) {
+            log.error("Failed to process payment webhook", e);
             throw new RuntimeException(e);
         }
 
@@ -56,9 +60,8 @@ public class RazorpayController {
     }
 
     @PostMapping("/")
-    RequestEntity<?> response(@RequestBody RazorPayResponse response){
-        log.info("response {}",response);
-        log.info("response {}",response.toString());
+    RequestEntity<?> response(@RequestBody RazorPayResponse response) {
+        log.debug("Razorpay callback response: {}", response);
         return null;
     }
 }
