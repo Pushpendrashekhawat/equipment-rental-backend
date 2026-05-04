@@ -24,6 +24,7 @@ public class ProductImages extends Tracker {
     @JsonIgnore
     private String imageContentType;
     @JsonIgnore
+    @Basic(fetch = FetchType.LAZY)
     private byte[] image;
 
     @ManyToOne(cascade = CascadeType.MERGE)

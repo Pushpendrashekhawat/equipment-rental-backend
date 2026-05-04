@@ -37,6 +37,7 @@ public class Category extends Tracker {
     @JsonIgnore
     private String imageType;
     @JsonIgnore
+    @Basic(fetch = FetchType.LAZY)
     private byte[] image;
 
     @OneToMany(mappedBy = "category")

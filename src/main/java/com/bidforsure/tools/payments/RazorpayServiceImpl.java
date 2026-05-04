@@ -4,7 +4,6 @@ import com.bidforsure.tools.cartCheckout.models.CheckoutDetails;
 import com.bidforsure.tools.cartCheckout.repositories.CheckoutRepository;
 import com.bidforsure.tools.constant.AppConstant;
 import com.bidforsure.tools.utils.DateTimeUtils;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -16,13 +15,17 @@ import org.springframework.web.client.RestTemplate;
 @Service
 public class RazorpayServiceImpl implements RazorpayService {
     private final CheckoutRepository checkoutRepository;
+    private final RestTemplate restTemplate;
+    private final ObjectMapper objectMapper;
     private static final Logger log = LoggerFactory.getLogger(RazorpayServiceImpl.class);
 
     @org.springframework.beans.factory.annotation.Value("${razorpay.callback-url:http://localhost:3000/checkoutPage}")
     private String callbackUrl;
 
-    public RazorpayServiceImpl(CheckoutRepository checkoutRepository) {
+    public RazorpayServiceImpl(CheckoutRepository checkoutRepository, RestTemplate restTemplate, ObjectMapper objectMapper) {
         this.checkoutRepository = checkoutRepository;
+        this.restTemplate = restTemplate;
+        this.objectMapper = objectMapper;
     }
 
 
@@ -49,11 +52,8 @@ public class RazorpayServiceImpl implements RazorpayService {
 
             HttpEntity<String> entity = new HttpEntity<>(payload, headers);
 
-            // RestTemplate
-            RestTemplate restTemplate = new RestTemplate();
             ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
-            ObjectMapper mapper = new ObjectMapper();
-            JsonNode rootNode = mapper.readTree(response.getBody());
+            JsonNode rootNode = objectMapper.readTree(response.getBody());
 
             savedCheckoutDetails.setCheckoutStatus("PENDING");
             savedCheckoutDetails.setOrderId(orderId);

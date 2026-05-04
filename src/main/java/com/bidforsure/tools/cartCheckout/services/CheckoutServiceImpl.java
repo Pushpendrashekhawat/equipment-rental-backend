@@ -11,7 +11,6 @@ import com.bidforsure.tools.products.services.ProductServices;
 import com.bidforsure.tools.smsGateway.EmailService;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.models.UserRole;
-import com.bidforsure.tools.users.repositories.UserRepo;
 import com.bidforsure.tools.users.services.UserService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,7 +19,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.*;
 
@@ -36,15 +35,40 @@ public class CheckoutServiceImpl implements CheckoutService {
     private EmailService emailService;
     private ProductRepo productRepo;
     private ProductServices productServices;
-    private UserRepo userRepo;
+    private final TransactionTemplate transactionTemplate;
 
     private static final String PAN_REGEX = "^[A-Z]{5}[0-9]{4}[A-Z]$";
     private static final String GST_REGEX = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$";
 
-    @Transactional
     @Override
     public CheckoutDetails saveCheckout(CheckoutDetails checkoutDetails) {
+        CheckoutProcessingResult processingResult = transactionTemplate.execute(
+                status -> prepareCheckoutTransaction(checkoutDetails)
+        );
+        if (processingResult == null) {
+            throw new IllegalStateException("Unable to prepare checkout");
+        }
+        CheckoutDetails saved = processingResult.saved();
+        List<String> productNames = processingResult.productNames();
+        double amount = saved.isPartial() ? saved.getPartialAmount() : saved.getSubTotal();
+        String paymentLink = razorpayService.createLink(saved, amount);
+        saved.setBankPaymentLink(paymentLink);
+        saved.setTotalAmountPay(amount);
 
+        Map<String, Object> mailData = new HashMap<>();
+        mailData.put("checkout", saved);
+        mailData.put("productNames", productNames);
+        emailService.sendMail(
+                emailService.getSalesEmail().trim(),
+                "New Checkout Submitted - " + saved.getPhoneNumber(),
+                "order-create-notification",
+                mailData,
+                null
+        );
+        return saved;
+    }
+
+    private CheckoutProcessingResult prepareCheckoutTransaction(CheckoutDetails checkoutDetails) {
         if (checkoutDetails.getCartIds() == null || checkoutDetails.getCartIds().isEmpty())
             throw new IllegalArgumentException("CartId should not be empty");
 
@@ -106,18 +130,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         userService.updateUser(user);
         CheckoutDetails saved = checkoutRepository.save(checkoutDetails);
         cartService.updateAll(carts);
-        double amount = saved.isPartial() ? saved.getPartialAmount() : saved.getSubTotal();
-//        Razorpay
-        String paymentLink = razorpayService.createLink(saved, amount);
-        saved.setBankPaymentLink(paymentLink);
-        saved.setTotalAmountPay(amount);
-//        Mail data
-        Map<String, Object> mailData = new HashMap<>();
-        mailData.put("checkout", saved);
-        mailData.put("productNames", productNames);
-//        Email service
-        emailService.sendMail(emailService.getSalesEmail().trim(), "New Checkout Submitted - " + saved.getPhoneNumber(), "order-create-notification", mailData, null);
-        return saved;
+        return new CheckoutProcessingResult(saved, productNames);
     }
 
 
@@ -175,4 +188,6 @@ public class CheckoutServiceImpl implements CheckoutService {
 
         return savedResponse;
     }
+
+    private record CheckoutProcessingResult(CheckoutDetails saved, List<String> productNames) {}
 }
