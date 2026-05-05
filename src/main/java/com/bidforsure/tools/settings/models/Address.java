@@ -45,6 +45,10 @@ public class Address implements Serializable {
     @Column(length = 100)
     private String locationName;
 
+    private Double latitude;
+
+    private Double longitude;
+
     @Column
     @Enumerated(EnumType.STRING)
     private AddressType addressType;

@@ -1,5 +1,6 @@
 package com.bidforsure.tools.lead.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.bidforsure.tools.lead.enums.LeadStatus;
 import com.bidforsure.tools.lead.enums.LeadType;
 import com.bidforsure.tools.lead.enums.PaymentStatus;
@@ -83,13 +84,11 @@ public class Lead implements Serializable {
     @Column(length = 50)
     private String gstPan;
 
-    // Jobsite Address (moved to Address table)
-    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "jobsiteAddressId")
     private Address jobsiteAddress;
 
-    // Billing Address (moved to Address table)
-    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "billingAddressId")
     private Address billingAddress;
 
@@ -105,6 +104,10 @@ public class Lead implements Serializable {
 
     @OneToMany(mappedBy = "lead", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<LeadItem> items;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "lead", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<SupplierQuote> supplierQuotes;
 
     @Column
     private LocalDateTime createdDate = LocalDateTime.now();

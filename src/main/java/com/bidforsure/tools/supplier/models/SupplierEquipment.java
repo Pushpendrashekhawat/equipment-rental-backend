@@ -1,10 +1,10 @@
 package com.bidforsure.tools.supplier.models;
 
+import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.settings.models.Address;
 import com.bidforsure.tools.supplier.enums.ConditionStatus;
 import com.bidforsure.tools.supplier.enums.EquipmentStatus;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -30,23 +30,13 @@ public class SupplierEquipment implements Serializable {
     @JoinColumn(name = "supplierId", nullable = false)
     private Supplier supplier;
 
-    @Column(length = 100, nullable = false)
-    private String subCategory;
-
-    @Column(length = 100, nullable = false)
-    @NotBlank
-    private String equipmentType;
-
-    @Column(length = 100, nullable = false)
-    @NotBlank
-    private String brand;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "master_equipment_id", nullable = false)
+    private MasterEquipment masterEquipment;
 
     @Column
     private Integer manufacturingYear;
 
-    @Column(length = 100, nullable = false)
-    @NotBlank
-    private String modelNumber;
 
     @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "currentLocationAddressId")

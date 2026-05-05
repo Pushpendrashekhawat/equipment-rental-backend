@@ -1,9 +1,13 @@
 package com.bidforsure.tools.lead.models;
 
+import com.bidforsure.tools.categories.models.Subcategory;
 import com.bidforsure.tools.lead.enums.ItemStatus;
+import com.bidforsure.tools.products.enums.CapacityUnit;
+import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.products.models.Product;
 import com.bidforsure.tools.supplier.models.SupplierEquipment;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -33,6 +37,28 @@ public class LeadItem implements Serializable {
 
     @Column(length = 100)
     private String equipmentType;
+
+    /**
+     * Legacy optional hint; demand classification should primarily rely on {@link #product}.
+     */
+    @Deprecated
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "subcategory_id")
+    private Subcategory subcategory;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "master_equipment_id")
+    private MasterEquipment masterEquipment;
+
+    @Column(length = 120)
+    private String preferredBrand;
+
+    private Double preferredCapacityMin;
+
+    private Double preferredCapacityMax;
+
+    @Enumerated(EnumType.STRING)
+    private CapacityUnit preferredCapacityUnit;
 
     @Column(columnDefinition = "TEXT")
     private String equipmentDescription;
@@ -74,14 +100,20 @@ public class LeadItem implements Serializable {
     @OneToMany(mappedBy = "leadItem", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<LeadItemMapping> equipmentMappings;
 
-    @OneToMany(mappedBy = "leadItem", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<LeadBid> leadBids;
+    @OneToMany(mappedBy = "leadItem", fetch = FetchType.LAZY)
+    private List<SupplierQuoteItem> supplierQuoteItems;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplierEquipmentId")
     private SupplierEquipment acceptedEquipment;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "productId")
+    @JoinColumn(name = "productId", nullable = false)
+    @NotNull(message = "product is required for range-based demand mapping")
     private Product product;
+
+    @AssertTrue(message = "Lead item must include product; masterEquipment is optional")
+    private boolean isDemandReferenceValid() {
+        return product != null;
+    }
 }

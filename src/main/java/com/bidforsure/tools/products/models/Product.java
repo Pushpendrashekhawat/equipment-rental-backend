@@ -2,6 +2,7 @@ package com.bidforsure.tools.products.models;
 
 import com.bidforsure.tools.categories.models.Category;
 import com.bidforsure.tools.categories.models.Subcategory;
+import com.bidforsure.tools.products.enums.CapacityUnit;
 import com.bidforsure.tools.utils.Tracker;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIncludeProperties;
@@ -63,6 +64,15 @@ public class Product extends Tracker {
     @ManyToMany
     @JsonIncludeProperties({"id", "name"})
     private List<Subcategory> subcategories;
+
+    /** Inclusive lower bound for range-based demand matching (same unit as {@link #capacityUnit}). */
+    private Double minCapacity;
+
+    /** Inclusive upper bound for range-based demand matching. */
+    private Double maxCapacity;
+
+    @Enumerated(EnumType.STRING)
+    private CapacityUnit capacityUnit;
 
     public Product(long id) {
         this.id = id;
