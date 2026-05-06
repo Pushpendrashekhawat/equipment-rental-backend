@@ -5,12 +5,14 @@ import com.bidforsure.tools.products.models.ProductEnquiry;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 
+import java.security.Principal;
+
 public interface CheckoutService {
     CheckoutDetails saveCheckout(CheckoutDetails details);
     void updateCheckout(CheckoutDetails details);
     void deleteCheckout(long checkoutId);
     CheckoutDetails getById(long checkoutId);
-    CheckoutDetails saveEnquiry(@Valid CheckoutDetails details, ProductEnquiry enquiry);
+    CheckoutDetails saveEnquiry(Principal principal, ProductEnquiry enquiry);
 
     Page<CheckoutDetails> getAllCheckouts(int start, int size);
 }

@@ -122,21 +122,14 @@ public class CheckoutController {
     }
     @PostMapping("enquiry")
     public ResponseEntity<?> customerEnquiry(@Valid @RequestBody ProductEnquiry enquiry, Principal principal) {
-        Long currentUserId = null;
-        if (principal != null) {
-            User user = (User) userService.loadUserByUsername(principal.getName());
-            currentUserId = user != null ? user.getUserId() : null;
-        }
         try {
-            CheckoutDetails checkoutDetails = new CheckoutDetails();
-            checkoutDetails.setUserId(currentUserId);
-            CheckoutDetails response = checkoutService.saveEnquiry(checkoutDetails, enquiry);
+            // Just pass the principal; the service decides what to do with it
+            checkoutService.saveEnquiry(principal ,enquiry );
             return ResponseModel.success("Your enquiry has been received.");
-        }catch (Exception e) {
-            log.error("Enquiry failed", e);
-            if (e instanceof IllegalArgumentException) {
-                return ResponseModel.error(e.getMessage());
-            }
+        } catch (IllegalArgumentException e) {
+            return ResponseModel.error(e.getMessage());
+        } catch (Exception e) {
+            log.error("Enquiry failed for request: {}", enquiry, e);
             return ResponseModel.error("Something went wrong. Please try again.");
         }
     }

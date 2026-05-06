@@ -22,6 +22,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.Principal;
 import java.util.*;
 
 @Service
@@ -154,11 +155,24 @@ public class CheckoutServiceImpl implements CheckoutService {
     }
 
     @Override
-    public CheckoutDetails saveEnquiry(CheckoutDetails checkoutDetails, ProductEnquiry enquiry) {
+    public CheckoutDetails saveEnquiry(Principal principal, ProductEnquiry enquiry) {
+
+        CheckoutDetails checkoutDetails = new CheckoutDetails();
+
+        if (principal != null) {
+            // 2. id user login
+            userRepo.getUserByPhoneNumber(principal.getName())
+                .ifPresent(user -> checkoutDetails.setUserId(user.getUserId()));
+        } else {
+            // 3. 0 is use for guest user
+            checkoutDetails.setUserId(0);
+        }
         if (enquiry.getFirstName() == null || enquiry.getFirstName().isBlank())
             throw new IllegalArgumentException("First name is required.");
         if (enquiry.getPhoneNumber() == null || enquiry.getPhoneNumber().isBlank())
             throw new IllegalArgumentException("Phone number cannot be empty");
+
+        // Map enquiry data to checkout details
         checkoutDetails.setFirstName(enquiry.getFirstName());
         checkoutDetails.setEmail(enquiry.getEmail());
         checkoutDetails.setPhoneNumber(enquiry.getPhoneNumber());
@@ -167,7 +181,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         checkoutDetails.setCheckoutStatus("New Inquiry");
         Product product = productServices.getById(enquiry.getProductId());
         CheckoutDetails savedResponse = checkoutRepository.save(checkoutDetails);
-// Email service
+        // Email service
         Map<String, Object> mailData = new HashMap<>();
         mailData.put("checkout", savedResponse);
         mailData.put("product", product != null ? product : "Equipment");
