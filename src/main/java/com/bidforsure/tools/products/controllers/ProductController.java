@@ -65,6 +65,7 @@ public class ProductController {
                 responseModel.setPriceStartFrom(minPrice);
             }
         }
+        responseModel.setEnquiry(product.isEnquiry());
         return responseModel;
     }
     /**
