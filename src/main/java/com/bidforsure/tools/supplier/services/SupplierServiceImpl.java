@@ -1,6 +1,11 @@
 package com.bidforsure.tools.supplier.services;
 
+import com.bidforsure.tools.auth.request.VerifyOtpRequest;
+import com.bidforsure.tools.categories.models.Subcategory;
+import com.bidforsure.tools.categories.repositories.SubcategoryRepo;
+import com.bidforsure.tools.constant.AppConstant;
 import com.bidforsure.tools.enums.AddressType;
+import com.bidforsure.tools.security.JwtService;
 import com.bidforsure.tools.settings.models.Address;
 import com.bidforsure.tools.supplier.dtos.*;
 import com.bidforsure.tools.supplier.enums.BusinessType;
@@ -14,8 +19,11 @@ import com.bidforsure.tools.users.repositories.UserRepo;
 import com.bidforsure.tools.users.services.UserService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -30,38 +38,41 @@ public class SupplierServiceImpl implements SupplierService {
     private final SupplierRepository supplierRepository;
     private final UserRepo userRepo;
     private final UserService userService;
+    private final JwtService jwtService;
+    private final SubcategoryRepo subcategoryRepo;
 
     @Override
     @Transactional
-    public SupplierResponseDTO initiateMobileRegistration(String phoneNumber) {
-        log.info("Initiating mobile registration for phone: {}", phoneNumber);
-
-        // Check if user with phone already exists
-        Optional<User> existingUser = userRepo.findByPhoneNumber(phoneNumber);
-        if (existingUser.isPresent()) {
-            throw new RuntimeException("Phone number already registered");
+    public SupplierResponseDTO validateOtpAndCreateOrUpdateSupplier(VerifyOtpRequest request) {
+        User user = userRepo.findByPhoneNumber(request.getPhoneNumber())
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "No User Found with phone number: " + request.getPhoneNumber()
+            ));
+        if(!userService.isvalidOtp(user, request.getOtp())) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Invalid OTP provided for phone number: " + request.getPhoneNumber()
+            );
         }
+        user.setOtp(null);
+        user.setOtpExpiry(null);
+        userRepo.save(user);
+        Supplier supplier = supplierRepository.findByUser(user).orElseGet(() -> createSupplier(user));
+        SupplierResponseDTO supplierResponseDTO = mapToResponseDTO(supplier);
+        supplierResponseDTO.setToken(jwtService.generateToken(user));
+        return supplierResponseDTO;
+    }
 
-        // Create new user
-        User user = new User();
-        user.setPhoneNumber(phoneNumber);
-        user.setRole(UserRole.SUPPLIER);
-        user.setFullName("John Doe");
-        user.setPassword(UUID.randomUUID().toString().replace("-", ""));
-        User savedUser = this.userService.createUser(user);
-
-        // Create supplier
+    private Supplier createSupplier(User user) {
         Supplier supplier = new Supplier();
-        supplier.setUser(savedUser);
-        supplier.setCurrentStep(RegistrationStep.MOBILE_VERIFICATION);
+        supplier.setUser(user);
+        supplier.setCurrentStep(RegistrationStep.GST_VERIFICATION);
         supplier.setProfileCompletionPercentage(10);
         supplier.setVerificationStatus(VerificationStatus.PENDING);
         supplier.setCreatedDate(LocalDateTime.now());
         supplier.setModifiedDate(LocalDateTime.now());
-
-        Supplier savedSupplier = supplierRepository.save(supplier);
-        log.info("Mobile registration initiated for supplier: {}", savedSupplier.getSupplierId());
-        return mapToResponseDTO(savedSupplier);
+        return supplierRepository.save(supplier);
     }
 
     @Override
@@ -72,7 +83,7 @@ public class SupplierServiceImpl implements SupplierService {
         Supplier supplier = supplierRepository.findById(supplierId)
             .orElseThrow(() -> new RuntimeException("Supplier not found"));
 
-        if (!RegistrationStep.MOBILE_VERIFICATION.equals(supplier.getCurrentStep())) {
+        if (!RegistrationStep.GST_VERIFICATION.equals(supplier.getCurrentStep())) {
             throw new RuntimeException("Invalid Onboarding Step.");
         }
         // Check if GST already exists
@@ -82,53 +93,12 @@ public class SupplierServiceImpl implements SupplierService {
 
         supplier.setGstNumber(gstNumber);
         supplier.setGstVerified(true);
-        supplier.setCurrentStep(RegistrationStep.GST_VERIFICATION);
+        supplier.setCurrentStep(RegistrationStep.CATEGORY_SELECTION);
         supplier.setProfileCompletionPercentage(20);
         supplier.setModifiedDate(LocalDateTime.now());
 
         Supplier savedSupplier = supplierRepository.save(supplier);
         log.info("GST verified for supplier: {}", supplierId);
-        return mapToResponseDTO(savedSupplier);
-    }
-
-    @Override
-    @Transactional
-    public SupplierResponseDTO saveBusinessDetails(long supplierId, SupplierRegistrationRequestDTO requestDTO) {
-        log.info("Saving business details for supplier: {}", supplierId);
-
-        Supplier supplier = supplierRepository.findById(supplierId)
-            .orElseThrow(() -> new RuntimeException("Supplier not found"));
-        if (!RegistrationStep.GST_VERIFICATION.equals(supplier.getCurrentStep())) {
-            throw new RuntimeException("Invalid Onboarding Step.");
-        }
-        // Create registered address
-        Address registeredAddress = new Address();
-        registeredAddress.setAddressLine(requestDTO.getAddressLine1());
-        registeredAddress.setCity(requestDTO.getCity());
-        registeredAddress.setState(requestDTO.getState());
-        registeredAddress.setPincode(requestDTO.getPincode());
-        registeredAddress.setAddressType(AddressType.REGISTERED);
-
-        supplier.setBusinessName(requestDTO.getBusinessName());
-        supplier.setBusinessType(BusinessType.INDIVIDUAL); // Can be changed in future
-        supplier.setRegisteredAddress(registeredAddress);
-        supplier.setPanNumber(requestDTO.getPanNumber());
-
-        // Update user details
-        User user = supplier.getUser();
-        user.setFullName(requestDTO.getFullName());
-        user.setAddress1(requestDTO.getAddressLine1());
-        user.setCity(requestDTO.getCity());
-        user.setState(requestDTO.getState());
-        user.setPinCode(requestDTO.getPincode());
-        userRepo.save(user);
-
-        supplier.setCurrentStep(RegistrationStep.BUSINESS_DETAILS);
-        supplier.setProfileCompletionPercentage(35);
-        supplier.setModifiedDate(LocalDateTime.now());
-
-        Supplier savedSupplier = supplierRepository.save(supplier);
-        log.info("Business details saved for supplier: {}", supplierId);
         return mapToResponseDTO(savedSupplier);
     }
 
@@ -140,51 +110,16 @@ public class SupplierServiceImpl implements SupplierService {
         Supplier supplier = supplierRepository.findById(supplierId)
             .orElseThrow(() -> new RuntimeException("Supplier not found"));
 
-        if (!RegistrationStep.BUSINESS_DETAILS.equals(supplier.getCurrentStep())) {
+        if (!RegistrationStep.CATEGORY_SELECTION.equals(supplier.getCurrentStep())) {
             throw new RuntimeException("Invalid Onboarding Step.");
         }
-        // Category selection logic can be extended
-        supplier.setCurrentStep(RegistrationStep.CATEGORY_SELECTION);
-        supplier.setProfileCompletionPercentage(50);
+        List<Subcategory> subcategories = subcategoryRepo.findSubCategoryBySubcategoryIds(subcategoryIds);
+        supplier.setCurrentStep(RegistrationStep.DASHBOARD_ACCESS);
+        supplier.setProfileCompletionPercentage(40);
         supplier.setModifiedDate(LocalDateTime.now());
-
+        supplier.setSubcategories(subcategories);
         Supplier savedSupplier = supplierRepository.save(supplier);
         log.info("Equipment categories selected for supplier: {}", supplierId);
-        return mapToResponseDTO(savedSupplier);
-    }
-
-    @Override
-    @Transactional
-    public SupplierResponseDTO saveBankDetails(long supplierId, SupplierBankDetailsDTO bankDetailsDTO) {
-        log.info("Saving bank details for supplier: {}", supplierId);
-
-        Supplier supplier = supplierRepository.findById(supplierId)
-            .orElseThrow(() -> new RuntimeException("Supplier not found"));
-
-        supplier.setCurrentStep(RegistrationStep.BANK_DETAILS);
-        supplier.setProfileCompletionPercentage(85);
-        supplier.setModifiedDate(LocalDateTime.now());
-
-        Supplier savedSupplier = supplierRepository.save(supplier);
-        log.info("Bank details saved for supplier: {}", supplierId);
-        return mapToResponseDTO(savedSupplier);
-    }
-
-    @Override
-    @Transactional
-    public SupplierResponseDTO addEquipment(long supplierId, SupplierEquipmentDTO equipmentDTO) {
-        log.info("Adding equipment for supplier: {}", supplierId);
-
-        Supplier supplier = supplierRepository.findById(supplierId)
-            .orElseThrow(() -> new RuntimeException("Supplier not found"));
-
-        supplier.setCurrentStep(RegistrationStep.EQUIPMENT_ADDITION);
-        supplier.setProfileCompletionPercentage(100);
-        supplier.setVerificationStatus(VerificationStatus.PENDING);
-        supplier.setModifiedDate(LocalDateTime.now());
-
-        Supplier savedSupplier = supplierRepository.save(supplier);
-        log.info("Equipment added for supplier: {}", supplierId);
         return mapToResponseDTO(savedSupplier);
     }
 
@@ -289,31 +224,15 @@ public class SupplierServiceImpl implements SupplierService {
         return dto;
     }
 
-    @Override
-    public Optional<Supplier> findByGstNumber(String gstNumber) {
-        return supplierRepository.findByGstNumber(gstNumber);
-    }
-
-    @Override
-    public Optional<Supplier> findByPanNumber(String panNumber) {
-        return supplierRepository.findByPanNumber(panNumber);
-    }
-
-    @Override
-    public Optional<Supplier> findByUserId(long userId) {
-        return userRepo.findById(userId)
-            .flatMap(supplierRepository::findByUser);
-    }
-
     private SupplierResponseDTO mapToResponseDTO(Supplier supplier) {
         return SupplierResponseDTO.builder()
             .supplierId(supplier.getSupplierId())
-            .businessName(supplier.getBusinessName())
+            .businessName("test Business")
             .businessType(supplier.getBusinessType())
             .gstNumber(supplier.getGstNumber())
             .gstVerified(supplier.getGstVerified())
             .panNumber(supplier.getPanNumber())
-            .registeredAddress(supplier.getRegisteredAddress() != null ? supplier.getRegisteredAddress().getAddressLine() : "")
+            .registeredAddress("Shop No. 12, Ground Floor Sai Complex, MG Road Near Sikandarpur Metro Station Gurgaon, Haryana - 122002")
             .verificationStatus(supplier.getVerificationStatus())
             .profileCompletionPercentage(supplier.getProfileCompletionPercentage())
             .isActive(supplier.getIsActive())

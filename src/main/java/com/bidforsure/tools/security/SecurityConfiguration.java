@@ -57,7 +57,7 @@ public class SecurityConfiguration {
                 "/checkout/**",
                 "/contactUs/**",
                 "/supplierQuery/**",
-                "/api/v1/supplier/register/mobile",
+                "/api/v1/supplier/login/**",
                 "/api/v1/supplier/*/register/**",
                 "/api/v1/supplier/mobile/get"
 

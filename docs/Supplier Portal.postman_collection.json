@@ -1,0 +1,693 @@
+{
+	"info": {
+		"_postman_id": "a0b3f578-59b3-435b-a35f-c51540cf6148",
+		"name": "Supplier Portal",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "30416507"
+	},
+	"item": [
+		{
+			"name": "Validate Login Otp",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"phoneNumber\" : \"9989888888\",\r\n    \"otp\" : \"1234\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/v1/supplier/login/validate/otp",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"supplier",
+						"login",
+						"validate",
+						"otp"
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "Bad Request",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"phoneNumber\" : \"998988\",\r\n    \"otp\" : \"1234\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/v1/supplier/login/validate/otp",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"v1",
+								"supplier",
+								"login",
+								"validate",
+								"otp"
+							]
+						}
+					},
+					"status": "Bad Request",
+					"code": 400,
+					"_postman_previewlanguage": null,
+					"header": [
+						{
+							"key": "Vary",
+							"value": "Origin"
+						},
+						{
+							"key": "Vary",
+							"value": "Access-Control-Request-Method"
+						},
+						{
+							"key": "Vary",
+							"value": "Access-Control-Request-Headers"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "0"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Date",
+							"value": "Wed, 06 May 2026 15:43:15 GMT"
+						},
+						{
+							"key": "Connection",
+							"value": "close"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"message\": \"Invalid OTP. Please try again.\",\n    \"status\": \"fail\"\n}"
+				},
+				{
+					"name": "Success Resonse",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"phoneNumber\" : \"9989888888\",\r\n    \"otp\" : \"1234\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/v1/supplier/login/validate/otp",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"v1",
+								"supplier",
+								"login",
+								"validate",
+								"otp"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": null,
+					"header": [
+						{
+							"key": "Vary",
+							"value": "Origin"
+						},
+						{
+							"key": "Vary",
+							"value": "Access-Control-Request-Method"
+						},
+						{
+							"key": "Vary",
+							"value": "Access-Control-Request-Headers"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "0"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Date",
+							"value": "Wed, 06 May 2026 15:43:54 GMT"
+						},
+						{
+							"key": "Keep-Alive",
+							"value": "timeout=60"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"data\": {\n        \"supplierId\": 3,\n        \"businessName\": \"test Business\",\n        \"businessType\": \"INDIVIDUAL\",\n        \"gstVerified\": false,\n        \"registeredAddress\": \"Shop No. 12, Ground Floor Sai Complex, MG Road Near Sikandarpur Metro Station Gurgaon, Haryana - 122002\",\n        \"verificationStatus\": \"PENDING\",\n        \"profileCompletionPercentage\": 10,\n        \"isActive\": true,\n        \"currentStep\": \"GST_VERIFICATION\",\n        \"createdDate\": [\n            2026,\n            5,\n            6,\n            21,\n            13,\n            54,\n            203873100\n        ],\n        \"modifiedDate\": [\n            2026,\n            5,\n            6,\n            21,\n            13,\n            54,\n            203873100\n        ],\n        \"phoneNumber\": \"9989888888\",\n        \"email\": \"9989888888@guest.user\",\n        \"fullName\": \"Guest\",\n        \"token\": \"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI5OTg5ODg4ODg4QGd1ZXN0LnVzZXIiLCJpYXQiOjE3NzgwODIyMzQsImV4cCI6MTc3ODEyNTQzNH0._Y2ZHTh32CC8CKTwy_dXmK4-cqkyrG4tv7V4TXRXmfg\"\n    },\n    \"count\": 1,\n    \"message\": \"OTP verified successfully.\",\n    \"status\": \"success\"\n}"
+				}
+			]
+		},
+		{
+			"name": "Send Login Otp",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/api/v1/supplier/login/send/otp?mobileNumber=9989888888",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"supplier",
+						"login",
+						"send",
+						"otp"
+					],
+					"query": [
+						{
+							"key": "mobileNumber",
+							"value": "9989888888"
+						}
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "Bad Request",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/v1/supplier/login/send/otp?mobileNumber=1234",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"v1",
+								"supplier",
+								"login",
+								"send",
+								"otp"
+							],
+							"query": [
+								{
+									"key": "mobileNumber",
+									"value": "1234"
+								}
+							]
+						}
+					},
+					"status": "Bad Request",
+					"code": 400,
+					"_postman_previewlanguage": null,
+					"header": [
+						{
+							"key": "Vary",
+							"value": "Origin"
+						},
+						{
+							"key": "Vary",
+							"value": "Access-Control-Request-Method"
+						},
+						{
+							"key": "Vary",
+							"value": "Access-Control-Request-Headers"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "0"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Date",
+							"value": "Wed, 06 May 2026 15:40:10 GMT"
+						},
+						{
+							"key": "Connection",
+							"value": "close"
+						}
+					],
+					"cookie": [],
+					"body": "[\n    \"Invalid phone number\"\n]"
+				},
+				{
+					"name": "200 Success",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/v1/supplier/login/send/otp?mobileNumber=9989888888",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"v1",
+								"supplier",
+								"login",
+								"send",
+								"otp"
+							],
+							"query": [
+								{
+									"key": "mobileNumber",
+									"value": "9989888888"
+								}
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": null,
+					"header": [
+						{
+							"key": "Vary",
+							"value": "Origin"
+						},
+						{
+							"key": "Vary",
+							"value": "Access-Control-Request-Method"
+						},
+						{
+							"key": "Vary",
+							"value": "Access-Control-Request-Headers"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "0"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Date",
+							"value": "Wed, 06 May 2026 15:40:45 GMT"
+						},
+						{
+							"key": "Keep-Alive",
+							"value": "timeout=60"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"message\": \"OTP sent successfully to 9989888888\",\n    \"status\": \"success\"\n}"
+				}
+			]
+		},
+		{
+			"name": "GST Number",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/api/v1/supplier/3/register/gst?gstNumber=29ABCTE1234F1Z1",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"supplier",
+						"3",
+						"register",
+						"gst"
+					],
+					"query": [
+						{
+							"key": "gstNumber",
+							"value": "29ABCTE1234F1Z1"
+						}
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "200 Success",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/v1/supplier/3/register/gst?gstNumber=29ABCTE1234F1Z1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"v1",
+								"supplier",
+								"3",
+								"register",
+								"gst"
+							],
+							"query": [
+								{
+									"key": "gstNumber",
+									"value": "29ABCTE1234F1Z1"
+								}
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": null,
+					"header": [
+						{
+							"key": "Vary",
+							"value": "Origin"
+						},
+						{
+							"key": "Vary",
+							"value": "Access-Control-Request-Method"
+						},
+						{
+							"key": "Vary",
+							"value": "Access-Control-Request-Headers"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "0"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Date",
+							"value": "Wed, 06 May 2026 15:46:07 GMT"
+						},
+						{
+							"key": "Keep-Alive",
+							"value": "timeout=60"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"data\": {\n        \"supplierId\": 3,\n        \"businessName\": \"test Business\",\n        \"businessType\": \"INDIVIDUAL\",\n        \"gstNumber\": \"29ABCTE1234F1Z1\",\n        \"gstVerified\": true,\n        \"registeredAddress\": \"Shop No. 12, Ground Floor Sai Complex, MG Road Near Sikandarpur Metro Station Gurgaon, Haryana - 122002\",\n        \"verificationStatus\": \"PENDING\",\n        \"profileCompletionPercentage\": 20,\n        \"isActive\": true,\n        \"currentStep\": \"CATEGORY_SELECTION\",\n        \"createdDate\": [\n            2026,\n            5,\n            6,\n            21,\n            13,\n            54,\n            203873000\n        ],\n        \"modifiedDate\": [\n            2026,\n            5,\n            6,\n            21,\n            16,\n            6,\n            905391700\n        ],\n        \"phoneNumber\": \"9989888888\",\n        \"email\": \"9989888888@guest.user\",\n        \"fullName\": \"Guest\"\n    },\n    \"count\": 1,\n    \"message\": \"GST verified successfully. Proceed to business details.\",\n    \"status\": \"success\"\n}"
+				}
+			]
+		},
+		{
+			"name": "Register Categories",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "[\r\n    1,\r\n    2,\r\n    3\r\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/v1/supplier/3/register/categories",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"supplier",
+						"3",
+						"register",
+						"categories"
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "200 ok",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "[\r\n    1,\r\n    2,\r\n    3\r\n]",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/v1/supplier/3/register/categories",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"v1",
+								"supplier",
+								"3",
+								"register",
+								"categories"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": null,
+					"header": [
+						{
+							"key": "Vary",
+							"value": "Origin"
+						},
+						{
+							"key": "Vary",
+							"value": "Access-Control-Request-Method"
+						},
+						{
+							"key": "Vary",
+							"value": "Access-Control-Request-Headers"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "0"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Date",
+							"value": "Wed, 06 May 2026 16:10:24 GMT"
+						},
+						{
+							"key": "Keep-Alive",
+							"value": "timeout=60"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"data\": {\n        \"supplierId\": 3,\n        \"businessName\": \"test Business\",\n        \"businessType\": \"INDIVIDUAL\",\n        \"gstNumber\": \"29ABCTE1234F1Z1\",\n        \"gstVerified\": true,\n        \"registeredAddress\": \"Shop No. 12, Ground Floor Sai Complex, MG Road Near Sikandarpur Metro Station Gurgaon, Haryana - 122002\",\n        \"verificationStatus\": \"PENDING\",\n        \"profileCompletionPercentage\": 40,\n        \"isActive\": true,\n        \"currentStep\": \"DASHBOARD_ACCESS\",\n        \"createdDate\": [\n            2026,\n            5,\n            6,\n            21,\n            13,\n            54,\n            203873000\n        ],\n        \"modifiedDate\": [\n            2026,\n            5,\n            6,\n            21,\n            40,\n            23,\n            648596300\n        ],\n        \"phoneNumber\": \"9989888888\",\n        \"email\": \"9989888888@guest.user\",\n        \"fullName\": \"Guest\"\n    },\n    \"count\": 1,\n    \"message\": \"Equipment categories selected. Proceed to dashboard to add equipment and bank details.\",\n    \"status\": \"success\"\n}"
+				}
+			]
+		}
+	]
+}

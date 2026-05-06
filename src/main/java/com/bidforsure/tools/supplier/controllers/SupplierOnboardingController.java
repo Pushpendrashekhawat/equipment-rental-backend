@@ -25,26 +25,6 @@ public class SupplierOnboardingController {
     private final SupplierService supplierService;
 
     /**
-     * STEP 1: Mobile Registration
-     * POST /api/v1/supplier/register/mobile
-     * Request: { "phoneNumber": "9876543210" }
-     */
-    @PostMapping("/register/mobile")
-    public ResponseEntity<?> registerWithMobile(@RequestParam String phoneNumber) {
-        log.info("Mobile registration request for: {}", phoneNumber);
-        try {
-            SupplierResponseDTO supplier = supplierService.initiateMobileRegistration(phoneNumber);
-            return ResponseModel.success(
-                "Mobile registered successfully. Please Continue on journey.",
-                supplier
-            );
-        } catch (Exception e) {
-            log.error("Mobile registration failed: {}", e.getMessage());
-            return ResponseModel.error(e.getMessage());
-        }
-    }
-
-    /**
      * STEP 2: GST Verification
      * POST /api/v1/supplier/1/register/gst
      * Request: { "gstNumber": "29ABCTE1234F1Z2" }
@@ -70,29 +50,6 @@ public class SupplierOnboardingController {
     }
 
     /**
-     * STEP 3: Business Details & Registered Address
-     * POST /api/v1/supplier/1/register/business
-     * Full registration request with business details and address
-     */
-    @PostMapping("/{supplierId}/register/business")
-    public ResponseEntity<?> saveBusinessDetails(
-        @PathVariable long supplierId,
-        @Valid @RequestBody SupplierRegistrationRequestDTO requestDTO) {
-        log.info("Business details registration for supplier: {}", supplierId);
-        try {
-            // Validate phone and GST are already registered
-            SupplierResponseDTO supplier = supplierService.saveBusinessDetails(supplierId, requestDTO);
-            return ResponseModel.success(
-                "Business details saved successfully. Select equipment categories next.",
-                supplier
-            );
-        } catch (Exception e) {
-            log.error("Business details save failed: {}", e.getMessage());
-            return ResponseModel.error(e.getMessage());
-        }
-    }
-
-    /**
      * STEP 4: Select Equipment Categories
      * POST /api/v1/supplier/1/register/categories
      * Request: { "subcategoryIds": [1, 2, 3] }
@@ -110,48 +67,6 @@ public class SupplierOnboardingController {
             );
         } catch (Exception e) {
             log.error("Category selection failed: {}", e.getMessage());
-            return ResponseModel.error(e.getMessage());
-        }
-    }
-
-    /**
-     * STEP 5: Add Bank Details
-     * POST /api/v1/supplier/1/register/bank-details
-     */
-    @PostMapping("/{supplierId}/register/bank-details")
-    public ResponseEntity<?> saveBankDetails(
-        @PathVariable long supplierId,
-        @Valid @RequestBody SupplierBankDetailsDTO bankDetailsDTO) {
-        log.info("Bank details registration for supplier: {}", supplierId);
-        try {
-            SupplierResponseDTO supplier = supplierService.saveBankDetails(supplierId, bankDetailsDTO);
-            return ResponseModel.success(
-                "Bank details saved successfully.",
-                supplier
-            );
-        } catch (Exception e) {
-            log.error("Bank details save failed: {}", e.getMessage());
-            return ResponseModel.error(e.getMessage());
-        }
-    }
-
-    /**
-     * STEP 6: Add Equipment
-     * POST /api/v1/supplier/1/register/equipment
-     */
-    @PostMapping("/{supplierId}/register/equipment")
-    public ResponseEntity<?> addEquipment(
-        @PathVariable long supplierId,
-        @Valid @RequestBody SupplierEquipmentDTO equipmentDTO) {
-        log.info("Equipment registration for supplier: {}", supplierId);
-        try {
-            SupplierResponseDTO supplier = supplierService.addEquipment(supplierId, equipmentDTO);
-            return ResponseModel.success(
-                "Equipment added successfully. Onboarding completed!",
-                supplier
-            );
-        } catch (Exception e) {
-            log.error("Equipment registration failed: {}", e.getMessage());
             return ResponseModel.error(e.getMessage());
         }
     }

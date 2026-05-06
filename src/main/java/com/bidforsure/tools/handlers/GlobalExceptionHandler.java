@@ -1,6 +1,7 @@
 package com.bidforsure.tools.handlers;
 
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
+import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -87,6 +88,15 @@ public class GlobalExceptionHandler {
         body.put("message", "Something went wrong");
         body.put("errors", ex.getMessage());
         return new ResponseEntity<>(body, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<?> handleConstraintViolation(ConstraintViolationException ex) {
+        List<String> errors = ex.getConstraintViolations()
+            .stream()
+            .map(v -> v.getMessage())
+            .toList();
+        return ResponseEntity.badRequest().body(errors);
     }
 }
 
