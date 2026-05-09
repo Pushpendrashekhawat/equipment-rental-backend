@@ -3,6 +3,7 @@ package com.bidforsure.tools.supplier.services;
 import com.bidforsure.tools.auth.request.VerifyOtpRequest;
 import com.bidforsure.tools.supplier.dtos.*;
 import com.bidforsure.tools.supplier.models.Supplier;
+import com.bidforsure.tools.users.models.User;
 
 import java.util.List;
 import java.util.Optional;
@@ -31,6 +32,6 @@ public interface SupplierService {
 
     SupplierOnboardingStepDTO getOnboardingProgress(long supplierId);
 
-    SupplierResponseDTO getSupplierByPhoneNumber(String phoneNumber);
+    SupplierResponseDTO getSupplierDetails(User user);
 }
 

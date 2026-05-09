@@ -1,17 +1,21 @@
 package com.bidforsure.tools.supplier.controllers;
 
-import com.bidforsure.tools.utils.ResponseModel;
 import com.bidforsure.tools.supplier.dtos.SupplierBankDetailsDTO;
+import com.bidforsure.tools.supplier.dtos.SupplierBankDetailsResponseDTO;
 import com.bidforsure.tools.supplier.services.SupplierBankDetailsService;
+import com.bidforsure.tools.users.models.User;
+import com.bidforsure.tools.utils.ResponseModel;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @CrossOrigin
 @RestController
-@RequestMapping("api/v1/supplier-bank-details")
+@RequestMapping("api/v1/supplier/bank-details")
 @AllArgsConstructor
 @Slf4j
 public class SupplierBankDetailsController {
@@ -19,15 +23,13 @@ public class SupplierBankDetailsController {
 
     /**
      * Add Bank Details
-     * POST /api/v1/supplier-bank-details
+     * POST api/v1/supplier/bank-details
      */
+    @Secured("ROLE_SUPPLIER")
     @PostMapping
-    public ResponseEntity<?> saveBankDetails(
-        @RequestParam long supplierId,
-        @Valid @RequestBody SupplierBankDetailsDTO bankDetailsDTO) {
-        log.info("Saving bank details for supplier: {}", supplierId);
+    public ResponseEntity<?> saveBankDetails(Authentication authentication, @Valid @RequestBody SupplierBankDetailsDTO bankDetailsDTO) {
         try {
-            SupplierBankDetailsDTO savedDetails = supplierBankDetailsService.saveBankDetails(supplierId, bankDetailsDTO);
+            SupplierBankDetailsResponseDTO savedDetails = supplierBankDetailsService.saveBankDetails((User) authentication.getPrincipal(), bankDetailsDTO);
             return ResponseModel.success("Bank details saved successfully", savedDetails);
         } catch (Exception e) {
             log.error("Bank details save failed: {}", e.getMessage());
@@ -37,13 +39,13 @@ public class SupplierBankDetailsController {
 
     /**
      * Get Bank Details
-     * GET /api/v1/supplier-bank-details/1
+     * GET api/v1/supplier/bank-details
      */
-    @GetMapping("/{supplierId}")
-    public ResponseEntity<?> getBankDetails(@PathVariable long supplierId) {
-        log.info("Fetching bank details for supplier: {}", supplierId);
+    @Secured("ROLE_SUPPLIER")
+    @GetMapping
+    public ResponseEntity<?> getBankDetails(Authentication authentication) {
         try {
-            SupplierBankDetailsDTO bankDetails = supplierBankDetailsService.getBankDetails(supplierId);
+            SupplierBankDetailsResponseDTO bankDetails = supplierBankDetailsService.getBankDetails((User) authentication.getPrincipal());
             return ResponseModel.success("Bank details retrieved", bankDetails);
         } catch (Exception e) {
             log.error("Bank details fetch failed: {}", e.getMessage());
@@ -53,15 +55,13 @@ public class SupplierBankDetailsController {
 
     /**
      * Update Bank Details
-     * PUT /api/v1/supplier-bank-details/1
+     * PUT api/v1/supplier/bank-details
      */
-    @PutMapping("/{bankDetailId}")
-    public ResponseEntity<?> updateBankDetails(
-        @PathVariable long bankDetailId,
-        @Valid @RequestBody SupplierBankDetailsDTO bankDetailsDTO) {
-        log.info("Updating bank details: {}", bankDetailId);
+    @Secured("ROLE_SUPPLIER")
+    @PutMapping
+    public ResponseEntity<?> updateBankDetails(Authentication authentication, @Valid @RequestBody SupplierBankDetailsDTO bankDetailsDTO) {
         try {
-            SupplierBankDetailsDTO updatedDetails = supplierBankDetailsService.updateBankDetails(bankDetailId, bankDetailsDTO);
+            SupplierBankDetailsResponseDTO updatedDetails = supplierBankDetailsService.updateBankDetails((User) authentication.getPrincipal(), bankDetailsDTO);
             return ResponseModel.success("Bank details updated successfully", updatedDetails);
         } catch (Exception e) {
             log.error("Bank details update failed: {}", e.getMessage());
@@ -71,8 +71,9 @@ public class SupplierBankDetailsController {
 
     /**
      * Delete Bank Details
-     * DELETE /api/v1/supplier-bank-details/1
+     * DELETE api/v1/supplier/bank-details/1
      */
+    @Secured("ROLE_SUPPLIER")
     @DeleteMapping("/{bankDetailId}")
     public ResponseEntity<?> deleteBankDetails(@PathVariable long bankDetailId) {
         log.info("Deleting bank details: {}", bankDetailId);

@@ -1,0 +1,42 @@
+{
+	"info": {
+		"_postman_id": "72cf5d5e-b0c8-417b-a883-b7416fd5f827",
+		"name": "Dashboard",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "30416507"
+	},
+	"item": [
+		{
+			"name": "get Current Supplier Details",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9TVVBQTElFUiJ9XSwic3ViIjoiOTk5OTk5OTk5OCIsImlhdCI6MTc3ODM0MjA5MywiZXhwIjoxNzc4Mzg1MjkzfQ.nzKWy6PqkqsKV4B_uEsCGJ_rhJA9-CiYX5dKb0qF1_c",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/api/v1/supplier/current",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"supplier",
+						"current"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

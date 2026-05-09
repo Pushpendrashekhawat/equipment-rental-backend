@@ -109,22 +109,6 @@ public class SupplierOnboardingController {
     }
 
     /**
-     * Get All Suppliers
-     * GET /api/v1/supplier/all
-     */
-    @GetMapping("/all")
-    public ResponseEntity<?> getAllSuppliers() {
-        log.info("Fetching all suppliers");
-        try {
-            List<SupplierResponseDTO> suppliers = supplierService.getAllSuppliers();
-            return ResponseModel.success("All suppliers retrieved", suppliers);
-        } catch (Exception e) {
-            log.error("All suppliers fetch failed: {}", e.getMessage());
-            return ResponseModel.error(e.getMessage());
-        }
-    }
-
-    /**
      * Update Supplier
      * PUT /api/v1/supplier/1
      */
@@ -189,23 +173,6 @@ public class SupplierOnboardingController {
             return ResponseModel.success("Supplier rejected successfully", supplier);
         } catch (Exception e) {
             log.error("Supplier rejection failed: {}", e.getMessage());
-            return ResponseModel.error(e.getMessage());
-        }
-    }
-
-    /**
-     * Get Supplier Details
-     * GET /api/v1/supplier/mobile
-     */
-    @Secured("ROLE_SUPPLIER")
-    @GetMapping("/mobile/get")
-    public ResponseEntity<?> getSupplierDetailsByMobile(@RequestParam String mobile) {
-        log.info("Fetching supplier details by phoneNumber: {}", mobile);
-        try {
-            SupplierResponseDTO supplier = supplierService.getSupplierByPhoneNumber(mobile);
-            return ResponseModel.success("Supplier details retrieved", supplier);
-        } catch (Exception e) {
-            log.error("Supplier fetch details by phoneNumber failed: {}", e.getMessage());
             return ResponseModel.error(e.getMessage());
         }
     }

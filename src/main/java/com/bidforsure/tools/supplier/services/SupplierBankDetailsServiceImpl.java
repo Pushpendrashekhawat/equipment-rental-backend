@@ -1,11 +1,13 @@
 package com.bidforsure.tools.supplier.services;
 
 import com.bidforsure.tools.supplier.dtos.SupplierBankDetailsDTO;
+import com.bidforsure.tools.supplier.dtos.SupplierBankDetailsResponseDTO;
 import com.bidforsure.tools.supplier.enums.AccountType;
 import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.supplier.models.SupplierBankDetails;
 import com.bidforsure.tools.supplier.repositories.SupplierBankDetailsRepository;
 import com.bidforsure.tools.supplier.repositories.SupplierRepository;
+import com.bidforsure.tools.users.models.User;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -24,16 +26,16 @@ public class SupplierBankDetailsServiceImpl implements SupplierBankDetailsServic
 
     @Override
     @Transactional
-    public SupplierBankDetailsDTO saveBankDetails(long supplierId, SupplierBankDetailsDTO bankDetailsDTO) {
-        log.info("Saving bank details for supplier: {}", supplierId);
+    public SupplierBankDetailsResponseDTO saveBankDetails(User user, SupplierBankDetailsDTO bankDetailsDTO) {
+        log.info("Saving bank details for supplier: {}", user.getPhoneNumber());
 
         // Check if supplier exists
-        Supplier supplier = supplierRepository.findById(supplierId)
+        Supplier supplier = supplierRepository.findByUser(user)
             .orElseThrow(() -> new RuntimeException("Supplier not found"));
 
         // Check if account number already exists
-        if (bankDetailsRepository.findByAccountNumber(bankDetailsDTO.getAccountNumber()).isPresent()) {
-            throw new RuntimeException("Account number already registered");
+        if (bankDetailsRepository.findByAccountNumber(bankDetailsDTO.getAccountNumber()).isPresent() || supplier.getBankDetails() != null) {
+            throw new RuntimeException("Account Details already registered");
         }
 
         SupplierBankDetails bankDetails = new SupplierBankDetails();
@@ -49,31 +51,26 @@ public class SupplierBankDetailsServiceImpl implements SupplierBankDetailsServic
         bankDetails.setModifiedDate(LocalDateTime.now());
 
         SupplierBankDetails saved = bankDetailsRepository.save(bankDetails);
-        log.info("Bank details saved for supplier: {}", supplierId);
-        return mapToDTO(saved);
+        log.info("Bank details saved for supplier: {}", supplier.getSupplierId());
+        return mapSupplierBankDetailsToDTO(saved);
     }
 
     @Override
-    public SupplierBankDetailsDTO getBankDetails(long supplierId) {
-        log.info("Fetching bank details for supplier: {}", supplierId);
-
-        Supplier supplier = supplierRepository.findById(supplierId)
+    public SupplierBankDetailsResponseDTO getBankDetails(User user) {
+        Supplier supplier = supplierRepository.findByUser(user)
             .orElseThrow(() -> new RuntimeException("Supplier not found"));
-
         SupplierBankDetails bankDetails = bankDetailsRepository.findBySupplier(supplier)
             .orElseThrow(() -> new RuntimeException("Bank details not found for supplier"));
-
-        return mapToDTO(bankDetails);
+        return mapSupplierBankDetailsToDTO(bankDetails);
     }
 
     @Override
     @Transactional
-    public SupplierBankDetailsDTO updateBankDetails(long bankDetailId, SupplierBankDetailsDTO bankDetailsDTO) {
-        log.info("Updating bank details: {}", bankDetailId);
+    public SupplierBankDetailsResponseDTO updateBankDetails(User user, SupplierBankDetailsDTO bankDetailsDTO) {
+        Supplier supplier = supplierRepository.findByUser(user).orElseThrow(() -> new RuntimeException("Supplier not found"));
+        SupplierBankDetails bankDetails = Optional.of(supplier.getBankDetails()).orElseThrow(() -> new RuntimeException("Bank details not found"));
 
-        SupplierBankDetails bankDetails = bankDetailsRepository.findById(bankDetailId)
-            .orElseThrow(() -> new RuntimeException("Bank details not found"));
-
+        bankDetails.setAccountNumber(bankDetailsDTO.getAccountNumber());
         bankDetails.setAccountHolderName(bankDetailsDTO.getAccountHolderName());
         bankDetails.setIfscCode(bankDetailsDTO.getIfscCode());
         bankDetails.setBankName(bankDetailsDTO.getBankName());
@@ -82,8 +79,8 @@ public class SupplierBankDetailsServiceImpl implements SupplierBankDetailsServic
         bankDetails.setModifiedDate(LocalDateTime.now());
 
         SupplierBankDetails updated = bankDetailsRepository.save(bankDetails);
-        log.info("Bank details updated: {}", bankDetailId);
-        return mapToDTO(updated);
+        log.info("Bank details updated: {}", bankDetails.getBankDetailId());
+        return mapSupplierBankDetailsToDTO(updated);
     }
 
     @Override
@@ -98,20 +95,17 @@ public class SupplierBankDetailsServiceImpl implements SupplierBankDetailsServic
         log.info("Bank details deleted: {}", bankDetailId);
     }
 
-    @Override
-    public Optional<SupplierBankDetails> findByAccountNumber(String accountNumber) {
-        return bankDetailsRepository.findByAccountNumber(accountNumber);
-    }
-
-    private SupplierBankDetailsDTO mapToDTO(SupplierBankDetails bankDetails) {
-        SupplierBankDetailsDTO dto = new SupplierBankDetailsDTO();
-        dto.setAccountHolderName(bankDetails.getAccountHolderName());
-        dto.setAccountNumber(bankDetails.getAccountNumber());
-        dto.setIfscCode(bankDetails.getIfscCode());
-        dto.setBankName(bankDetails.getBankName());
-        dto.setBranchName(bankDetails.getBranchName());
-        dto.setAccountType(bankDetails.getAccountType().toString());
-        return dto;
+    private SupplierBankDetailsResponseDTO mapSupplierBankDetailsToDTO(SupplierBankDetails bankDetails) {
+        return SupplierBankDetailsResponseDTO.builder()
+            .bankDetailsId(bankDetails.getBankDetailId())
+            .accountHolderName(bankDetails.getAccountHolderName())
+            .accountNumber(bankDetails.getAccountNumber())
+            .ifscCode(bankDetails.getIfscCode())
+            .bankName(bankDetails.getBankName())
+            .branchName(bankDetails.getBranchName())
+            .accountType(bankDetails.getAccountType().name())
+            .supplierId(bankDetails.getSupplier().getSupplierId())
+            .build();
     }
 }
 

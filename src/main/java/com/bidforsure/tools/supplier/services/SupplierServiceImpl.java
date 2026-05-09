@@ -12,6 +12,7 @@ import com.bidforsure.tools.supplier.enums.BusinessType;
 import com.bidforsure.tools.supplier.enums.RegistrationStep;
 import com.bidforsure.tools.supplier.enums.VerificationStatus;
 import com.bidforsure.tools.supplier.models.Supplier;
+import com.bidforsure.tools.supplier.models.SupplierBankDetails;
 import com.bidforsure.tools.supplier.repositories.SupplierRepository;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.models.UserRole;
@@ -59,7 +60,7 @@ public class SupplierServiceImpl implements SupplierService {
         user.setOtpExpiry(null);
         userRepo.save(user);
         Supplier supplier = supplierRepository.findByUser(user).orElseGet(() -> createSupplier(user));
-        SupplierResponseDTO supplierResponseDTO = mapToResponseDTO(supplier);
+        SupplierResponseDTO supplierResponseDTO = mapSupplierToResponseDTO(supplier);
         supplierResponseDTO.setToken(jwtService.generateToken(user));
         return supplierResponseDTO;
     }
@@ -99,7 +100,7 @@ public class SupplierServiceImpl implements SupplierService {
 
         Supplier savedSupplier = supplierRepository.save(supplier);
         log.info("GST verified for supplier: {}", supplierId);
-        return mapToResponseDTO(savedSupplier);
+        return mapSupplierToResponseDTO(savedSupplier);
     }
 
     @Override
@@ -120,7 +121,7 @@ public class SupplierServiceImpl implements SupplierService {
         supplier.setSubcategories(subcategories);
         Supplier savedSupplier = supplierRepository.save(supplier);
         log.info("Equipment categories selected for supplier: {}", supplierId);
-        return mapToResponseDTO(savedSupplier);
+        return mapSupplierToResponseDTO(savedSupplier);
     }
 
     @Override
@@ -130,7 +131,7 @@ public class SupplierServiceImpl implements SupplierService {
         Supplier supplier = supplierRepository.findById(supplierId)
             .orElseThrow(() -> new RuntimeException("Supplier not found"));
 
-        return mapToResponseDTO(supplier);
+        return mapSupplierToResponseDTO(supplier);
     }
 
     @Override
@@ -138,7 +139,7 @@ public class SupplierServiceImpl implements SupplierService {
         log.info("Fetching all suppliers");
         return supplierRepository.findAll()
             .stream()
-            .map(this::mapToResponseDTO)
+            .map(this::mapSupplierToResponseDTO)
             .toList();
     }
 
@@ -156,7 +157,7 @@ public class SupplierServiceImpl implements SupplierService {
 
         Supplier updatedSupplier = supplierRepository.save(supplier);
         log.info("Supplier updated: {}", supplierId);
-        return mapToResponseDTO(updatedSupplier);
+        return mapSupplierToResponseDTO(updatedSupplier);
     }
 
     @Override
@@ -224,7 +225,7 @@ public class SupplierServiceImpl implements SupplierService {
         return dto;
     }
 
-    private SupplierResponseDTO mapToResponseDTO(Supplier supplier) {
+    private SupplierResponseDTO mapSupplierToResponseDTO(Supplier supplier) {
         return SupplierResponseDTO.builder()
             .supplierId(supplier.getSupplierId())
             .businessName("test Business")
@@ -245,17 +246,29 @@ public class SupplierServiceImpl implements SupplierService {
     }
 
     @Override
-    public SupplierResponseDTO getSupplierByPhoneNumber(String phoneNumber) {
-        log.info("Fetching supplier with phone number: {}", phoneNumber);
+    public SupplierResponseDTO getSupplierDetails(User user) {
+        Supplier supplier = supplierRepository.findByUser(user).orElseThrow(() -> new RuntimeException("Supplier not found"));
+        return mapCompleteSupplierToResponseDTO(supplier);
+    }
 
-        Optional<Supplier> supplier = userRepo.findByPhoneNumber(phoneNumber)
-            .flatMap(user -> supplierRepository.findByUser(user));
-
-        if (supplier.isEmpty()) {
-            throw new RuntimeException("Supplier not found with phone number: " + phoneNumber);
+    private SupplierResponseDTO mapCompleteSupplierToResponseDTO(Supplier supplier) {
+        SupplierResponseDTO supplierResponseDTO = mapSupplierToResponseDTO(supplier);
+        SupplierBankDetailsResponseDTO bankDetailsDTO = null;
+        SupplierBankDetails bankDetails = supplier.getBankDetails();
+        if (bankDetails != null) {
+            bankDetailsDTO = SupplierBankDetailsResponseDTO.builder()
+                .bankDetailsId(bankDetails.getBankDetailId())
+                .accountHolderName(bankDetails.getAccountHolderName())
+                .accountNumber(bankDetails.getAccountNumber())
+                .ifscCode(bankDetails.getIfscCode())
+                .bankName(bankDetails.getBankName())
+                .branchName(bankDetails.getBranchName())
+                .accountType(bankDetails.getAccountType().name())
+                .build();
         }
+        supplierResponseDTO.setSupplierBankDetailsDTO(bankDetailsDTO);
+        return supplierResponseDTO;
 
-        return mapToResponseDTO(supplier.get());
     }
 }
 

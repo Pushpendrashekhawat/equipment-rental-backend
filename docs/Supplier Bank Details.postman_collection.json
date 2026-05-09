@@ -1,0 +1,486 @@
+{
+	"info": {
+		"_postman_id": "4840eaef-b8dd-4497-8aa1-da20e3619671",
+		"name": "Supplier Bank Details",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "30416507"
+	},
+	"item": [
+		{
+			"name": "Save Bank Details",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9TVVBQTElFUiJ9XSwic3ViIjoiOTk5OTk5OTk5OCIsImlhdCI6MTc3ODM0MjA5MywiZXhwIjoxNzc4Mzg1MjkzfQ.nzKWy6PqkqsKV4B_uEsCGJ_rhJA9-CiYX5dKb0qF1_c",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"accountHolderName\": \"Nimesh Neekhra\",\r\n    \"accountNumber\": \"123456789013\",\r\n    \"ifscCode\": \"SBIN0001234\",\r\n    \"bankName\": \"State Bank of India\",\r\n    \"branchName\": \"Gwalior Main Branch\",\r\n    \"accountType\": \"SAVINGS\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/v1/supplier/bank-details",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"supplier",
+						"bank-details"
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "Error Response",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"accountHolderName\": \"Nimesh Neekhra\",\r\n    \"accountNumber\": \"123456789012\",\r\n    \"ifscCode\": \"SBIN0001234\",\r\n    \"bankName\": \"State Bank of India\",\r\n    \"branchName\": \"Gwalior Main Branch\",\r\n    \"accountType\": \"SAVINGS\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/v1/supplier/bank-details",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"v1",
+								"supplier",
+								"bank-details"
+							]
+						}
+					},
+					"status": "Bad Request",
+					"code": 400,
+					"_postman_previewlanguage": null,
+					"header": [
+						{
+							"key": "Vary",
+							"value": "Origin"
+						},
+						{
+							"key": "Vary",
+							"value": "Access-Control-Request-Method"
+						},
+						{
+							"key": "Vary",
+							"value": "Access-Control-Request-Headers"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "0"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Date",
+							"value": "Sat, 09 May 2026 15:19:40 GMT"
+						},
+						{
+							"key": "Connection",
+							"value": "close"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"message\": \"Account Details already registered\",\n    \"status\": \"fail\"\n}"
+				},
+				{
+					"name": "Success",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"accountHolderName\": \"Nimesh Neekhra\",\r\n    \"accountNumber\": \"123456789013\",\r\n    \"ifscCode\": \"SBIN0001234\",\r\n    \"bankName\": \"State Bank of India\",\r\n    \"branchName\": \"Gwalior Main Branch\",\r\n    \"accountType\": \"SAVINGS\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/v1/supplier/bank-details",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"v1",
+								"supplier",
+								"bank-details"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": null,
+					"header": [
+						{
+							"key": "Vary",
+							"value": "Origin"
+						},
+						{
+							"key": "Vary",
+							"value": "Access-Control-Request-Method"
+						},
+						{
+							"key": "Vary",
+							"value": "Access-Control-Request-Headers"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "0"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Date",
+							"value": "Sat, 09 May 2026 15:55:40 GMT"
+						},
+						{
+							"key": "Keep-Alive",
+							"value": "timeout=60"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"data\": {\n        \"supplierId\": 2,\n        \"bankDetailsId\": 2,\n        \"accountHolderName\": \"Nimesh Neekhra\",\n        \"bankName\": \"State Bank of India\",\n        \"accountNumber\": \"123456789013\",\n        \"ifscCode\": \"SBIN0001234\",\n        \"accountType\": \"SAVINGS\",\n        \"branchName\": \"Gwalior Main Branch\"\n    },\n    \"count\": 1,\n    \"message\": \"Bank details saved successfully\",\n    \"status\": \"success\"\n}"
+				}
+			]
+		},
+		{
+			"name": "get Bank details",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9TVVBQTElFUiJ9XSwic3ViIjoiOTk5OTk5OTk5OCIsImlhdCI6MTc3ODM0MjA5MywiZXhwIjoxNzc4Mzg1MjkzfQ.nzKWy6PqkqsKV4B_uEsCGJ_rhJA9-CiYX5dKb0qF1_c",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/api/v1/supplier/bank-details",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"supplier",
+						"bank-details"
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "Success",
+					"originalRequest": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/v1/supplier/bank-details",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"v1",
+								"supplier",
+								"bank-details"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": null,
+					"header": [
+						{
+							"key": "Vary",
+							"value": "Origin"
+						},
+						{
+							"key": "Vary",
+							"value": "Access-Control-Request-Method"
+						},
+						{
+							"key": "Vary",
+							"value": "Access-Control-Request-Headers"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "0"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Date",
+							"value": "Sat, 09 May 2026 15:56:20 GMT"
+						},
+						{
+							"key": "Keep-Alive",
+							"value": "timeout=60"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"data\": {\n        \"supplierId\": 2,\n        \"bankDetailsId\": 2,\n        \"accountHolderName\": \"Nimesh Neekhra\",\n        \"bankName\": \"State Bank of India\",\n        \"accountNumber\": \"123456789013\",\n        \"ifscCode\": \"SBIN0001234\",\n        \"accountType\": \"SAVINGS\",\n        \"branchName\": \"Gwalior Main Branch\"\n    },\n    \"count\": 1,\n    \"message\": \"Bank details retrieved\",\n    \"status\": \"success\"\n}"
+				}
+			]
+		},
+		{
+			"name": "get Bank details Copy",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9TVVBQTElFUiJ9XSwic3ViIjoiOTk5OTk5OTk5OCIsImlhdCI6MTc3ODM0MjA5MywiZXhwIjoxNzc4Mzg1MjkzfQ.nzKWy6PqkqsKV4B_uEsCGJ_rhJA9-CiYX5dKb0qF1_c",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"accountHolderName\": \"Nimesh Neekhra\",\r\n    \"accountNumber\": \"123456789013\",\r\n    \"ifscCode\": \"SBIN0001234\",\r\n    \"bankName\": \"State Bank of India\",\r\n    \"branchName\": \"Gwalior Main Branch\",\r\n    \"accountType\": \"SAVINGS\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/v1/supplier/bank-details",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"supplier",
+						"bank-details"
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "200 Success",
+					"originalRequest": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"accountHolderName\": \"Nimesh Neekhra\",\r\n    \"accountNumber\": \"123456789013\",\r\n    \"ifscCode\": \"SBIN0001234\",\r\n    \"bankName\": \"State Bank of India\",\r\n    \"branchName\": \"Gwalior Main Branch\",\r\n    \"accountType\": \"SAVINGS\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/v1/supplier/bank-details",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"v1",
+								"supplier",
+								"bank-details"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": null,
+					"header": [
+						{
+							"key": "Vary",
+							"value": "Origin"
+						},
+						{
+							"key": "Vary",
+							"value": "Access-Control-Request-Method"
+						},
+						{
+							"key": "Vary",
+							"value": "Access-Control-Request-Headers"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "0"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Date",
+							"value": "Sat, 09 May 2026 15:56:48 GMT"
+						},
+						{
+							"key": "Keep-Alive",
+							"value": "timeout=60"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"data\": {\n        \"supplierId\": 2,\n        \"bankDetailsId\": 2,\n        \"accountHolderName\": \"Nimesh Neekhra\",\n        \"bankName\": \"State Bank of India\",\n        \"accountNumber\": \"123456789013\",\n        \"ifscCode\": \"SBIN0001234\",\n        \"accountType\": \"SAVINGS\",\n        \"branchName\": \"Gwalior Main Branch\"\n    },\n    \"count\": 1,\n    \"message\": \"Bank details updated successfully\",\n    \"status\": \"success\"\n}"
+				}
+			]
+		}
+	]
+}
