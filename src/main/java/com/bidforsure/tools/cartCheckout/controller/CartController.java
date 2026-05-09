@@ -2,11 +2,14 @@ package com.bidforsure.tools.cartCheckout.controller;
 
 import com.bidforsure.tools.cartCheckout.models.Cart;
 import com.bidforsure.tools.cartCheckout.services.CartService;
+import com.bidforsure.tools.cartCheckout.services.CheckoutService;
 import com.bidforsure.tools.products.services.ProductServices;
+import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.utils.ResponseModel;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -21,6 +24,7 @@ public class CartController {
 
     private CartService cartService;
     private ProductServices productServices;
+    private CheckoutService checkoutService;
 
 
     @PostMapping("add")
@@ -77,4 +81,22 @@ public class CartController {
             throw new RuntimeException("CartId not found");
         }
     }
+    @GetMapping("/orders")
+    public ResponseEntity<?> getOrders(
+        Authentication authentication,
+        @RequestParam(defaultValue = "0") int start,
+        @RequestParam(defaultValue = "10") int size
+    ) {
+
+        User user = (User) authentication.getPrincipal();
+
+        return ResponseModel.success("Orders Details Fetch",
+            checkoutService.getOrdersDetailsByUserId(
+                user.getUserId(),
+                start,
+                size
+            )
+        );
+    }
+
 }

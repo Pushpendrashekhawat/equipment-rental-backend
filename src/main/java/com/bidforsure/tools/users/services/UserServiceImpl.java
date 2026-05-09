@@ -2,6 +2,7 @@ package com.bidforsure.tools.users.services;
 
 
 import com.bidforsure.tools.users.models.User;
+import com.bidforsure.tools.users.models.UserRequestModel;
 import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.repositories.UserRepo;
 import lombok.AllArgsConstructor;
@@ -10,6 +11,7 @@ import org.modelmapper.TypeToken;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -17,12 +19,18 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.regex.Pattern;
+
 @Service
 @AllArgsConstructor
 public class UserServiceImpl implements UserService {
     private UserRepo userRepository;
 
     private ModelMapper mapper;
+
+    // Regex patterns
+    private static final String PHONE_REGEX = "^[6-9]\\d{9}$"; // Indian mobile number format
+    private static final String GST_REGEX = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$"; // GST format
 
     @Override
     public UserDetailsService userDetailsService() {
@@ -73,6 +81,123 @@ public class UserServiceImpl implements UserService {
     public Page<User> getAllUsersByRole(UserRole role, Integer start, Integer size) {
         Pageable pageable = PageRequest.of(start, size);
         return this.userRepository.findAllByRole(role, pageable);
+    }
+
+    @Override
+    public UserRequestModel getLoggedInUserProfile(Authentication authentication){
+
+        User user = (User) authentication.getPrincipal();
+
+        UserRequestModel response = new UserRequestModel();
+
+        response.setEmail(user.getEmail());
+        response.setFullName(user.getFullName());
+        response.setPhoneNumber(user.getPhoneNumber());
+        response.setGst(user.getGst());
+        response.setCity(user.getCity());
+        response.setState(user.getState());
+        response.setAddress(user.getAddress1());
+
+        return response;
+    }
+
+    @Override
+    public UserRequestModel updateUserProfile(
+        UserRequestModel profileUpdateModel,
+        Authentication authentication
+    ) {
+
+        User user = (User) authentication.getPrincipal();
+
+        // EMAIL VALIDATION + UPDATE
+        if (profileUpdateModel.getEmail() != null &&
+            !profileUpdateModel.getEmail().trim().isEmpty()) {
+
+            String newEmail = profileUpdateModel.getEmail().trim();
+
+            if (!newEmail.equals(user.getEmail())) {
+
+                User existingUserByEmail = this.userByEmail(newEmail);
+
+                if (existingUserByEmail != null &&
+                    !(existingUserByEmail.getUserId() ==(user.getUserId()))) {
+
+                    throw new RuntimeException( "Email already exists");
+                }
+
+                user.setEmail(newEmail);
+            }
+        }
+
+        // FULL NAME
+        if (profileUpdateModel.getFullName() != null &&
+            !profileUpdateModel.getFullName().trim().isEmpty()) {
+
+            user.setFullName(profileUpdateModel.getFullName().trim());
+        }
+
+        // GST
+        if (profileUpdateModel.getGst() != null &&
+            !profileUpdateModel.getGst().trim().isEmpty()) {
+
+            String gstNumber = profileUpdateModel.getGst().trim();
+
+            // Validate GST format
+            if (!Pattern.matches(GST_REGEX, gstNumber)) {
+                throw new RuntimeException("Invalid GST format. Please enter a valid GST number");
+            }
+
+            user.setGst(gstNumber);
+        }
+
+        // CITY
+        if (profileUpdateModel.getCity() != null &&
+            !profileUpdateModel.getCity().trim().isEmpty()) {
+
+            user.setCity(profileUpdateModel.getCity().trim());
+        }
+
+        // STATE
+        if (profileUpdateModel.getState() != null &&
+            !profileUpdateModel.getState().trim().isEmpty()) {
+
+            user.setState(profileUpdateModel.getState().trim());
+        }
+
+        // PHONE NUMBER VALIDATION + UPDATE
+        if (profileUpdateModel.getPhoneNumber() != null &&
+            !profileUpdateModel.getPhoneNumber().trim().isEmpty()) {
+
+            String newPhoneNumber = profileUpdateModel.getPhoneNumber().trim();
+
+            // Only check if user is changing number
+            if (!newPhoneNumber.equals(user.getPhoneNumber())) {
+
+                User existingUserByPhone = this.getUserByPhoneNumber(newPhoneNumber);
+
+                // Another user already has this number
+                if (existingUserByPhone != null &&
+                    existingUserByPhone.getUserId() != user.getUserId()) {
+
+                    throw new RuntimeException("Phone number already exists");
+                }
+                user.setPhoneNumber(newPhoneNumber);
+            }
+        }
+
+        User savedUser = userRepository.save(user);
+
+        UserRequestModel response = new UserRequestModel();
+
+        response.setEmail(savedUser.getEmail());
+        response.setFullName(savedUser.getFullName());
+        response.setPhoneNumber(savedUser.getPhoneNumber());
+        response.setGst(savedUser.getGst());
+        response.setCity(savedUser.getCity());
+        response.setState(savedUser.getState());
+        response.setAddress(savedUser.getAddress1());
+
+        return response;
     }
 
     @Override

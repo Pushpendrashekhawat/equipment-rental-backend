@@ -12,6 +12,5 @@ import java.util.Set;
 public interface UserRepo extends JpaRepository<User, Long> {
     User findByEmail(String username);
     Optional<User> getUserByPhoneNumber(String phoneNumber);
-
     Page<User> findAllByRole(UserRole userRole, Pageable pageable);
 }

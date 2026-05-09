@@ -2,6 +2,7 @@ package com.bidforsure.tools.cartCheckout.services;
 
 import com.bidforsure.tools.cartCheckout.models.Cart;
 import com.bidforsure.tools.cartCheckout.models.CheckoutDetails;
+import com.bidforsure.tools.cartCheckout.models.OrdersRequestModel;
 import com.bidforsure.tools.cartCheckout.repositories.CheckoutRepository;
 import com.bidforsure.tools.payments.RazorpayService;
 import com.bidforsure.tools.products.models.Product;
@@ -18,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -188,5 +190,168 @@ public class CheckoutServiceImpl implements CheckoutService {
         emailService.sendMail(emailService.getSalesEmail().trim(), "New Enquiry - " + savedResponse.getPhoneNumber(), "product-enquiry", mailData, null);
 
         return savedResponse;
+    }
+
+    @Override
+    public Page<OrdersRequestModel> getOrdersDetailsByUserId(
+        Long userId,
+        int page,
+        int size
+    ) {
+
+        Pageable pageable = PageRequest.of(
+            page,
+            size,
+            Sort.by("checkoutId").descending()
+        );
+
+        Page<CheckoutDetails> checkoutPage =
+            checkoutRepository.findByUserId(
+                userId,
+                pageable
+            );
+
+        return checkoutPage.map(checkout -> {
+
+            OrdersRequestModel response =
+                new OrdersRequestModel();
+
+            // MAIN DETAILS
+            response.setOrderId(checkout.getOrderId());
+
+            response.setDuration(checkout.getDuration());
+
+            response.setLocation(
+                checkout.getCity() + ", " + checkout.getState()
+            );
+
+            response.setStatus(
+                checkout.getCheckoutStatus()
+            );
+
+            response.setAmount(
+                checkout.getTotalAmountPay()
+            );
+
+            response.setDuration(
+                checkout.getDuration()
+            );
+
+            // PRODUCT DETAILS
+            List<OrdersRequestModel.ProductDetails> productDetailsList = new ArrayList<>();
+            if (checkout.getCartIds() != null && !checkout.getCartIds().isEmpty()) {
+                List<Cart> carts = cartService.getByIds(checkout.getCartIds());
+                for (Cart cart : carts) {
+                    Product product = productRepo.findById(cart.getProductId()).orElse(null);
+                    if (product != null) {
+                        OrdersRequestModel.ProductDetails productDetails = new OrdersRequestModel.ProductDetails();
+                        productDetails.setProductId(product.getId());
+
+//                        // Get product image (first available image)
+//                        if (product.getImages() != null && !product.getImages().isEmpty()) {
+//                            String imageName = product.getImages().get(0).getImageName();
+//                            productDetails.setProductName(imageName);
+//                        }
+
+                        productDetailsList.add(productDetails);
+                    }
+                }
+            }
+            response.setProductDetails(productDetailsList);
+
+
+            // BUYER DETAILS
+            OrdersRequestModel.BuyerDetails buyerDetails =
+                new OrdersRequestModel.BuyerDetails();
+
+            buyerDetails.setFirstName(
+                checkout.getFirstName()
+            );
+
+            buyerDetails.setLastName(
+                checkout.getLastName()
+            );
+
+            buyerDetails.setPhoneNumber(
+                checkout.getPhoneNumber()
+            );
+
+            buyerDetails.setGstNumber(
+                checkout.getGstPan()
+            );
+
+            buyerDetails.setJobsiteAddress(
+                checkout.getJobsiteAddress()
+            );
+
+            buyerDetails.setPinCode(
+                checkout.getPinCode()
+            );
+
+            buyerDetails.setCity(
+                checkout.getCity()
+            );
+
+            buyerDetails.setState(
+                checkout.getState()
+            );
+
+            buyerDetails.setEmail(
+                checkout.getEmail()
+            );
+
+            response.setBuyerDetails(
+                buyerDetails
+            );
+
+
+            // PAYMENT DETAILS
+            OrdersRequestModel.PaymentDetails paymentDetails =
+                new OrdersRequestModel.PaymentDetails();
+
+            paymentDetails.setRentalCharges(
+                checkout.getRentalCharge()
+            );
+
+            paymentDetails.setGst(
+                checkout.getTotalGST()
+            );
+
+            paymentDetails.setTotal(
+                checkout.getTotalAmountPay()
+            );
+
+            response.setPaymentDetails(
+                paymentDetails
+            );
+
+
+            // IMAGE DETAILS
+            OrdersRequestModel.Images images =
+                new OrdersRequestModel.Images();
+
+            // Set icon number from the first product image
+//            String iconNumber = null;
+//            if (checkout.getCartIds() != null && !checkout.getCartIds().isEmpty()) {
+//                List<Cart> carts = cartService.getByIds(checkout.getCartIds());
+//                if (!carts.isEmpty()) {
+//                    Product firstProduct = productRepo.findById(carts.get(0).getProductId()).orElse(null);
+//                    if (firstProduct != null && firstProduct.getImages() != null && !firstProduct.getImages().isEmpty()) {
+//                        String imageName = firstProduct.getImages().get(0).getImageName();
+//                        // Extract only the numeric part from image name (remove path and extension)
+//                        if (imageName != null) {
+//                            // Remove file extension and path, keep only numbers
+//                            String fileName = imageName.replaceAll(".*/", "").replaceAll("\\.[^.]*$", "");
+//                            iconNumber = fileName.replaceAll("[^0-9]", "");
+//                        }
+//                    }
+//                }
+//            }
+//            images.setIcon(iconNumber);
+
+            response.setImages(images);
+
+            return response;
+        });
     }
 }
