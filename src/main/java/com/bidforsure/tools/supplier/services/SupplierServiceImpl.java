@@ -114,7 +114,7 @@ public class SupplierServiceImpl implements SupplierService {
             throw new RuntimeException("Invalid Onboarding Step.");
         }
         List<Subcategory> subcategories = subcategoryRepo.findSubCategoryBySubcategoryIds(subcategoryIds);
-        supplier.setCurrentStep(RegistrationStep.DASHBOARD_ACCESS);
+        supplier.setCurrentStep(RegistrationStep.REGISTERED);
         supplier.setProfileCompletionPercentage(40);
         supplier.setModifiedDate(LocalDateTime.now());
         supplier.setSubcategories(subcategories);
@@ -231,14 +231,13 @@ public class SupplierServiceImpl implements SupplierService {
             .businessType(supplier.getBusinessType())
             .gstNumber(supplier.getGstNumber())
             .gstVerified(supplier.getGstVerified())
+            .isRegistered(RegistrationStep.REGISTERED.equals(supplier.getCurrentStep()) ? true : false)
             .panNumber(supplier.getPanNumber())
             .registeredAddress("Shop No. 12, Ground Floor Sai Complex, MG Road Near Sikandarpur Metro Station Gurgaon, Haryana - 122002")
             .verificationStatus(supplier.getVerificationStatus())
             .profileCompletionPercentage(supplier.getProfileCompletionPercentage())
             .isActive(supplier.getIsActive())
-            .currentStep(supplier.getCurrentStep())
-            .createdDate(supplier.getCreatedDate())
-            .modifiedDate(supplier.getModifiedDate())
+            .currentStep(RegistrationStep.REGISTERED.equals(supplier.getCurrentStep()) ? null : supplier.getCurrentStep())
             .phoneNumber(supplier.getUser().getPhoneNumber())
             .email(supplier.getUser().getEmail())
             .fullName(supplier.getUser().getFullName())

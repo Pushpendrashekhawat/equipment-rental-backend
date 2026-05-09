@@ -9,6 +9,7 @@ import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -191,6 +192,7 @@ public class SupplierOnboardingController {
      * Get Supplier Details
      * GET /api/v1/supplier/mobile
      */
+    @Secured("ROLE_SUPPLIER")
     @GetMapping("/mobile/get")
     public ResponseEntity<?> getSupplierDetailsByMobile(@RequestParam String mobile) {
         log.info("Fetching supplier details by phoneNumber: {}", mobile);

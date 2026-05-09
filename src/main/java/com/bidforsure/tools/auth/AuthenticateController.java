@@ -77,21 +77,21 @@ public class AuthenticateController {
     @PostMapping("refreshToken")
     public ResponseEntity<?> refreshTokenValue(@RequestBody Map<String, String> refreshToken) {
         String jwt = refreshToken.get("token");
-        String userEmail = null;
+        String phoneNumber = null;
         try {
-            userEmail = this.jwtService.extractUserName(jwt);
+            phoneNumber = this.jwtService.extractUserName(jwt);
         } catch (ExpiredJwtException e) {
             String username = e.getClaims().getSubject();
             UserDetails userDetails = this.userService.loadUserByUsername(username);
             String token = this.jwtService.generateToken(userDetails);
-            final User user = this.userService.userByEmail(username);
+            final User user = this.userService.getUserByPhoneNumber(username);
 
             return ResponseEntity.ok(LoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(user.getRole()).token(token).build());
         }
 
-        UserDetails userDetails = userService.userDetailsService().loadUserByUsername(userEmail);
+        UserDetails userDetails = userService.userDetailsService().loadUserByUsername(phoneNumber);
         String token = this.jwtService.generateToken(userDetails);
-        final User user = this.userService.userByEmail(userEmail);
+        final User user = this.userService.getUserByPhoneNumber(phoneNumber);
 
         return ResponseEntity.ok(LoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(user.getRole()).token(token).build());
     }

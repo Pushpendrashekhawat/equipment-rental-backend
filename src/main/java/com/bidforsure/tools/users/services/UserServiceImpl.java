@@ -20,6 +20,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 @Service
 @AllArgsConstructor
@@ -30,23 +31,23 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDetailsService userDetailsService() {
-        return email -> {
-            User user = this.userRepository.findByEmail(email);
-            if (user == null) {
+        return phoneNumber -> {
+            Optional<User> user = this.userRepository.findByPhoneNumber(phoneNumber);
+            if (user.isEmpty()) {
                 throw new UsernameNotFoundException("User not found");
             }
-            return this.mapper.map(user, new TypeToken<UserDetails>() {
+            return this.mapper.map(user.get(), new TypeToken<UserDetails>() {
             }.getType());
         };
     }
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        User user = this.userRepository.findByEmail(username);
-        if (user == null) {
+        Optional<User> user = this.userRepository.findByPhoneNumber(username);
+        if (username.isEmpty()) {
             throw new UsernameNotFoundException("no user found!");
         }
-        return user;
+        return user.get();
     }
 
     @Override

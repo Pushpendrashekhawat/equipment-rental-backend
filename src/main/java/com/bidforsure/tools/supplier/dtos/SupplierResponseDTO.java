@@ -24,14 +24,13 @@ public class SupplierResponseDTO {
     private BusinessType businessType;
     private String gstNumber;
     private Boolean gstVerified;
+    private Boolean isRegistered;
     private String panNumber;
     private String registeredAddress;
     private VerificationStatus verificationStatus;
     private Integer profileCompletionPercentage;
     private Boolean isActive;
     private RegistrationStep currentStep;
-    private LocalDateTime createdDate;
-    private LocalDateTime modifiedDate;
     private String phoneNumber;
     private String email;
     private String fullName;
