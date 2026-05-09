@@ -109,23 +109,32 @@ public class AuthenticateController {
 
         String otp = OtpUtils.generateOtp(4);
         LocalDateTime expiry = OtpUtils.getOtpExpiry(10);
-        Optional<User> optionalUser = userRepo.getUserByPhoneNumber(phoneNumber);
-        User user;
-        if (optionalUser.isPresent()) {
-            user = optionalUser.get();
-            user.setOtp(otp);
-            user.setOtpExpiry(expiry);
-        } else {
-            String userId = DateTimeUtils.dateToken();
-            user = new User();
-            user.setFullName("guest");
-            user.setEmail(phoneNumber + "@guest.user");
-            user.setPhoneNumber(phoneNumber);
-            user.setPassword(passwordEncoder.encode(String.valueOf(userId)));
-            user.setRole(UserRole.RENTER);
-            user.setOtp(otp);
-            user.setOtpExpiry(expiry);
-        }
+
+        User user = userRepo
+            .getUserByPhoneNumber(phoneNumber)
+            .orElseGet(() -> {
+
+                String userId = DateTimeUtils.dateToken();
+
+                User newUser = new User();
+
+                newUser.setFullName("");
+                newUser.setEmail("");
+                newUser.setPhoneNumber(phoneNumber);
+
+                newUser.setPassword(
+                    passwordEncoder.encode(userId)
+                );
+
+                newUser.setRole(UserRole.RENTER);
+
+                return newUser;
+            });
+
+        user.setOtp(otp);
+        user.setOtpExpiry(expiry);
+
+        userRepo.save(user);
         userRepo.save(user);
 
         // TODO: Send OTP via SMS/WhatsApp once integration is ready
