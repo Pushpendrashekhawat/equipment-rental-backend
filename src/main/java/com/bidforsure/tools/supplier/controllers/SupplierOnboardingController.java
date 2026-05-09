@@ -30,6 +30,7 @@ public class SupplierOnboardingController {
      * POST /api/v1/supplier/1/register/gst
      * Request: { "gstNumber": "29ABCTE1234F1Z2" }
      */
+    @Secured("ROLE_SUPPLIER")
     @PostMapping("/{supplierId}/register/gst")
     public ResponseEntity<?> verifyGST(
         @PathVariable long supplierId,
@@ -55,6 +56,7 @@ public class SupplierOnboardingController {
      * POST /api/v1/supplier/1/register/categories
      * Request: { "subcategoryIds": [1, 2, 3] }
      */
+    @Secured("ROLE_SUPPLIER")
     @PostMapping("/{supplierId}/register/categories")
     public ResponseEntity<?> selectEquipmentCategories(
         @PathVariable long supplierId,
@@ -76,6 +78,7 @@ public class SupplierOnboardingController {
      * Get Onboarding Progress
      * GET /api/v1/supplier/1/progress
      */
+    @Secured("ROLE_SUPPLIER")
     @GetMapping("/{supplierId}/progress")
     public ResponseEntity<?> getOnboardingProgress(@PathVariable long supplierId) {
         log.info("Fetching onboarding progress for supplier: {}", supplierId);
@@ -92,6 +95,7 @@ public class SupplierOnboardingController {
      * Get Supplier Details
      * GET /api/v1/supplier/1
      */
+    @Secured("ROLE_SUPPLIER")
     @GetMapping("/{supplierId}")
     public ResponseEntity<?> getSupplierDetails(@PathVariable long supplierId) {
         log.info("Fetching supplier details: {}", supplierId);
@@ -124,6 +128,7 @@ public class SupplierOnboardingController {
      * Update Supplier
      * PUT /api/v1/supplier/1
      */
+    @Secured("ROLE_SUPPLIER")
     @PutMapping("/{supplierId}")
     public ResponseEntity<?> updateSupplier(
         @PathVariable long supplierId,

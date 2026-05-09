@@ -4,7 +4,6 @@ package com.bidforsure.tools.users.services;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.repositories.UserRepo;
-import com.bidforsure.tools.utils.DateTimeUtils;
 import com.bidforsure.tools.utils.OtpUtils;
 import lombok.AllArgsConstructor;
 import org.modelmapper.ModelMapper;
@@ -93,12 +92,8 @@ public class UserServiceImpl implements UserService {
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         User user = userRepository.getUserByPhoneNumber(mobile)
             .orElseGet(() -> {
-                String userId = DateTimeUtils.dateToken();
                 User newUser = new User();
-                newUser.setFullName("Guest");
-                newUser.setEmail(mobile + "@guest.user");
                 newUser.setPhoneNumber(mobile);
-                newUser.setPassword(passwordEncoder.encode(userId));
                 newUser.setRole(role);
                 return newUser;
             });

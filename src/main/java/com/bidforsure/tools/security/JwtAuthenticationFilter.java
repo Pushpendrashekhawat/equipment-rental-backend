@@ -67,8 +67,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             || path.equals("/refreshToken")
             || path.equals("/verify-otp")
             || path.equals("/resend-otp")
-            || path.startsWith("/api/v1/supplier/login/")
-            || path.matches("/api/v1/supplier/[^/]+/register/.*");
+            || path.startsWith("/api/v1/supplier/login/");
     }
 
     private void sendErrorResponse(HttpServletResponse response, String message) throws IOException {

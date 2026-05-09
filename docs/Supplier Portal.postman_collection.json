@@ -1,6 +1,6 @@
 {
 	"info": {
-		"_postman_id": "a0b3f578-59b3-435b-a35f-c51540cf6148",
+		"_postman_id": "3ce0e9b9-9c07-4d41-b00c-8a3ce9fe6484",
 		"name": "Supplier Portal",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "30416507"
@@ -13,7 +13,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n    \"phoneNumber\" : \"9989888888\",\r\n    \"otp\" : \"1234\"\r\n}",
+					"raw": "{\r\n    \"phoneNumber\" : \"9999999997\",\r\n    \"otp\" : \"1234\"\r\n}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -71,7 +71,7 @@
 					},
 					"status": "Bad Request",
 					"code": 400,
-					"_postman_previewlanguage": null,
+					"_postman_previewlanguage": "Text",
 					"header": [
 						{
 							"key": "Vary",
@@ -130,13 +130,13 @@
 					"body": "{\n    \"message\": \"Invalid OTP. Please try again.\",\n    \"status\": \"fail\"\n}"
 				},
 				{
-					"name": "Success Resonse",
+					"name": "200 Success",
 					"originalRequest": {
 						"method": "POST",
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"phoneNumber\" : \"9989888888\",\r\n    \"otp\" : \"1234\"\r\n}",
+							"raw": "{\r\n    \"phoneNumber\" : \"9999999998\",\r\n    \"otp\" : \"1234\"\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -210,7 +210,7 @@
 						},
 						{
 							"key": "Date",
-							"value": "Wed, 06 May 2026 15:43:54 GMT"
+							"value": "Sat, 09 May 2026 11:39:57 GMT"
 						},
 						{
 							"key": "Keep-Alive",
@@ -222,7 +222,7 @@
 						}
 					],
 					"cookie": [],
-					"body": "{\n    \"data\": {\n        \"supplierId\": 3,\n        \"businessName\": \"test Business\",\n        \"businessType\": \"INDIVIDUAL\",\n        \"gstVerified\": false,\n        \"registeredAddress\": \"Shop No. 12, Ground Floor Sai Complex, MG Road Near Sikandarpur Metro Station Gurgaon, Haryana - 122002\",\n        \"verificationStatus\": \"PENDING\",\n        \"profileCompletionPercentage\": 10,\n        \"isActive\": true,\n        \"currentStep\": \"GST_VERIFICATION\",\n        \"createdDate\": [\n            2026,\n            5,\n            6,\n            21,\n            13,\n            54,\n            203873100\n        ],\n        \"modifiedDate\": [\n            2026,\n            5,\n            6,\n            21,\n            13,\n            54,\n            203873100\n        ],\n        \"phoneNumber\": \"9989888888\",\n        \"email\": \"9989888888@guest.user\",\n        \"fullName\": \"Guest\",\n        \"token\": \"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI5OTg5ODg4ODg4QGd1ZXN0LnVzZXIiLCJpYXQiOjE3NzgwODIyMzQsImV4cCI6MTc3ODEyNTQzNH0._Y2ZHTh32CC8CKTwy_dXmK4-cqkyrG4tv7V4TXRXmfg\"\n    },\n    \"count\": 1,\n    \"message\": \"OTP verified successfully.\",\n    \"status\": \"success\"\n}"
+					"body": "{\n    \"data\": {\n        \"supplierId\": 2,\n        \"businessName\": \"test Business\",\n        \"businessType\": \"INDIVIDUAL\",\n        \"gstVerified\": false,\n        \"isRegistered\": false,\n        \"registeredAddress\": \"Shop No. 12, Ground Floor Sai Complex, MG Road Near Sikandarpur Metro Station Gurgaon, Haryana - 122002\",\n        \"verificationStatus\": \"PENDING\",\n        \"profileCompletionPercentage\": 10,\n        \"isActive\": true,\n        \"currentStep\": \"GST_VERIFICATION\",\n        \"phoneNumber\": \"9999999998\",\n        \"token\": \"eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9TVVBQTElFUiJ9XSwic3ViIjoiOTk5OTk5OTk5OCIsImlhdCI6MTc3ODMyNjc5NywiZXhwIjoxNzc4MzY5OTk3fQ.p9yQXYITeQZkJSB5NU04xXodrw8pSxIeRdLLrk-AIZ0\"\n    },\n    \"count\": 1,\n    \"message\": \"OTP verified successfully.\",\n    \"status\": \"success\"\n}"
 				}
 			]
 		},
@@ -232,7 +232,7 @@
 				"method": "POST",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:8080/api/v1/supplier/login/send/otp?mobileNumber=9989888888",
+					"raw": "http://localhost:8080/api/v1/supplier/login/send/otp?mobileNumber=9999999997",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -249,7 +249,7 @@
 					"query": [
 						{
 							"key": "mobileNumber",
-							"value": "9989888888"
+							"value": "9999999997"
 						}
 					]
 				}
@@ -285,7 +285,7 @@
 					},
 					"status": "Bad Request",
 					"code": 400,
-					"_postman_previewlanguage": null,
+					"_postman_previewlanguage": "Text",
 					"header": [
 						{
 							"key": "Vary",
@@ -373,7 +373,7 @@
 					},
 					"status": "OK",
 					"code": 200,
-					"_postman_previewlanguage": null,
+					"_postman_previewlanguage": "Text",
 					"header": [
 						{
 							"key": "Vary",
@@ -440,10 +440,20 @@
 		{
 			"name": "GST Number",
 			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9TVVBQTElFUiJ9XSwic3ViIjoiOTk5OTk5OTk5NyIsImlhdCI6MTc3ODMyNzM2MywiZXhwIjoxNzc4MzcwNTYzfQ.zWL_4BJMzNQ2iNKuo56eX3UtxVDOjxtQzFvT9ou_2gc",
+							"type": "string"
+						}
+					]
+				},
 				"method": "POST",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:8080/api/v1/supplier/3/register/gst?gstNumber=29ABCTE1234F1Z1",
+					"raw": "http://localhost:8080/api/v1/supplier/3/register/gst?gstNumber=29ABCTE1234F1Z9",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -460,19 +470,19 @@
 					"query": [
 						{
 							"key": "gstNumber",
-							"value": "29ABCTE1234F1Z1"
+							"value": "29ABCTE1234F1Z9"
 						}
 					]
 				}
 			},
 			"response": [
 				{
-					"name": "200 Success",
+					"name": "Success Response",
 					"originalRequest": {
 						"method": "POST",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/api/v1/supplier/3/register/gst?gstNumber=29ABCTE1234F1Z1",
+							"raw": "http://localhost:8080/api/v1/supplier/3/register/gst?gstNumber=29ABCTE1234F1Z9",
 							"protocol": "http",
 							"host": [
 								"localhost"
@@ -489,7 +499,7 @@
 							"query": [
 								{
 									"key": "gstNumber",
-									"value": "29ABCTE1234F1Z1"
+									"value": "29ABCTE1234F1Z9"
 								}
 							]
 						}
@@ -544,7 +554,7 @@
 						},
 						{
 							"key": "Date",
-							"value": "Wed, 06 May 2026 15:46:07 GMT"
+							"value": "Sat, 09 May 2026 11:50:05 GMT"
 						},
 						{
 							"key": "Keep-Alive",
@@ -556,18 +566,28 @@
 						}
 					],
 					"cookie": [],
-					"body": "{\n    \"data\": {\n        \"supplierId\": 3,\n        \"businessName\": \"test Business\",\n        \"businessType\": \"INDIVIDUAL\",\n        \"gstNumber\": \"29ABCTE1234F1Z1\",\n        \"gstVerified\": true,\n        \"registeredAddress\": \"Shop No. 12, Ground Floor Sai Complex, MG Road Near Sikandarpur Metro Station Gurgaon, Haryana - 122002\",\n        \"verificationStatus\": \"PENDING\",\n        \"profileCompletionPercentage\": 20,\n        \"isActive\": true,\n        \"currentStep\": \"CATEGORY_SELECTION\",\n        \"createdDate\": [\n            2026,\n            5,\n            6,\n            21,\n            13,\n            54,\n            203873000\n        ],\n        \"modifiedDate\": [\n            2026,\n            5,\n            6,\n            21,\n            16,\n            6,\n            905391700\n        ],\n        \"phoneNumber\": \"9989888888\",\n        \"email\": \"9989888888@guest.user\",\n        \"fullName\": \"Guest\"\n    },\n    \"count\": 1,\n    \"message\": \"GST verified successfully. Proceed to business details.\",\n    \"status\": \"success\"\n}"
+					"body": "{\n    \"data\": {\n        \"supplierId\": 3,\n        \"businessName\": \"test Business\",\n        \"businessType\": \"INDIVIDUAL\",\n        \"gstNumber\": \"29ABCTE1234F1Z9\",\n        \"gstVerified\": true,\n        \"isRegistered\": false,\n        \"registeredAddress\": \"Shop No. 12, Ground Floor Sai Complex, MG Road Near Sikandarpur Metro Station Gurgaon, Haryana - 122002\",\n        \"verificationStatus\": \"PENDING\",\n        \"profileCompletionPercentage\": 20,\n        \"isActive\": true,\n        \"currentStep\": \"CATEGORY_SELECTION\",\n        \"phoneNumber\": \"9999999997\"\n    },\n    \"count\": 1,\n    \"message\": \"GST verified successfully. Proceed to business details.\",\n    \"status\": \"success\"\n}"
 				}
 			]
 		},
 		{
 			"name": "Register Categories",
 			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9TVVBQTElFUiJ9XSwic3ViIjoiOTk5OTk5OTk5NyIsImlhdCI6MTc3ODMyNzM2MywiZXhwIjoxNzc4MzcwNTYzfQ.zWL_4BJMzNQ2iNKuo56eX3UtxVDOjxtQzFvT9ou_2gc",
+							"type": "string"
+						}
+					]
+				},
 				"method": "POST",
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "[\r\n    1,\r\n    2,\r\n    3\r\n]",
+					"raw": "[\r\n    1,\r\n    2\r\n]",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -593,13 +613,13 @@
 			},
 			"response": [
 				{
-					"name": "200 ok",
+					"name": "Success",
 					"originalRequest": {
 						"method": "POST",
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "[\r\n    1,\r\n    2,\r\n    3\r\n]",
+							"raw": "[\r\n    1,\r\n    2\r\n]",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -607,7 +627,7 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:8080/api/v1/supplier/3/register/categories",
+							"raw": "http://localhost:8080/api/v1/supplier/2/register/categories",
 							"protocol": "http",
 							"host": [
 								"localhost"
@@ -617,7 +637,7 @@
 								"api",
 								"v1",
 								"supplier",
-								"3",
+								"2",
 								"register",
 								"categories"
 							]
@@ -673,7 +693,7 @@
 						},
 						{
 							"key": "Date",
-							"value": "Wed, 06 May 2026 16:10:24 GMT"
+							"value": "Sat, 09 May 2026 11:43:37 GMT"
 						},
 						{
 							"key": "Keep-Alive",
@@ -685,7 +705,7 @@
 						}
 					],
 					"cookie": [],
-					"body": "{\n    \"data\": {\n        \"supplierId\": 3,\n        \"businessName\": \"test Business\",\n        \"businessType\": \"INDIVIDUAL\",\n        \"gstNumber\": \"29ABCTE1234F1Z1\",\n        \"gstVerified\": true,\n        \"registeredAddress\": \"Shop No. 12, Ground Floor Sai Complex, MG Road Near Sikandarpur Metro Station Gurgaon, Haryana - 122002\",\n        \"verificationStatus\": \"PENDING\",\n        \"profileCompletionPercentage\": 40,\n        \"isActive\": true,\n        \"currentStep\": \"DASHBOARD_ACCESS\",\n        \"createdDate\": [\n            2026,\n            5,\n            6,\n            21,\n            13,\n            54,\n            203873000\n        ],\n        \"modifiedDate\": [\n            2026,\n            5,\n            6,\n            21,\n            40,\n            23,\n            648596300\n        ],\n        \"phoneNumber\": \"9989888888\",\n        \"email\": \"9989888888@guest.user\",\n        \"fullName\": \"Guest\"\n    },\n    \"count\": 1,\n    \"message\": \"Equipment categories selected. Proceed to dashboard to add equipment and bank details.\",\n    \"status\": \"success\"\n}"
+					"body": "{\n    \"data\": {\n        \"supplierId\": 2,\n        \"businessName\": \"test Business\",\n        \"businessType\": \"INDIVIDUAL\",\n        \"gstNumber\": \"29ABCTE1234F1Z7\",\n        \"gstVerified\": true,\n        \"isRegistered\": true,\n        \"registeredAddress\": \"Shop No. 12, Ground Floor Sai Complex, MG Road Near Sikandarpur Metro Station Gurgaon, Haryana - 122002\",\n        \"verificationStatus\": \"PENDING\",\n        \"profileCompletionPercentage\": 40,\n        \"isActive\": true,\n        \"phoneNumber\": \"9999999998\"\n    },\n    \"count\": 1,\n    \"message\": \"Equipment categories selected. Proceed to dashboard to add equipment and bank details.\",\n    \"status\": \"success\"\n}"
 				}
 			]
 		}
