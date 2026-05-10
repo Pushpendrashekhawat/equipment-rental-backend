@@ -1,6 +1,8 @@
 package com.bidforsure.tools.supplier.controllers;
 
 
+import com.bidforsure.tools.products.DTO.ProductModelsResponse;
+import com.bidforsure.tools.products.services.ProductModelService;
 import com.bidforsure.tools.supplier.dtos.SupplierEquipmentDTO;
 import com.bidforsure.tools.supplier.services.SupplierEquipmentService;
 import com.bidforsure.tools.utils.ResponseModel;
@@ -8,6 +10,7 @@ import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,6 +23,7 @@ import java.util.List;
 public class SupplierEquipmentController {
 
     private final SupplierEquipmentService supplierEquipmentService;
+    private final ProductModelService productModelService;
 
     /**
      * Add Equipment
@@ -101,6 +105,38 @@ public class SupplierEquipmentController {
             return ResponseModel.success("Equipment deleted successfully");
         } catch (Exception e) {
             log.error("Equipment deletion failed: {}", e.getMessage());
+            return ResponseModel.error(e.getMessage());
+        }
+    }
+
+    /**
+     * Get Equipment Details
+     * GET /api/v1/supplier-equipment/brands
+     */
+    @Secured("ROLE_SUPPLIER")
+    @GetMapping("/brands")
+    public ResponseEntity<?> getAllBrandNames() {
+        try {
+            List<String> modelsResponses = productModelService.getAllBrandNames();
+            return ResponseModel.success("Brands retrieved", modelsResponses);
+        } catch (Exception e) {
+            log.error("Brands fetch failed: {}", e.getMessage());
+            return ResponseModel.error(e.getMessage());
+        }
+    }
+
+    /**
+     * Get Equipment Details
+     * GET /api/v1/supplier-equipment/models
+     */
+    @Secured("ROLE_SUPPLIER")
+    @GetMapping("/models")
+    public ResponseEntity<?> getModelsByBrandNames(@RequestParam String brandName) {
+        try {
+            List<ProductModelsResponse> modelsResponses = productModelService.getModelsByBrandNames(brandName);
+            return ResponseModel.success("Models retrieved", modelsResponses);
+        } catch (Exception e) {
+            log.error("Models fetch failed: {}", e.getMessage());
             return ResponseModel.error(e.getMessage());
         }
     }
