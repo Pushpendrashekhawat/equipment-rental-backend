@@ -20,11 +20,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.security.Principal;
 import java.util.*;
 
 @Service
@@ -157,24 +157,44 @@ public class CheckoutServiceImpl implements CheckoutService {
     }
 
     @Override
-    public CheckoutDetails saveEnquiry(Principal principal, ProductEnquiry enquiry) {
+    public CheckoutDetails saveEnquiry(ProductEnquiry enquiry) {
+
+        Authentication authentication =
+            SecurityContextHolder.getContext().getAuthentication();
 
         CheckoutDetails checkoutDetails = new CheckoutDetails();
 
-        if (principal != null) {
-            // 2. id user login
-            userRepo.getUserByPhoneNumber(principal.getName())
-                .ifPresent(user -> checkoutDetails.setUserId(user.getUserId()));
+        if (authentication != null
+            && authentication.isAuthenticated()
+            && !"anonymousUser".equals(authentication.getPrincipal())) {
+
+            User user = (User) authentication.getPrincipal();
+            checkoutDetails.setUserId(user.getUserId());
+
         } else {
-            // 3. 0 is use for guest user
-            checkoutDetails.setUserId(0);
+            // Guest User
+            checkoutDetails.setUserId(0L);
         }
         if (enquiry.getFirstName() == null || enquiry.getFirstName().isBlank())
             throw new IllegalArgumentException("First name is required.");
         if (enquiry.getPhoneNumber() == null || enquiry.getPhoneNumber().isBlank())
             throw new IllegalArgumentException("Phone number cannot be empty");
 
-        // Map enquiry data to checkout details
+        // Create cart entry for the enquiry product
+        Cart enquiryCart = new Cart();
+        enquiryCart.setProductId(enquiry.getProductId());
+        enquiryCart.setUserId(checkoutDetails.getUserId());
+        enquiryCart.setCount(1);
+//        enquiryCart.setIsCheckout(false);
+        enquiryCart.setLocation(enquiry.getCity());
+        enquiryCart.setStartDate(null);
+        enquiryCart.setEndDate(null);
+
+        Cart savedCart = cartService.saveCart(enquiryCart);
+
+        String enqId = "Enquiry " + checkoutDetails.getCheckoutId();
+        checkoutDetails.setOrderId(enqId);
+        checkoutDetails.setCartIds(Collections.singletonList(savedCart.getCartId()));
         checkoutDetails.setFirstName(enquiry.getFirstName());
         checkoutDetails.setEmail(enquiry.getEmail());
         checkoutDetails.setPhoneNumber(enquiry.getPhoneNumber());
@@ -246,13 +266,12 @@ public class CheckoutServiceImpl implements CheckoutService {
                     if (product != null) {
                         OrdersRequestModel.ProductDetails productDetails = new OrdersRequestModel.ProductDetails();
                         productDetails.setProductId(product.getId());
+                        productDetails.setProductName(product.getName());
 
-//                        // Get product image (first available image)
-//                        if (product.getImages() != null && !product.getImages().isEmpty()) {
-//                            String imageName = product.getImages().get(0).getImageName();
-//                            productDetails.setProductName(imageName);
-//                        }
-
+                        // Get product icon number from first available image
+                        if (product.getImages() != null && !product.getImages().isEmpty()) {
+                            productDetails.setIcon(product.getImages().get(0).getProductImageId());
+                        }
                         productDetailsList.add(productDetails);
                     }
                 }
@@ -324,32 +343,6 @@ public class CheckoutServiceImpl implements CheckoutService {
             response.setPaymentDetails(
                 paymentDetails
             );
-
-
-            // IMAGE DETAILS
-            OrdersRequestModel.Images images =
-                new OrdersRequestModel.Images();
-
-            // Set icon number from the first product image
-//            String iconNumber = null;
-//            if (checkout.getCartIds() != null && !checkout.getCartIds().isEmpty()) {
-//                List<Cart> carts = cartService.getByIds(checkout.getCartIds());
-//                if (!carts.isEmpty()) {
-//                    Product firstProduct = productRepo.findById(carts.get(0).getProductId()).orElse(null);
-//                    if (firstProduct != null && firstProduct.getImages() != null && !firstProduct.getImages().isEmpty()) {
-//                        String imageName = firstProduct.getImages().get(0).getImageName();
-//                        // Extract only the numeric part from image name (remove path and extension)
-//                        if (imageName != null) {
-//                            // Remove file extension and path, keep only numbers
-//                            String fileName = imageName.replaceAll(".*/", "").replaceAll("\\.[^.]*$", "");
-//                            iconNumber = fileName.replaceAll("[^0-9]", "");
-//                        }
-//                    }
-//                }
-//            }
-//            images.setIcon(iconNumber);
-
-            response.setImages(images);
 
             return response;
         });

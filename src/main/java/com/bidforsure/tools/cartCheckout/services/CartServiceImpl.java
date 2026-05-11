@@ -56,4 +56,9 @@ public class CartServiceImpl implements CartService {
     public void updateAll(List<Cart> updatedCart) {
         this.cartRepo.saveAll(updatedCart);
     }
+
+    @Override
+    public Cart saveCart(Cart cart) {
+        return this.cartRepo.save(cart);
+    }
 }

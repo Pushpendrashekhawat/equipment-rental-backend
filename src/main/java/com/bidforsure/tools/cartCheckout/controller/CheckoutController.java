@@ -121,10 +121,10 @@ public class CheckoutController {
         return ResponseModel.success("Checkout Detailed for proceed ", checkoutDetailsToProceed);
     }
     @PostMapping("enquiry")
-    public ResponseEntity<?> customerEnquiry(@Valid @RequestBody ProductEnquiry enquiry, Principal principal) {
+    public ResponseEntity<?> customerEnquiry(@Valid @RequestBody ProductEnquiry enquiry) {
         try {
             // Just pass the principal; the service decides what to do with it
-            checkoutService.saveEnquiry(principal ,enquiry );
+            checkoutService.saveEnquiry(enquiry );
             return ResponseModel.success("Your enquiry has been received.");
         } catch (IllegalArgumentException e) {
             return ResponseModel.error(e.getMessage());

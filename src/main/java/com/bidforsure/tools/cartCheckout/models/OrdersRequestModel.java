@@ -17,7 +17,6 @@ public class OrdersRequestModel {
 
     private BuyerDetails buyerDetails;
     private PaymentDetails paymentDetails;
-    private Images images;
     private List<ProductDetails> productDetails;
 
 
@@ -51,15 +50,10 @@ public class OrdersRequestModel {
 
     @Getter
     @Setter
-    public static class Images {
-        private String icon;
-    }
-
-    @Getter
-    @Setter
     public static class ProductDetails {
         private Long productId;
-//        private String productName;
+        private Long icon;
+        private String productName;
     }
 
 
