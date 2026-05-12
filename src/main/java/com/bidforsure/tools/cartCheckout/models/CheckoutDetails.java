@@ -6,7 +6,9 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @AllArgsConstructor
@@ -49,6 +51,8 @@ public class CheckoutDetails {
     private String bankReferenceStaus;
     private String bankReferenceMessage;
     private double totalAmountPay;
+    @CreationTimestamp
+    private LocalDateTime createdDate;
     @Transient
     private List<Cart> cartDetails;
 

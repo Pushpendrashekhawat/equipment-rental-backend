@@ -166,7 +166,7 @@ public class AuthenticateController {
         guestUser.setOtp(null);
         guestUser.setOtpExpiry(null);
         userRepo.save(guestUser);
-        return ResponseEntity.ok(new LoginResponse(guestUser.getUserId(), guestUser.getEmail(), guestUser.getFullName(), guestUser.getPhoneNumber(), guestUser.getRole(), token));
+        return ResponseEntity.ok(new LoginResponse(guestUser.getUserId(), guestUser.getEmail(), guestUser.getPhoneNumber(), guestUser.getFullName(), guestUser.getRole(), token));
     }
 
     @PostMapping("resend-otp")

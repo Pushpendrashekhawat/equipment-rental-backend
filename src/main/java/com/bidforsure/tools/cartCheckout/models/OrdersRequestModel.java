@@ -14,6 +14,7 @@ public class OrdersRequestModel {
     private String location;
     private String status;
     private double amount;
+    private String orderDate;
 
     private BuyerDetails buyerDetails;
     private PaymentDetails paymentDetails;
@@ -32,8 +33,7 @@ public class OrdersRequestModel {
         private String city;
         private String state;
         private String email;
-        private String pickup;
-        private String returnDate;
+
 
 
     }

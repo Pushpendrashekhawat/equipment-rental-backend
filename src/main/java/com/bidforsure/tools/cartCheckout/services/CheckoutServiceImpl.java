@@ -25,7 +25,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -192,7 +195,7 @@ public class CheckoutServiceImpl implements CheckoutService {
 
         Cart savedCart = cartService.saveCart(enquiryCart);
 
-        String enqId = "Enquiry " + checkoutDetails.getCheckoutId();
+        String enqId = "Enquiry";
         checkoutDetails.setOrderId(enqId);
         checkoutDetails.setCartIds(Collections.singletonList(savedCart.getCartId()));
         checkoutDetails.setFirstName(enquiry.getFirstName());
@@ -226,123 +229,188 @@ public class CheckoutServiceImpl implements CheckoutService {
         );
 
         Page<CheckoutDetails> checkoutPage =
-            checkoutRepository.findByUserId(
-                userId,
-                pageable
-            );
+            checkoutRepository.findByUserId(userId, pageable);
 
         return checkoutPage.map(checkout -> {
 
-            OrdersRequestModel response =
-                new OrdersRequestModel();
+            OrdersRequestModel response = new OrdersRequestModel();
+
+            // FETCH CARTS ONLY ONCE
+
+            List<Cart> carts = Collections.emptyList();
+
+            if (checkout.getCartIds() != null && !checkout.getCartIds().isEmpty()) {
+                carts = cartService.getByIds(checkout.getCartIds());
+            }
+
+            // FETCH PRODUCTS IN BULK
+
+            Map<Long, Product> productMap = new HashMap<>();
+
+            if (!carts.isEmpty()) {
+
+                List<Long> productIds = carts.stream()
+                    .map(Cart::getProductId)
+                    .distinct()
+                    .toList();
+
+                productMap = productRepo.findAllById(productIds)
+                    .stream()
+                    .collect(Collectors.toMap(
+                        Product::getId,
+                        product -> product
+                    ));
+            }
 
             // MAIN DETAILS
-            response.setOrderId(checkout.getOrderId());
 
-            response.setDuration(checkout.getDuration());
+            response.setOrderId(checkout.getOrderId());
 
             response.setLocation(
                 checkout.getCity() + ", " + checkout.getState()
             );
 
-            response.setStatus(
-                checkout.getCheckoutStatus()
+            response.setOrderDate(
+                checkout.getCreatedDate() != null
+                    ? checkout.getCreatedDate()
+                    .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"))
+                    : ""
             );
 
-            response.setAmount(
-                checkout.getTotalAmountPay()
-            );
+            response.setStatus(checkout.getCheckoutStatus());
 
-            response.setDuration(
-                checkout.getDuration()
-            );
+            response.setAmount(checkout.getTotalAmountPay());
 
-            // PRODUCT DETAILS
-            List<OrdersRequestModel.ProductDetails> productDetailsList = new ArrayList<>();
-            if (checkout.getCartIds() != null && !checkout.getCartIds().isEmpty()) {
-                List<Cart> carts = cartService.getByIds(checkout.getCartIds());
-                for (Cart cart : carts) {
-                    Product product = productRepo.findById(cart.getProductId()).orElse(null);
-                    if (product != null) {
-                        OrdersRequestModel.ProductDetails productDetails = new OrdersRequestModel.ProductDetails();
-                        productDetails.setProductId(product.getId());
-                        productDetails.setProductName(product.getName());
 
-                        // Get product icon number from first available image
-                        if (product.getImages() != null && !product.getImages().isEmpty()) {
-                            productDetails.setIcon(product.getImages().get(0).getProductImageId());
+            // Calculate duration in human-readable format (days or months+days)
+            String calculatedDuration = checkout.getDuration(); // fallback to original
+            if (!carts.isEmpty()) {
+                Cart firstCart = carts.get(0);
+                String startDate = firstCart.getStartDate();
+                String endDate = firstCart.getEndDate();
+
+                if (startDate != null && endDate != null) {
+                    try {
+                        // Parse dates with multiple formatters
+                        DateTimeFormatter[] formatters = {
+                            DateTimeFormatter.ofPattern("dd-MM-yyyy"),
+                            DateTimeFormatter.ofPattern("yyyy-MM-dd"),
+                            DateTimeFormatter.ofPattern("dd/MM/yyyy"),
+                            DateTimeFormatter.ofPattern("yyyy/MM/dd"),
+                            DateTimeFormatter.ISO_INSTANT,
+                            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"),
+                            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'")
+                        };
+
+                        LocalDate start = null;
+                        LocalDate end = null;
+
+                        // Try parsing start date
+                        for (DateTimeFormatter formatter : formatters) {
+                            try {
+                                start = LocalDate.parse(startDate, formatter);
+                                break;
+                            } catch (Exception e) {
+                                // Continue to next formatter
+                            }
                         }
-                        productDetailsList.add(productDetails);
+
+                        // Try parsing end date
+                        for (DateTimeFormatter formatter : formatters) {
+                            try {
+                                end = LocalDate.parse(endDate, formatter);
+                                break;
+                            } catch (Exception e) {
+                                // Continue to next formatter
+                            }
+                        }
+
+                        if (start != null && end != null) {
+                            long totalDays = java.time.temporal.ChronoUnit.DAYS.between(start, end);
+
+                            if (totalDays < 30) {
+                                calculatedDuration = totalDays + " days";
+                            } else {
+                                long months = totalDays / 30;
+                                long remainingDays = totalDays % 30;
+
+                                if (remainingDays == 0) {
+                                    calculatedDuration = months + " month" + (months > 1 ? "s" : "");
+                                } else {
+                                    calculatedDuration = months + " month" + (months > 1 ? "s" : "") + " " + remainingDays + " days";
+                                }
+                            }
+                        }
+                    } catch (Exception e) {
+                        // If calculation fails, use original duration
                     }
                 }
             }
+
+            response.setDuration(calculatedDuration);
+
+            // PRODUCT DETAILS
+
+            List<OrdersRequestModel.ProductDetails> productDetailsList =
+                new ArrayList<>();
+
+            for (Cart cart : carts) {
+
+                Product product = productMap.get(cart.getProductId());
+
+                if (product == null) {
+                    continue;
+                }
+
+                OrdersRequestModel.ProductDetails productDetails =
+                    new OrdersRequestModel.ProductDetails();
+
+                productDetails.setProductId(product.getId());
+
+                productDetails.setProductName(product.getName());
+
+                if (product.getImages() != null &&
+                    !product.getImages().isEmpty()) {
+
+                    productDetails.setIcon(
+                        product.getImages().get(0).getProductImageId()
+                    );
+                }
+
+                productDetailsList.add(productDetails);
+            }
+
             response.setProductDetails(productDetailsList);
 
-
             // BUYER DETAILS
+
             OrdersRequestModel.BuyerDetails buyerDetails =
                 new OrdersRequestModel.BuyerDetails();
 
-            buyerDetails.setFirstName(
-                checkout.getFirstName()
-            );
-
-            buyerDetails.setLastName(
-                checkout.getLastName()
-            );
-
-            buyerDetails.setPhoneNumber(
-                checkout.getPhoneNumber()
-            );
-
-            buyerDetails.setGstNumber(
-                checkout.getGstPan()
-            );
-
-            buyerDetails.setJobsiteAddress(
-                checkout.getJobsiteAddress()
-            );
-
-            buyerDetails.setPinCode(
-                checkout.getPinCode()
-            );
-
-            buyerDetails.setCity(
-                checkout.getCity()
-            );
-
-            buyerDetails.setState(
-                checkout.getState()
-            );
-
-            buyerDetails.setEmail(
-                checkout.getEmail()
-            );
-
-            response.setBuyerDetails(
-                buyerDetails
-            );
+            buyerDetails.setFirstName(checkout.getFirstName());
+            buyerDetails.setLastName(checkout.getLastName());
+            buyerDetails.setPhoneNumber(checkout.getPhoneNumber());
+            buyerDetails.setGstNumber(checkout.getGstPan());
+            buyerDetails.setJobsiteAddress(checkout.getJobsiteAddress());
+            buyerDetails.setPinCode(checkout.getPinCode());
+            buyerDetails.setCity(checkout.getCity());
+            buyerDetails.setState(checkout.getState());
+            buyerDetails.setEmail(checkout.getEmail());
 
 
+
+            response.setBuyerDetails(buyerDetails);
             // PAYMENT DETAILS
             OrdersRequestModel.PaymentDetails paymentDetails =
                 new OrdersRequestModel.PaymentDetails();
 
-            paymentDetails.setRentalCharges(
-                checkout.getRentalCharge()
-            );
+            paymentDetails.setRentalCharges(checkout.getRentalCharge());
 
-            paymentDetails.setGst(
-                checkout.getTotalGST()
-            );
+            paymentDetails.setGst(checkout.getTotalGST());
 
-            paymentDetails.setTotal(
-                checkout.getTotalAmountPay()
-            );
+            paymentDetails.setTotal(checkout.getTotalAmountPay());
 
-            response.setPaymentDetails(
-                paymentDetails
-            );
+            response.setPaymentDetails(paymentDetails);
 
             return response;
         });
