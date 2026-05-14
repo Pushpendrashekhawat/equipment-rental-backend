@@ -12,7 +12,7 @@ import lombok.ToString;
 @NoArgsConstructor
 
 @ToString
-public class UserRequestModel {
+public class ProfileRequestModel {
     private String email;
     private String fullName;
     private String phoneNumber;

@@ -1,8 +1,9 @@
 package com.bidforsure.tools.users.services;
 
 
+import com.bidforsure.tools.constant.AppConstant;
+import com.bidforsure.tools.users.models.ProfileRequestModel;
 import com.bidforsure.tools.users.models.User;
-import com.bidforsure.tools.users.models.UserRequestModel;
 import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.repositories.UserRepo;
 import lombok.AllArgsConstructor;
@@ -19,6 +20,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 @Service
@@ -28,15 +30,12 @@ public class UserServiceImpl implements UserService {
 
     private ModelMapper mapper;
 
-    // Regex patterns
-    private static final String PHONE_REGEX = "^[6-9]\\d{9}$"; // Indian mobile number format
-    private static final String GST_REGEX = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$"; // GST format
 
     @Override
     public UserDetailsService userDetailsService() {
         return email -> {
-            User user = this.userRepository.findByEmail(email);
-            if (user == null) {
+            Optional<User> user = this.userRepository.getUserByPhoneNumber(email);
+            if (user.isEmpty()) {
                 throw new UsernameNotFoundException("User not found");
             }
             return this.mapper.map(user, new TypeToken<UserDetails>() {
@@ -84,11 +83,11 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserRequestModel getLoggedInUserProfile(Authentication authentication){
+    public ProfileRequestModel getLoggedInUserProfile(Authentication authentication){
 
         User user = (User) authentication.getPrincipal();
 
-        UserRequestModel response = new UserRequestModel();
+        ProfileRequestModel response = new ProfileRequestModel();
 
         response.setEmail(user.getEmail());
         response.setFullName(user.getFullName());
@@ -102,8 +101,8 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserRequestModel updateUserProfile(
-        UserRequestModel profileUpdateModel,
+    public ProfileRequestModel updateUserProfile(
+        ProfileRequestModel profileUpdateModel,
         Authentication authentication
     ) {
 
@@ -141,9 +140,8 @@ public class UserServiceImpl implements UserService {
             !profileUpdateModel.getGst().trim().isEmpty()) {
 
             String gstNumber = profileUpdateModel.getGst().trim();
-
             // Validate GST format
-            if (!Pattern.matches(GST_REGEX, gstNumber)) {
+            if (!Pattern.matches(AppConstant.PHONE_REGEX, gstNumber)) {
                 throw new RuntimeException("Invalid GST format. Please enter a valid GST number");
             }
 
@@ -171,7 +169,7 @@ public class UserServiceImpl implements UserService {
             String newPhoneNumber = profileUpdateModel.getPhoneNumber().trim();
 
             // Only check if user is changing number
-            if (!newPhoneNumber.equals(user.getPhoneNumber())) {
+            if (!newPhoneNumber.equals(user.getPhoneNumber( ))) {
 
                 User existingUserByPhone = this.getUserByPhoneNumber(newPhoneNumber);
 
@@ -187,7 +185,7 @@ public class UserServiceImpl implements UserService {
 
         User savedUser = userRepository.save(user);
 
-        UserRequestModel response = new UserRequestModel();
+        ProfileRequestModel response = new ProfileRequestModel();
 
         response.setEmail(savedUser.getEmail());
         response.setFullName(savedUser.getFullName());

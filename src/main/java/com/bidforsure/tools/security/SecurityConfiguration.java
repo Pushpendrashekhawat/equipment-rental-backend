@@ -40,7 +40,6 @@ public class SecurityConfiguration {
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         String[] urlPermitsAll = {"/admin-login", "/refreshToken","/login","/verify-otp","/resend-otp",// to generate the token -> entry in the project
                 "user/admin", // Create admin
-                "user/profile", // Create admin
                 "*/icon/*", // all icons
                 "*/productImage/*", // productImages
                 "*/variantImage/*", // variantImage

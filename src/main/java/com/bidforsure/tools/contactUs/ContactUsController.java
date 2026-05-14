@@ -1,5 +1,6 @@
 package com.bidforsure.tools.contactUs;
 
+import com.bidforsure.tools.constant.AppConstant;
 import com.bidforsure.tools.smsGateway.EmailService;
 import com.bidforsure.tools.utils.ResponseModel;
 import com.bidforsure.tools.utils.SearchRequestModel;
@@ -27,35 +28,22 @@ public class ContactUsController {
     @PostMapping("new")
     public ResponseEntity<?> newQuery(@RequestBody ContactUs contactUs) {
 
-        String templateName = "contact-us-notification";
-        String subject = "New Contact Us Enquiry: " + contactUs.getFullName();
-
-        String source = contactUs.getSourceService(); // ✅ correct field
-
-        if ("fleet_advisory".equalsIgnoreCase(source)) {
-            templateName = "fleet-advisory";
-            subject = "New Fleet Advisory Request: " + contactUs.getFullName();
-
-        } else if ("custom_sourcing".equalsIgnoreCase(source)) {
-            templateName = "custom-sourcing";
-            subject = "New Custom Sourcing Request: " + contactUs.getFullName();
+        String templateName = AppConstant.CONTACT_US_TEMPLATE;
+        String subject = AppConstant.CONTACT_US_SUBJECT + contactUs.getFullName();
+        String source = contactUs.getSourceService();
+        if (AppConstant.FLEET_ADVISORY.equalsIgnoreCase(source)) {
+            templateName = AppConstant.FLEET_ADVISORY_TEMPLATE;
+            subject = AppConstant.FLEET_ADVISORY_SUBJECT + contactUs.getFullName();
+        } else if (AppConstant.CUSTOM_SOURCING.equalsIgnoreCase(source)) {
+            templateName = AppConstant.CUSTOM_SOURCING_TEMPLATE;
+            subject = AppConstant.CUSTOM_SOURCING_SUBJECT + contactUs.getFullName();
         }
-
-        boolean mailSent = emailService.sendMail(
-            emailService.getSupportEmail(),
-            subject,
-            templateName,
-            Map.of("contactUs", contactUs, "submittedAt", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MMM-yyyy"))),
-            null
-        );
-
+        boolean mailSent = emailService.sendMail(emailService.getSupportEmail(), subject, templateName, Map.of("contactUs", contactUs, "submittedAt", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MMM-yyyy"))), null);
         if (!mailSent) {
-            return ResponseModel.error("Email sending failed. Please try again.");
+            return ResponseModel.error(AppConstant.EMAIL_FAILED_MESSAGE);
         }
-
         this.contactUsService.newQuery(contactUs);
-
-        return ResponseModel.success("Thank you for contacting us. We will get back to you shortly.");
+        return ResponseModel.success(AppConstant.CONTACT_SUCCESS_MESSAGE);
     }
 
     @PostMapping("search")

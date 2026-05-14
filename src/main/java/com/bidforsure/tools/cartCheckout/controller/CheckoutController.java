@@ -15,6 +15,7 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -33,18 +34,14 @@ public class CheckoutController {
     private UserService userService;
     private EmailService emailService;
 
-    private static final String PAN_REGEX = "^[A-Z]{5}[0-9]{4}[A-Z]$";
-    private static final String GST_REGEX = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$";
-
-
     @PostMapping("create")
-    public ResponseEntity<?> createCheckout(@Valid @RequestBody CheckoutDetails checkoutDetails, Principal principal) {
+    public ResponseEntity<?> createCheckout(@Valid @RequestBody CheckoutDetails checkoutDetails, Authentication auth) {
 
-        String email = principal.getName();
-        User user = (User) userService.userByEmail(email);
-        Long currentUserId = user.getUserId();
+        String phoneNumber = auth.getName();
+        User user = (User) userService.getUserByPhoneNumber(phoneNumber);
+        System.out.println("user id  == "+ user.getUserId());
         try {
-            checkoutDetails.setUserId(currentUserId);
+            checkoutDetails.setUserId(user.getUserId());
             CheckoutDetails response = checkoutService.saveCheckout(checkoutDetails);
             return ResponseModel.success("Your order has been placed successfully", response);
 
@@ -121,10 +118,9 @@ public class CheckoutController {
         return ResponseModel.success("Checkout Detailed for proceed ", checkoutDetailsToProceed);
     }
     @PostMapping("enquiry")
-    public ResponseEntity<?> customerEnquiry(@Valid @RequestBody ProductEnquiry enquiry) {
+    public ResponseEntity<?> customerEnquiry(@Valid @RequestBody ProductEnquiry enquiry, Authentication auth) {
         try {
-            // Just pass the principal; the service decides what to do with it
-            checkoutService.saveEnquiry(enquiry );
+            checkoutService.saveEnquiry(enquiry, auth);
             return ResponseModel.success("Your enquiry has been received.");
         } catch (IllegalArgumentException e) {
             return ResponseModel.error(e.getMessage());
@@ -132,5 +128,23 @@ public class CheckoutController {
             log.error("Enquiry failed for request: {}", enquiry, e);
             return ResponseModel.error("Something went wrong. Please try again.");
         }
+    }
+
+    @GetMapping("/orders")
+    public ResponseEntity<?> getOrders(
+        Authentication authentication,
+        @RequestParam(defaultValue = "0") int start,
+        @RequestParam(defaultValue = "10") int size
+    ) {
+
+        User user = (User) authentication.getPrincipal();
+
+        return ResponseModel.success("Orders Details Fetch",
+            checkoutService.getOrdersDetailsByUserId(
+                user.getUserId(),
+                start,
+                size
+            )
+        );
     }
 }

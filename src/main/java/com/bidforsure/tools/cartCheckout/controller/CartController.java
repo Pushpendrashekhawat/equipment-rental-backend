@@ -81,22 +81,6 @@ public class CartController {
             throw new RuntimeException("CartId not found");
         }
     }
-    @GetMapping("/orders")
-    public ResponseEntity<?> getOrders(
-        Authentication authentication,
-        @RequestParam(defaultValue = "0") int start,
-        @RequestParam(defaultValue = "10") int size
-    ) {
 
-        User user = (User) authentication.getPrincipal();
-
-        return ResponseModel.success("Orders Details Fetch",
-            checkoutService.getOrdersDetailsByUserId(
-                user.getUserId(),
-                start,
-                size
-            )
-        );
-    }
 
 }

@@ -1,9 +1,11 @@
 package com.bidforsure.tools.cartCheckout.services;
 
+import com.bidforsure.tools.cartCheckout.Mapper.OrderMapper;
 import com.bidforsure.tools.cartCheckout.models.Cart;
 import com.bidforsure.tools.cartCheckout.models.CheckoutDetails;
-import com.bidforsure.tools.cartCheckout.models.OrdersRequestModel;
+import com.bidforsure.tools.cartCheckout.models.OrderResponseDto;
 import com.bidforsure.tools.cartCheckout.repositories.CheckoutRepository;
+import com.bidforsure.tools.constant.AppConstant;
 import com.bidforsure.tools.payments.RazorpayService;
 import com.bidforsure.tools.products.models.Product;
 import com.bidforsure.tools.products.models.ProductEnquiry;
@@ -25,8 +27,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -43,35 +43,34 @@ public class CheckoutServiceImpl implements CheckoutService {
     private ProductRepo productRepo;
     private ProductServices productServices;
     private UserRepo userRepo;
+    private OrderMapper orderMapper;
 
-    private static final String PAN_REGEX = "^[A-Z]{5}[0-9]{4}[A-Z]$";
-    private static final String GST_REGEX = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$";
 
     @Transactional
     @Override
     public CheckoutDetails saveCheckout(CheckoutDetails checkoutDetails) {
 
-        if (checkoutDetails.getCartIds() == null || checkoutDetails.getCartIds().isEmpty())
-            throw new IllegalArgumentException("CartId should not be empty");
-
-        if (checkoutDetails.getPhoneNumber() == null || checkoutDetails.getPhoneNumber().isBlank())
-            throw new IllegalArgumentException("Phone number should not be empty");
-
-        if (checkoutDetails.getFirstName() == null || checkoutDetails.getFirstName().isBlank())
-            throw new IllegalArgumentException("First name should not be empty");
-
-        if (checkoutDetails.getJobsiteAddress() == null || checkoutDetails.getJobsiteAddress().isBlank())
-            throw new IllegalArgumentException("Job site address should not be empty");
-
-        if (checkoutDetails.getCity() == null || checkoutDetails.getCity().isBlank())
-            throw new IllegalArgumentException("City/Town should not be empty");
-
-        if (checkoutDetails.getState() == null || checkoutDetails.getState().isBlank())
-            throw new IllegalArgumentException("State should not be empty");
-
-        if (checkoutDetails.getPinCode() == null || checkoutDetails.getPinCode().isBlank())
-            throw new IllegalArgumentException("Pincode should not be empty");
-
+        if (checkoutDetails.getCartIds() == null || checkoutDetails.getCartIds().isEmpty()) {
+            throw new IllegalArgumentException(AppConstant.CART_ID_REQUIRED);
+        }
+        if (checkoutDetails.getPhoneNumber() == null || checkoutDetails.getPhoneNumber().isBlank()) {
+            throw new IllegalArgumentException(AppConstant.PHONE_NUMBER_REQUIRED);
+        }
+        if (checkoutDetails.getFirstName() == null || checkoutDetails.getFirstName().isBlank()) {
+            throw new IllegalArgumentException(AppConstant.FIRST_NAME_REQUIRED);
+        }
+        if (checkoutDetails.getJobsiteAddress() == null || checkoutDetails.getJobsiteAddress().isBlank()) {
+            throw new IllegalArgumentException(AppConstant.JOBSITE_ADDRESS_REQUIRED);
+        }
+        if (checkoutDetails.getCity() == null || checkoutDetails.getCity().isBlank()) {
+            throw new IllegalArgumentException(AppConstant.CITY_REQUIRED);
+        }
+        if (checkoutDetails.getState() == null || checkoutDetails.getState().isBlank()) {
+            throw new IllegalArgumentException(AppConstant.STATE_REQUIRED);
+        }
+        if (checkoutDetails.getPinCode() == null || checkoutDetails.getPinCode().isBlank()) {
+            throw new IllegalArgumentException(AppConstant.PINCODE_REQUIRED);
+        }
         List<Cart> carts = cartService.getByIds(checkoutDetails.getCartIds());
         if (carts == null || carts.isEmpty()) throw new IllegalArgumentException("Invalid CartId");
         carts.forEach(cart -> cart.setCheckout(true));
@@ -96,10 +95,10 @@ public class CheckoutServiceImpl implements CheckoutService {
         String taxId = checkoutDetails.getGstPan();
         if (taxId == null || taxId.isBlank()) throw new IllegalArgumentException("PAN or GST is required");
         taxId = taxId.trim().toUpperCase();
-        if (taxId.matches(PAN_REGEX)) {
+        if (taxId.matches(AppConstant.PAN_REGEX)) {
             user.setPanCard(taxId);
             user.setGst(null);
-        } else if (taxId.matches(GST_REGEX)) {
+        } else if (taxId.matches(AppConstant.GST_REGEX)) {
             user.setGst(taxId);
             user.setPanCard(null);
         } else {
@@ -113,15 +112,12 @@ public class CheckoutServiceImpl implements CheckoutService {
         CheckoutDetails saved = checkoutRepository.save(checkoutDetails);
         cartService.updateAll(carts);
         double amount = saved.isPartial() ? saved.getPartialAmount() : saved.getSubTotal();
-//        Razorpay
         String paymentLink = razorpayService.createLink(saved, amount);
         saved.setBankPaymentLink(paymentLink);
         saved.setTotalAmountPay(amount);
-//        Mail data
         Map<String, Object> mailData = new HashMap<>();
         mailData.put("checkout", saved);
         mailData.put("productNames", productNames);
-//        Email service
         emailService.sendMail(emailService.getSalesEmail().trim(), "New Checkout Submitted - " + saved.getPhoneNumber(), "order-create-notification", mailData, null);
         return saved;
     }
@@ -160,43 +156,30 @@ public class CheckoutServiceImpl implements CheckoutService {
     }
 
     @Override
-    public CheckoutDetails saveEnquiry(ProductEnquiry enquiry) {
+    public CheckoutDetails saveEnquiry(ProductEnquiry enquiry, Authentication authentication) {
 
-        Authentication authentication =
-            SecurityContextHolder.getContext().getAuthentication();
+        validateEnquiry(enquiry);
 
         CheckoutDetails checkoutDetails = new CheckoutDetails();
 
-        if (authentication != null
-            && authentication.isAuthenticated()
-            && !"anonymousUser".equals(authentication.getPrincipal())) {
+        if (authentication != null && authentication.isAuthenticated() && authentication.getPrincipal() instanceof User user) {
 
-            User user = (User) authentication.getPrincipal();
             checkoutDetails.setUserId(user.getUserId());
 
         } else {
-            // Guest User
+
             checkoutDetails.setUserId(0L);
         }
-        if (enquiry.getFirstName() == null || enquiry.getFirstName().isBlank())
-            throw new IllegalArgumentException("First name is required.");
-        if (enquiry.getPhoneNumber() == null || enquiry.getPhoneNumber().isBlank())
-            throw new IllegalArgumentException("Phone number cannot be empty");
 
-        // Create cart entry for the enquiry product
         Cart enquiryCart = new Cart();
         enquiryCart.setProductId(enquiry.getProductId());
         enquiryCart.setUserId(checkoutDetails.getUserId());
         enquiryCart.setCount(1);
-//        enquiryCart.setIsCheckout(false);
         enquiryCart.setLocation(enquiry.getCity());
         enquiryCart.setStartDate(null);
         enquiryCart.setEndDate(null);
-
         Cart savedCart = cartService.saveCart(enquiryCart);
-
-        String enqId = "Enquiry";
-        checkoutDetails.setOrderId(enqId);
+        checkoutDetails.setOrderId("Enquiry" + checkoutDetails.getCheckoutId());
         checkoutDetails.setCartIds(Collections.singletonList(savedCart.getCartId()));
         checkoutDetails.setFirstName(enquiry.getFirstName());
         checkoutDetails.setEmail(enquiry.getEmail());
@@ -204,19 +187,24 @@ public class CheckoutServiceImpl implements CheckoutService {
         checkoutDetails.setCity(enquiry.getCity());
         checkoutDetails.setDuration(enquiry.getRentalPeriod());
         checkoutDetails.setCheckoutStatus("New Inquiry");
+
         Product product = productServices.getById(enquiry.getProductId());
+
         CheckoutDetails savedResponse = checkoutRepository.save(checkoutDetails);
-        // Email service
+
         Map<String, Object> mailData = new HashMap<>();
+
         mailData.put("checkout", savedResponse);
         mailData.put("product", product != null ? product : "Equipment");
+
         emailService.sendMail(emailService.getSalesEmail().trim(), "New Enquiry - " + savedResponse.getPhoneNumber(), "product-enquiry", mailData, null);
 
         return savedResponse;
     }
 
+
     @Override
-    public Page<OrdersRequestModel> getOrdersDetailsByUserId(
+    public Page<OrderResponseDto> getOrdersDetailsByUserId(
         Long userId,
         int page,
         int size
@@ -229,190 +217,74 @@ public class CheckoutServiceImpl implements CheckoutService {
         );
 
         Page<CheckoutDetails> checkoutPage =
-            checkoutRepository.findByUserId(userId, pageable);
+            checkoutRepository.findByUserId(
+                userId,
+                pageable
+            );
 
         return checkoutPage.map(checkout -> {
 
-            OrdersRequestModel response = new OrdersRequestModel();
+            List<Cart> carts =
+                getCarts(checkout);
 
-            // FETCH CARTS ONLY ONCE
+            Map<Long, Product> productMap =
+                getProductMap(carts);
 
-            List<Cart> carts = Collections.emptyList();
-
-            if (checkout.getCartIds() != null && !checkout.getCartIds().isEmpty()) {
-                carts = cartService.getByIds(checkout.getCartIds());
-            }
-
-            // FETCH PRODUCTS IN BULK
-
-            Map<Long, Product> productMap = new HashMap<>();
-
-            if (!carts.isEmpty()) {
-
-                List<Long> productIds = carts.stream()
-                    .map(Cart::getProductId)
-                    .distinct()
-                    .toList();
-
-                productMap = productRepo.findAllById(productIds)
-                    .stream()
-                    .collect(Collectors.toMap(
-                        Product::getId,
-                        product -> product
-                    ));
-            }
-
-            // MAIN DETAILS
-
-            response.setOrderId(checkout.getOrderId());
-
-            response.setLocation(
-                checkout.getCity() + ", " + checkout.getState()
+            return orderMapper.toOrderResponse(
+                checkout,
+                carts,
+                productMap
             );
-
-            response.setOrderDate(
-                checkout.getCreatedDate() != null
-                    ? checkout.getCreatedDate()
-                    .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"))
-                    : ""
-            );
-
-            response.setStatus(checkout.getCheckoutStatus());
-
-            response.setAmount(checkout.getTotalAmountPay());
-
-
-            // Calculate duration in human-readable format (days or months+days)
-            String calculatedDuration = checkout.getDuration(); // fallback to original
-            if (!carts.isEmpty()) {
-                Cart firstCart = carts.get(0);
-                String startDate = firstCart.getStartDate();
-                String endDate = firstCart.getEndDate();
-
-                if (startDate != null && endDate != null) {
-                    try {
-                        // Parse dates with multiple formatters
-                        DateTimeFormatter[] formatters = {
-                            DateTimeFormatter.ofPattern("dd-MM-yyyy"),
-                            DateTimeFormatter.ofPattern("yyyy-MM-dd"),
-                            DateTimeFormatter.ofPattern("dd/MM/yyyy"),
-                            DateTimeFormatter.ofPattern("yyyy/MM/dd"),
-                            DateTimeFormatter.ISO_INSTANT,
-                            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"),
-                            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'")
-                        };
-
-                        LocalDate start = null;
-                        LocalDate end = null;
-
-                        // Try parsing start date
-                        for (DateTimeFormatter formatter : formatters) {
-                            try {
-                                start = LocalDate.parse(startDate, formatter);
-                                break;
-                            } catch (Exception e) {
-                                // Continue to next formatter
-                            }
-                        }
-
-                        // Try parsing end date
-                        for (DateTimeFormatter formatter : formatters) {
-                            try {
-                                end = LocalDate.parse(endDate, formatter);
-                                break;
-                            } catch (Exception e) {
-                                // Continue to next formatter
-                            }
-                        }
-
-                        if (start != null && end != null) {
-                            long totalDays = java.time.temporal.ChronoUnit.DAYS.between(start, end);
-
-                            if (totalDays < 30) {
-                                calculatedDuration = totalDays + " days";
-                            } else {
-                                long months = totalDays / 30;
-                                long remainingDays = totalDays % 30;
-
-                                if (remainingDays == 0) {
-                                    calculatedDuration = months + " month" + (months > 1 ? "s" : "");
-                                } else {
-                                    calculatedDuration = months + " month" + (months > 1 ? "s" : "") + " " + remainingDays + " days";
-                                }
-                            }
-                        }
-                    } catch (Exception e) {
-                        // If calculation fails, use original duration
-                    }
-                }
-            }
-
-            response.setDuration(calculatedDuration);
-
-            // PRODUCT DETAILS
-
-            List<OrdersRequestModel.ProductDetails> productDetailsList =
-                new ArrayList<>();
-
-            for (Cart cart : carts) {
-
-                Product product = productMap.get(cart.getProductId());
-
-                if (product == null) {
-                    continue;
-                }
-
-                OrdersRequestModel.ProductDetails productDetails =
-                    new OrdersRequestModel.ProductDetails();
-
-                productDetails.setProductId(product.getId());
-
-                productDetails.setProductName(product.getName());
-
-                if (product.getImages() != null &&
-                    !product.getImages().isEmpty()) {
-
-                    productDetails.setIcon(
-                        product.getImages().get(0).getProductImageId()
-                    );
-                }
-
-                productDetailsList.add(productDetails);
-            }
-
-            response.setProductDetails(productDetailsList);
-
-            // BUYER DETAILS
-
-            OrdersRequestModel.BuyerDetails buyerDetails =
-                new OrdersRequestModel.BuyerDetails();
-
-            buyerDetails.setFirstName(checkout.getFirstName());
-            buyerDetails.setLastName(checkout.getLastName());
-            buyerDetails.setPhoneNumber(checkout.getPhoneNumber());
-            buyerDetails.setGstNumber(checkout.getGstPan());
-            buyerDetails.setJobsiteAddress(checkout.getJobsiteAddress());
-            buyerDetails.setPinCode(checkout.getPinCode());
-            buyerDetails.setCity(checkout.getCity());
-            buyerDetails.setState(checkout.getState());
-            buyerDetails.setEmail(checkout.getEmail());
-
-
-
-            response.setBuyerDetails(buyerDetails);
-            // PAYMENT DETAILS
-            OrdersRequestModel.PaymentDetails paymentDetails =
-                new OrdersRequestModel.PaymentDetails();
-
-            paymentDetails.setRentalCharges(checkout.getRentalCharge());
-
-            paymentDetails.setGst(checkout.getTotalGST());
-
-            paymentDetails.setTotal(checkout.getTotalAmountPay());
-
-            response.setPaymentDetails(paymentDetails);
-
-            return response;
         });
+    }
+
+    private List<Cart> getCarts(
+        CheckoutDetails checkout
+    ) {
+
+        if (checkout.getCartIds() == null
+            || checkout.getCartIds().isEmpty()) {
+
+            return Collections.emptyList();
+        }
+
+        return cartService.getByIds(
+            checkout.getCartIds()
+        );
+    }
+
+    private Map<Long, Product> getProductMap(
+        List<Cart> carts
+    ) {
+
+        if (carts.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        List<Long> productIds = carts.stream()
+            .map(Cart::getProductId)
+            .distinct()
+            .toList();
+
+        return productRepo.findAllById(productIds)
+            .stream()
+            .collect(Collectors.toMap(
+                Product::getId,
+                product -> product
+            ));
+    }
+
+
+    private void validateEnquiry(ProductEnquiry enquiry) {
+
+        if (enquiry.getFirstName() == null || enquiry.getFirstName().isBlank()) {
+
+            throw new IllegalArgumentException(AppConstant.FIRST_NAME_REQUIRED);
+        }
+
+        if (enquiry.getPhoneNumber() == null || enquiry.getPhoneNumber().isBlank()) {
+
+            throw new IllegalArgumentException(AppConstant.PHONE_NUMBER_REQUIRED);
+        }
     }
 }
