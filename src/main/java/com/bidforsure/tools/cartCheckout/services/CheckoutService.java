@@ -13,7 +13,7 @@ public interface CheckoutService {
     void updateCheckout(CheckoutDetails details);
     void deleteCheckout(long checkoutId);
     CheckoutDetails getById(long checkoutId);
-    CheckoutDetails saveEnquiry(ProductEnquiry enquiry,  Authentication authentication);
+    CheckoutDetails saveEnquiry(ProductEnquiry enquiry);
     Page<OrderResponseDto> getOrdersDetailsByUserId(Long userId, int start , int size);
     Page<CheckoutDetails> getAllCheckouts(int start, int size);
 }

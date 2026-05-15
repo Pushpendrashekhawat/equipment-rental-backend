@@ -31,7 +31,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.Map;
-import java.util.Optional;
 
 
 @RestController
@@ -113,24 +112,15 @@ public class AuthenticateController {
         User user = userRepo
             .getUserByPhoneNumber(phoneNumber)
             .orElseGet(() -> {
-
                 String userId = DateTimeUtils.dateToken();
-
                 User newUser = new User();
-
-                newUser.setFullName("");
-                newUser.setEmail("");
+                newUser.setFullName(null);
+                newUser.setEmail(null);
                 newUser.setPhoneNumber(phoneNumber);
-
-                newUser.setPassword(
-                    passwordEncoder.encode(userId)
-                );
-
+                newUser.setPassword(null);
                 newUser.setRole(UserRole.RENTER);
-
                 return newUser;
             });
-
         user.setOtp(otp);
         user.setOtpExpiry(expiry);
 
@@ -140,7 +130,7 @@ public class AuthenticateController {
         // TODO: Send OTP via SMS/WhatsApp once integration is ready
 //        msgService.sendOtp(phoneNumber, otp, AppConstant.TEMPLATE_ID);
 
-        return ResponseEntity.ok(new GuestResponse(phoneNumber,otp, AppConstant.OTP_SENT_SUCCESS));
+        return ResponseEntity.ok(new GuestResponse(phoneNumber, otp, AppConstant.OTP_SENT_SUCCESS));
     }
 
     // in progress
@@ -190,7 +180,7 @@ public class AuthenticateController {
         // TODO: Send OTP via SMS/WhatsApp once integration is ready
 //        msgService.sendOtp(phoneNumber, otp, AppConstant.TEMPLATE_ID);
 
-        return ResponseEntity.ok(new GuestResponse(user.getPhoneNumber(),otp, AppConstant.OTP_GENERATED_SUCCESS));
+        return ResponseEntity.ok(new GuestResponse(user.getPhoneNumber(), otp, AppConstant.OTP_GENERATED_SUCCESS));
     }
 
 

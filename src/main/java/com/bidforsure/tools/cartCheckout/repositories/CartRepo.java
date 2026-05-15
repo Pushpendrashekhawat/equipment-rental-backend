@@ -7,6 +7,5 @@ import java.util.List;
 
 public interface CartRepo extends JpaRepository<Cart, Long> {
     List<Cart> findAllByUserId(long userId);
-
     List<Cart> findAllByUserIdAndIsCheckout(long userId, boolean b);
 }

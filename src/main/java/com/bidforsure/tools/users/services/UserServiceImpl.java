@@ -6,6 +6,7 @@ import com.bidforsure.tools.users.models.ProfileRequestModel;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.repositories.UserRepo;
+import com.bidforsure.tools.validations.AuthUtil;
 import lombok.AllArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
@@ -108,7 +109,6 @@ public class UserServiceImpl implements UserService {
 
         User user = (User) authentication.getPrincipal();
 
-        // EMAIL VALIDATION + UPDATE
         if (profileUpdateModel.getEmail() != null &&
             !profileUpdateModel.getEmail().trim().isEmpty()) {
 
