@@ -117,7 +117,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         ProductEnquiry enquiry
     ) {
         EnquiryValidation.validate(enquiry);
-        Long userId = AuthUtil.getUserId();
+        Long userId = AuthUtil.getUserIdOrGuest();
         Cart savedCart = createEnquiryCart(
             enquiry,
             userId

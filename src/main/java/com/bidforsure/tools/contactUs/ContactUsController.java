@@ -49,7 +49,7 @@ public class ContactUsController {
     @PostMapping("search")
     ResponseEntity<?> SearchQuery(@RequestBody SearchRequestModel searchRequest) {
         Page<ContactUs> contactUsList = this.contactUsService.search(searchRequest);
-        return ResponseModel.success("ContactUs search List", contactUsList);
+        return ResponseModel.success(AppConstant.CONTACT_US_SEARCH_LIST, contactUsList);
     }
 
     @DeleteMapping("deleteById/{id}")

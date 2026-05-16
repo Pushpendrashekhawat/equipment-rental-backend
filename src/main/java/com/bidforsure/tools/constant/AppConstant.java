@@ -3,6 +3,7 @@ package com.bidforsure.tools.constant;
 public class AppConstant {
     private AppConstant() {
     }
+
     public static final String TEMPLATE_ID = "697b00e0c4c28d5fa30a2666";
     public static final String OTP_GENERATED_SUCCESS = "OTP generated successfully";
     public static final String OTP_SENT_SUCCESS = "OTP sent successfully";
@@ -29,20 +30,16 @@ public class AppConstant {
     public static final String PHONE_REGEX = "^[6-9]\\d{9}$"; // Indian mobile number format
     public static final String GST_REGEX = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$"; // GST format
     public static final String PAN_REGEX = "^[A-Z]{5}[0-9]{4}[A-Z]$";
-
     // ================= TEMPLATE NAMES =================
     public static final String CONTACT_US_TEMPLATE = "contact-us-notification";
     public static final String FLEET_ADVISORY_TEMPLATE = "fleet-advisory";
     public static final String CUSTOM_SOURCING_TEMPLATE = "custom-sourcing";
     // ================= SUBJECTS =================
     public static final String CONTACT_US_SUBJECT = "New Contact Us Enquiry: ";
-
     public static final String FLEET_ADVISORY_SUBJECT = "New Fleet Advisory Request: ";
-
     public static final String CUSTOM_SOURCING_SUBJECT = "New Custom Sourcing Request: ";
     // ================= RESPONSE MESSAGES =================
     public static final String EMAIL_FAILED_MESSAGE = "Email sending failed. Please try again.";
-
     public static final String CONTACT_SUCCESS_MESSAGE = "Thank you for contacting us. We will get back to you shortly.";
     public static final String ORDER_PLACED_SUCCESS = "Your order has been placed successfully.";
     public static final String SOMETHING_WRONG = "Something went wrong. Please try again.";
@@ -85,6 +82,61 @@ public class AppConstant {
     public static final String INVALID_CART_ID = "Invalid CartId";
     public static final String NEW_CHECKOUT_SUBMITTED = "New Checkout Submitted - ";
     public static final String FETCH_ALL_CHECKOUT = "Fetching all checkouts";
-
-
+    public static final String USER_ID_REQUIRED = "userId should not be empty";
+    public static final String PRODUCT_ID_REQUIRED = "ProductId should not be empty";
+    public static final String START_DATE_REQUIRED = "Start Date should not be empty";
+    public static final String END_DATE_REQUIRED = "End Date should not be empty";
+    public static final String LOCATION_REQUIRED = "Location should not be empty";
+    public static final String PRODUCT_ADD_TO_CART = "Product add to cart";
+    public static final String COUNT_REQUIRED = "count should not be empty";
+    public static final String COUNT_UPDATED = "count updated";
+    public static final String PRODUCT_REMOVED = "Product removed";
+    public static final String CART_ID_NOT_FOUND = "CartId not found";
+    public static final String CARTS_LIST = "Carts List";
+    public static final String CONTACT_US_SEARCH_LIST = "ContactUs search List";
+    public static final String PRICES_REQUIRED = "Prices are required for rental products";
+    public static final String PRODUCT_ADD_SUCCESS = "Product added successfully";
+    public static final String PRODUCT_NOT_FOUND = "Product not found";
+    public static final String IMAGE_NOT_FOUND = "Image not found";
+    public static final String CATEGORY_PRODUCTS = "Category Products";
+    public static final String PRODUCT_NAME_REQUIRED = "Product name is required";
+    public static final String AT_LEAST_ONE_CATEGORY = "At least one category is required";
+    public static final String AT_LEAST_ONE_SUBCATEGORY = "At least one subcategory is require";
+    public static final String AT_LEAST_ONE_PRICE = "At least one price entry is required";
+    public static final String SEARCH_KEYWORD_REQUIRED = "Search keyword is required";
+    public static final String PRODUCT_UPDATE_ERROR = "Error updating product: ";
+    public static final String PRODUCT_SEARCH_ERROR = "Error searching products: ";
+    public static final String STATE_ID = "stateId";
+    public static final String NAME = "name";
+    public static final String CITY_ALREADY_EXISTED = "City Name already existed";
+    public static final String CITY_ADDED_SUCCESS = "City added successfully";
+    public static final String CITY_ADDED_FAILED = "City not added! try again";
+    public static final String ALL_CITIES = "All Cities";
+    public static final String STATE_ADDED_SUCCESS = "State added successfully";
+    public static final String STATE_ALREADY_EXISTED = "State Name already existed";
+    public static final String STATE_ADDED_FAILED = "State not added! try again";
+    public static final String ALL_STATE = "All state";
+    public static final String SUPPILER_NOTIFICATION_TEMPLATE = "New Supplier Registration ";
+    public static final String SUBMITTED_AT = "submittedAt";
+    public static final String SUPPLIER_ADMIN_NOTIFICATION_TEMPLATE = "suppiler-admin-notification";
+    public static final String QUERY_SUBMIT_FAILED = "Query submitting failed. Please try again.";
+    public static final String SUPPLIER_INQUIRY_SUBMITTED_SUCCESS = "Supplier inquiry submitted successfully. Our team will contact you soon.";
+    public static final String QUERY_SUBMITTED_SUCCESS = "Query Submitted Successfully";
+    public static final String PROFILE_UPDATE_REQUEST = "Update profile request for user";
+    public static final String PROFILE_UPDATE_REQUEST_LOGS = "Profile update failed | userId={} | email={} | error={}";
+    public static final String DATE_TOKEN_FORMAT = "yyyy-MM-dd-hh:mm:ss:SSS";
+    public static final String STATUS = "Status";
+    public static final String SUCCESS = "Success";
+    public static final String FAIL = "Fail";
+    public static final String MESSAGE = "Message";
+    public static final String DATA = "Data";
+    public static final String COUNT = "Count";
+    public static final String PAGE_NUMBER = "pageNumber";
+    public static final String PAGE_SIZE = "pageSize";
+    public static final String TOTAL_PAGE = "totalPage";
+    public static final String TOTAL_ELEMENT = "totalElement";
+    public static final String  ENQUIRY_REQUEST_REQUIRED= "Enquiry request is required";
+    public static final String  INVALID_PHONE_NUMBER= "Invalid phone number";
+    public static final String  TOKEN= "token";
+    public static final String CAN_NOT_DELETE_MAIN_IMAGE = "Product Main image should not be delete, Its only replace";
 }

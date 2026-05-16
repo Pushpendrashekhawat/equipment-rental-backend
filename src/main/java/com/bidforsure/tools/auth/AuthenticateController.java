@@ -7,7 +7,6 @@ import com.bidforsure.tools.auth.response.GuestResponse;
 import com.bidforsure.tools.auth.response.LoginResponse;
 import com.bidforsure.tools.constant.AppConstant;
 import com.bidforsure.tools.security.JwtService;
-import com.bidforsure.tools.smsGateway.MsgService;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.repositories.UserRepo;
@@ -22,7 +21,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -43,16 +41,13 @@ public class AuthenticateController {
     private JwtService jwtService;
     private UserService userService;
     private UserRepo userRepo;
-    private MsgService msgService;
-    private PasswordEncoder passwordEncoder;
 
-    public AuthenticateController(AuthenticationManager authenticationManager, PasswordEncoder passwordEncoder, JwtService jwtService, UserService userService, UserRepo userRepo, MsgService msgService) {
+
+    public AuthenticateController(AuthenticationManager authenticationManager, JwtService jwtService, UserService userService, UserRepo userRepo) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.userService = userService;
         this.userRepo = userRepo;
-        this.msgService = msgService;
-        this.passwordEncoder = passwordEncoder;
     }
 
 
@@ -69,13 +64,12 @@ public class AuthenticateController {
         UserDetails userDetails = this.userService.loadUserByUsername(loginRequest.getUserName());
         String token = this.jwtService.generateToken(userDetails);
         final User user = this.userService.userByEmail(loginRequest.getUserName());
-
         return ResponseEntity.ok(LoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(user.getRole()).token(token).build());
     }
 
     @PostMapping("refreshToken")
     public ResponseEntity<?> refreshTokenValue(@RequestBody Map<String, String> refreshToken) {
-        String jwt = refreshToken.get("token");
+        String jwt = refreshToken.get(AppConstant.TOKEN);
         String userEmail = null;
         try {
             userEmail = this.jwtService.extractUserName(jwt);
@@ -87,7 +81,6 @@ public class AuthenticateController {
 
             return ResponseEntity.ok(LoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(user.getRole()).token(token).build());
         }
-
         UserDetails userDetails = userService.userDetailsService().loadUserByUsername(userEmail);
         String token = this.jwtService.generateToken(userDetails);
         final User user = this.userService.userByEmail(userEmail);
@@ -95,32 +88,24 @@ public class AuthenticateController {
         return ResponseEntity.ok(LoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(user.getRole()).token(token).build());
     }
 
-
     @PostMapping("login")
     public ResponseEntity<?> userLogin(@RequestBody GuestUserRequest request) {
-
         String phoneNumber = request.getPhoneNumber();
-
         if (phoneNumber == null || !phoneNumber.matches("\\d{10}")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid phone number");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, AppConstant.INVALID_PHONE_NUMBER);
         }
-
-
         String otp = OtpUtils.generateOtp(4);
         LocalDateTime expiry = OtpUtils.getOtpExpiry(10);
-
-        User user = userRepo
-            .getUserByPhoneNumber(phoneNumber)
-            .orElseGet(() -> {
-                String userId = DateTimeUtils.dateToken();
-                User newUser = new User();
-                newUser.setFullName(null);
-                newUser.setEmail(null);
-                newUser.setPhoneNumber(phoneNumber);
-                newUser.setPassword(null);
-                newUser.setRole(UserRole.RENTER);
-                return newUser;
-            });
+        User user = userRepo.getUserByPhoneNumber(phoneNumber).orElseGet(() -> {
+            String userId = DateTimeUtils.dateToken();
+            User newUser = new User();
+            newUser.setFullName(null);
+            newUser.setEmail(null);
+            newUser.setPhoneNumber(phoneNumber);
+            newUser.setPassword(null);
+            newUser.setRole(UserRole.RENTER);
+            return newUser;
+        });
         user.setOtp(otp);
         user.setOtpExpiry(expiry);
 
@@ -129,7 +114,6 @@ public class AuthenticateController {
 
         // TODO: Send OTP via SMS/WhatsApp once integration is ready
 //        msgService.sendOtp(phoneNumber, otp, AppConstant.TEMPLATE_ID);
-
         return ResponseEntity.ok(new GuestResponse(phoneNumber, otp, AppConstant.OTP_SENT_SUCCESS));
     }
 
@@ -139,20 +123,13 @@ public class AuthenticateController {
 
         String phoneNumber = request.getPhoneNumber();
         String otp = request.getOtp();
-
-        // 1️⃣ Fetch unique user
         User guestUser = userRepo.getUserByPhoneNumber(phoneNumber).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, AppConstant.USER_NOT_FOUND));
 
-        // 2️⃣ Validate OTP
         if (guestUser.getOtp() == null || !guestUser.getOtp().equals(otp) || guestUser.getOtpExpiry() == null || guestUser.getOtpExpiry().isBefore(LocalDateTime.now())) {
-
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, AppConstant.INVALID_OR_EXPIRED_OTP);
         }
-
-        // 3️⃣ Generate JWT
         UserDetails userDetails = userService.getUserByPhoneNumber(phoneNumber);
         String token = jwtService.generateToken(userDetails);
-        // 4️⃣ Clear OTP
         guestUser.setOtp(null);
         guestUser.setOtpExpiry(null);
         userRepo.save(guestUser);
@@ -161,25 +138,16 @@ public class AuthenticateController {
 
     @PostMapping("resend-otp")
     public ResponseEntity<?> resendOtp(@RequestBody GuestUserRequest request) {
-
         String phoneNumber = request.getPhoneNumber();
-
-        // 1️⃣ Fetch user by phone number
         User user = userRepo.getUserByPhoneNumber(phoneNumber).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, AppConstant.USER_NOT_FOUND));
         user.setOtp(null);
         user.setOtpExpiry(null);
-        // 2️⃣ Generate new OTP
         String otp = OtpUtils.generateOtp(4);
-
         user.setOtp(otp);
         user.setOtpExpiry(OtpUtils.getOtpExpiry(10));
-
-        // 3️⃣ Save updated OTP
         userRepo.save(user);
-
         // TODO: Send OTP via SMS/WhatsApp once integration is ready
 //        msgService.sendOtp(phoneNumber, otp, AppConstant.TEMPLATE_ID);
-
         return ResponseEntity.ok(new GuestResponse(user.getPhoneNumber(), otp, AppConstant.OTP_GENERATED_SUCCESS));
     }
 

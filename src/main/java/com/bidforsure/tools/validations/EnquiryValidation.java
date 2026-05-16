@@ -6,7 +6,8 @@ import com.bidforsure.tools.products.models.ProductEnquiry;
 
 public class EnquiryValidation {
 
-    private EnquiryValidation() {}
+    private EnquiryValidation() {
+    }
 
     public static void validate(
         ProductEnquiry enquiry
@@ -14,12 +15,12 @@ public class EnquiryValidation {
 
         ValidationUtil.requireNotNull(
             enquiry,
-            "Enquiry request is required"
+            AppConstant.ENQUIRY_REQUEST_REQUIRED
         );
 
         ValidationUtil.requireNotNull(
             enquiry.getProductId(),
-            "Product Id is required"
+            AppConstant.PRODUCT_ID_REQUIRED
         );
 
         ValidationUtil.requireNonEmpty(

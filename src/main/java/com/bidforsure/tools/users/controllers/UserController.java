@@ -51,7 +51,7 @@ public class UserController {
     @PutMapping("profile")
     public ResponseEntity<?> updateProfile(@RequestBody @Valid ProfileRequestModel userRequestModel,
                                            Authentication authentication) {
-        log.info("Update profile request for user");
+        log.info(AppConstant.PROFILE_UPDATE_REQUEST);
         try {
             ProfileRequestModel updatedProfile = this.userService.updateUserProfile(userRequestModel,authentication);
             log.info("Profile update request received | userId={} | email={} | requestPayload={}",
@@ -61,10 +61,10 @@ public class UserController {
             );
             return ResponseModel.success(AppConstant.PROFILE_UPDATED_SUCCESS , updatedProfile);
         } catch (RuntimeException e) {
-            log.error("Profile update failed: {}", e.getMessage());
+            log.error(AppConstant.PROFILE_UPDATE_FAILED, e.getMessage());
             return ResponseModel.error(e.getMessage());
         } catch (Exception e) {
-            log.error("Profile update failed | userId={} | email={} | error={}",
+            log.error(AppConstant.PROFILE_UPDATE_REQUEST_LOGS,
                 authentication.getName(),
                 userRequestModel.getEmail(),
                 e.getMessage(),

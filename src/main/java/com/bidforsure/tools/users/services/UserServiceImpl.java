@@ -6,7 +6,6 @@ import com.bidforsure.tools.users.models.ProfileRequestModel;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.repositories.UserRepo;
-import com.bidforsure.tools.validations.AuthUtil;
 import lombok.AllArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
@@ -37,7 +36,7 @@ public class UserServiceImpl implements UserService {
         return email -> {
             Optional<User> user = this.userRepository.getUserByPhoneNumber(email);
             if (user.isEmpty()) {
-                throw new UsernameNotFoundException("User not found");
+                throw new UsernameNotFoundException(AppConstant.USER_NOT_FOUND);
             }
             return this.mapper.map(user, new TypeToken<UserDetails>() {
             }.getType());
@@ -48,7 +47,7 @@ public class UserServiceImpl implements UserService {
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User user = this.userRepository.findByEmail(username);
         if (user == null) {
-            throw new UsernameNotFoundException("no user found!");
+            throw new UsernameNotFoundException(AppConstant.USER_NOT_FOUND);
         }
         return user;
     }
@@ -68,7 +67,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public User getUserByPhoneNumber(String phoneNumber) {
         return userRepository.getUserByPhoneNumber(phoneNumber)
-                .orElseThrow(() -> new RuntimeException("User not found with phone number: " + phoneNumber));
+                .orElseThrow(() -> new RuntimeException(AppConstant.USER_NOT_FOUND + phoneNumber));
     }
 
     @Override
@@ -111,19 +110,14 @@ public class UserServiceImpl implements UserService {
 
         if (profileUpdateModel.getEmail() != null &&
             !profileUpdateModel.getEmail().trim().isEmpty()) {
-
             String newEmail = profileUpdateModel.getEmail().trim();
-
             if (!newEmail.equals(user.getEmail())) {
-
                 User existingUserByEmail = this.userByEmail(newEmail);
-
                 if (existingUserByEmail != null &&
                     !(existingUserByEmail.getUserId() ==(user.getUserId()))) {
 
                     throw new RuntimeException( "Email already exists");
                 }
-
                 user.setEmail(newEmail);
             }
         }
@@ -171,15 +165,16 @@ public class UserServiceImpl implements UserService {
             // Only check if user is changing number
             if (!newPhoneNumber.equals(user.getPhoneNumber( ))) {
 
-                User existingUserByPhone = this.getUserByPhoneNumber(newPhoneNumber);
-
-                // Another user already has this number
-                if (existingUserByPhone != null &&
-                    existingUserByPhone.getUserId() != user.getUserId()) {
-
-                    throw new RuntimeException("Phone number already exists");
-                }
-                user.setPhoneNumber(newPhoneNumber);
+//                User existingUserByPhone = this.getUserByPhoneNumber(newPhoneNumber);
+//                // Another user already has this number
+//                if (existingUserByPhone != null &&
+//                    existingUserByPhone.getUserId() != user.getUserId()) {
+//                    throw new RuntimeException("Phone number already exists");
+//                }
+//                user.setPhoneNumber(newPhoneNumber);
+                throw new RuntimeException(
+                    "Mobile number cannot be updated. Please contact support if you need to change it."
+                );
             }
         }
 
@@ -189,7 +184,7 @@ public class UserServiceImpl implements UserService {
 
         response.setEmail(savedUser.getEmail());
         response.setFullName(savedUser.getFullName());
-        response.setPhoneNumber(savedUser.getPhoneNumber());
+//        response.setPhoneNumber(savedUser.getPhoneNumber());
         response.setGst(savedUser.getGst());
         response.setCity(savedUser.getCity());
         response.setState(savedUser.getState());
