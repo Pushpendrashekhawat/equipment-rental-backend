@@ -1,14 +1,16 @@
 package com.bidforsure.tools.supplier.services;
 
-import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageDTO;
+import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageRequestDTO;
+import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageResponseDTO;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 public interface SupplierEquipmentImageService {
-    SupplierEquipmentImageDTO addImage(long equipmentId, SupplierEquipmentImageDTO imageDTO);
-    SupplierEquipmentImageDTO getImage(long imageId);
-    List<SupplierEquipmentImageDTO> getEquipmentImages(long equipmentId);
-    SupplierEquipmentImageDTO updateImage(long imageId, SupplierEquipmentImageDTO imageDTO);
+    void uploadDocuments(long equipmentId, MultipartFile rcDocument, MultipartFile insuranceDocument) throws IOException;
+    void uploadProductImages(long equipmentId, List<MultipartFile> images) throws IOException;
+    List<SupplierEquipmentImageResponseDTO> getEquipmentImagesByTypes(SupplierEquipmentImageRequestDTO requestDTO);
     void deleteImage(long imageId);
 }
 

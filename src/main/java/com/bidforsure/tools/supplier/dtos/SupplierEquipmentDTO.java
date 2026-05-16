@@ -1,6 +1,6 @@
 package com.bidforsure.tools.supplier.dtos;
 
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -11,44 +11,35 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class SupplierEquipmentDTO {
-
     private Long equipmentId;
-
-    /** Existing canonical equipment row. */
     private Long masterEquipmentId;
 
+    @NotNull(message = "Manufacturing year is required")
+    @Min(value = 1950, message = "Manufacturing year is invalid")
+    @Max(value = 2100, message = "Manufacturing year is invalid")
     private Integer manufacturingYear;
 
-    /** Required when creating a new master equipment record. */
+    @NotNull(message = "Subcategory id is required")
+    @Positive(message = "Subcategory id must be greater than 0")
     private Long subcategoryId;
-
-    /** Required when creating a new master equipment record. */
     private String brand;
-
-    /** Required when creating a new master equipment record. */
     private String modelNumber;
-
-    /** Required when creating a new master equipment record. */
     private Double capacity;
-
-    /** Required when creating a new master equipment record. */
     private String capacityUnit;
 
-    private String currentLocationAddress;
-
+    @NotBlank(message = "Address line 1 is required")
+    @Size(max = 255, message = "Address line 1 cannot exceed 255 characters")
+    private String addressLine1;
+    private String district;
+    private String state;
+    private String pincode;
+    private String city;
     @Positive(message = "Quantity must be greater than 0")
     private Integer quantity;
-
     @Positive(message = "Daily rate must be greater than 0")
     private Double baseDailyRate;
-
     private Boolean isAvailable;
-
     private String conditionStatus;
-
     private String equipmentStatus;
-
-    private String rcDocumentUrl;
-
-    private String insuranceDocumentUrl;
+    private Boolean isVerified;
 }

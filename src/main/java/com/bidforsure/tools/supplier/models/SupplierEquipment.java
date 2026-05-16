@@ -59,12 +59,6 @@ public class SupplierEquipment implements Serializable {
     @Enumerated(EnumType.STRING)
     private EquipmentStatus equipmentStatus = EquipmentStatus.AVAILABLE;
 
-    @Column(length = 500)
-    private String rcDocumentUrl;
-
-    @Column(length = 500)
-    private String insuranceDocumentUrl;
-
     @Column
     private LocalDateTime createdDate = LocalDateTime.now();
 
@@ -73,6 +67,9 @@ public class SupplierEquipment implements Serializable {
 
     @Column
     private Boolean isDeleted = false;
+
+    @Column
+    private Boolean isVerified = false;
 
     @OneToMany(mappedBy = "equipment", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<SupplierEquipmentImages> images;

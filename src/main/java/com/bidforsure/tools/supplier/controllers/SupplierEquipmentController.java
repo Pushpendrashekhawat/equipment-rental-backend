@@ -1,16 +1,17 @@
 package com.bidforsure.tools.supplier.controllers;
 
-
 import com.bidforsure.tools.products.DTO.ProductModelsResponse;
 import com.bidforsure.tools.products.services.ProductModelService;
 import com.bidforsure.tools.supplier.dtos.SupplierEquipmentDTO;
 import com.bidforsure.tools.supplier.services.SupplierEquipmentService;
+import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.utils.ResponseModel;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,35 +22,30 @@ import java.util.List;
 @AllArgsConstructor
 @Slf4j
 public class SupplierEquipmentController {
-
     private final SupplierEquipmentService supplierEquipmentService;
     private final ProductModelService productModelService;
-
     /**
      * Add Equipment
      * POST /api/v1/supplier-equipment
      */
+    @Secured("ROLE_SUPPLIER")
     @PostMapping
-    public ResponseEntity<?> addEquipment(
-        @RequestParam long supplierId,
-        @Valid @RequestBody SupplierEquipmentDTO equipmentDTO) {
-        log.info("Adding equipment for supplier: {}", supplierId);
+    public ResponseEntity<?> addEquipment(Authentication authentication, @Valid @RequestBody SupplierEquipmentDTO equipmentDTO) {
         try {
-            SupplierEquipmentDTO savedEquipment = supplierEquipmentService.addEquipment(supplierId, equipmentDTO);
+            SupplierEquipmentDTO savedEquipment = supplierEquipmentService.addEquipment((User) authentication.getPrincipal(), equipmentDTO);
             return ResponseModel.success("Equipment added successfully", savedEquipment);
         } catch (Exception e) {
             log.error("Equipment add failed: {}", e.getMessage());
             return ResponseModel.error(e.getMessage());
         }
     }
-
     /**
      * Get Equipment Details
      * GET /api/v1/supplier-equipment/1
      */
+    @Secured("ROLE_SUPPLIER")
     @GetMapping("/{equipmentId}")
     public ResponseEntity<?> getEquipment(@PathVariable long equipmentId) {
-        log.info("Fetching equipment: {}", equipmentId);
         try {
             SupplierEquipmentDTO equipment = supplierEquipmentService.getEquipment(equipmentId);
             return ResponseModel.success("Equipment retrieved", equipment);
@@ -61,13 +57,13 @@ public class SupplierEquipmentController {
 
     /**
      * Get All Equipment for Supplier
-     * GET /api/v1/supplier-equipment/supplier/1
+     * GET /api/v1/supplier-equipment/supplier
      */
-    @GetMapping("/supplier/{supplierId}")
-    public ResponseEntity<?> getSupplierEquipments(@PathVariable long supplierId) {
-        log.info("Fetching all equipment for supplier: {}", supplierId);
+    @Secured("ROLE_SUPPLIER")
+    @GetMapping("/supplier")
+    public ResponseEntity<?> getSupplierEquipments(Authentication authentication) {
         try {
-            List<SupplierEquipmentDTO> equipments = supplierEquipmentService.getSupplierEquipments(supplierId);
+            List<SupplierEquipmentDTO> equipments = supplierEquipmentService.getSupplierEquipments((User) authentication.getPrincipal());
             return ResponseModel.success("Supplier equipment retrieved", equipments);
         } catch (Exception e) {
             log.error("Supplier equipment fetch failed: {}", e.getMessage());
@@ -79,6 +75,7 @@ public class SupplierEquipmentController {
      * Update Equipment
      * PUT /api/v1/supplier-equipment/1
      */
+    @Secured("ROLE_SUPPLIER")
     @PutMapping("/{equipmentId}")
     public ResponseEntity<?> updateEquipment(
         @PathVariable long equipmentId,
@@ -97,6 +94,7 @@ public class SupplierEquipmentController {
      * Delete Equipment (Soft Delete)
      * DELETE /api/v1/supplier-equipment/1
      */
+    @Secured("ROLE_SUPPLIER")
     @DeleteMapping("/{equipmentId}")
     public ResponseEntity<?> deleteEquipment(@PathVariable long equipmentId) {
         log.info("Deleting equipment: {}", equipmentId);

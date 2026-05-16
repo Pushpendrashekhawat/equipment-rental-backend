@@ -2,19 +2,19 @@ package com.bidforsure.tools.supplier.services;
 
 import com.bidforsure.tools.categories.models.Subcategory;
 import com.bidforsure.tools.categories.repositories.SubcategoryRepo;
-import com.bidforsure.tools.enums.AddressType;
 import com.bidforsure.tools.products.enums.CapacityUnit;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.products.repositories.MasterEquipmentRepository;
 import com.bidforsure.tools.products.services.MasterEquipmentService;
-import com.bidforsure.tools.settings.models.Address;
 import com.bidforsure.tools.supplier.dtos.SupplierEquipmentDTO;
 import com.bidforsure.tools.supplier.enums.ConditionStatus;
 import com.bidforsure.tools.supplier.enums.EquipmentStatus;
+import com.bidforsure.tools.supplier.mapper.SupplierDataMapper;
 import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.supplier.models.SupplierEquipment;
 import com.bidforsure.tools.supplier.repositories.SupplierEquipmentRepository;
 import com.bidforsure.tools.supplier.repositories.SupplierRepository;
+import com.bidforsure.tools.users.models.User;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -37,46 +37,20 @@ public class SupplierEquipmentServiceImpl implements SupplierEquipmentService {
 
     @Override
     @Transactional
-    public SupplierEquipmentDTO addEquipment(long supplierId, SupplierEquipmentDTO equipmentDTO) {
-        log.info("Adding equipment for supplier: {}", supplierId);
+    public SupplierEquipmentDTO addEquipment(User user, SupplierEquipmentDTO equipmentDTO) {
+        log.info("Adding equipment for supplier: {}", user);
         validateRequiredCreateFields(equipmentDTO);
-
-        Supplier supplier = supplierRepository.findById(supplierId)
+        Supplier supplier = supplierRepository.findByUser(user)
             .orElseThrow(() -> new RuntimeException("Supplier not found"));
-
-        SupplierEquipment equipment = new SupplierEquipment();
-        equipment.setSupplier(supplier);
+        SupplierEquipment equipment = SupplierDataMapper.mapToSupplierEquipment(supplier, equipmentDTO);
         equipment.setMasterEquipment(resolveMasterEquipment(equipmentDTO));
-
-        Address currentLocation = new Address();
-        currentLocation.setAddressLine(equipmentDTO.getCurrentLocationAddress());
-        currentLocation.setAddressType(AddressType.EQUIPMENT_LOCATION);
-        equipment.setCurrentLocationAddress(currentLocation);
-
-        equipment.setManufacturingYear(equipmentDTO.getManufacturingYear());
-        equipment.setQuantity(equipmentDTO.getQuantity());
-        equipment.setBaseDailyRate(equipmentDTO.getBaseDailyRate());
-        equipment.setIsAvailable(equipmentDTO.getIsAvailable());
-
-        if (equipmentDTO.getConditionStatus() != null) {
-            equipment.setConditionStatus(ConditionStatus.valueOf(equipmentDTO.getConditionStatus()));
-        }
-        if (equipmentDTO.getEquipmentStatus() != null) {
-            equipment.setEquipmentStatus(EquipmentStatus.valueOf(equipmentDTO.getEquipmentStatus()));
-        }
-
-        equipment.setRcDocumentUrl(equipmentDTO.getRcDocumentUrl());
-        equipment.setInsuranceDocumentUrl(equipmentDTO.getInsuranceDocumentUrl());
-        equipment.setCreatedDate(LocalDateTime.now());
-        equipment.setModifiedDate(LocalDateTime.now());
-
         SupplierEquipment saved = equipmentRepository.save(equipment);
-        log.info("Equipment added for supplier: {} with ID: {}", supplierId, saved.getEquipmentId());
-        return mapToDTO(saved);
+        log.info("Equipment added for supplier: {} with ID: {}", user, saved.getEquipmentId());
+        return SupplierDataMapper.mapToSupplierEquipmentDTO(saved);
     }
 
     private void validateRequiredCreateFields(SupplierEquipmentDTO dto) {
-        if (!StringUtils.hasText(dto.getCurrentLocationAddress())) {
+        if (!StringUtils.hasText(dto.getAddressLine1())) {
             throw new RuntimeException("Location address is required");
         }
         if (dto.getQuantity() == null || dto.getQuantity() <= 0) {
@@ -130,24 +104,18 @@ public class SupplierEquipmentServiceImpl implements SupplierEquipmentService {
     @Transactional(readOnly = true)
     public SupplierEquipmentDTO getEquipment(long equipmentId) {
         log.info("Fetching equipment: {}", equipmentId);
-
         SupplierEquipment equipment = equipmentRepository.findById(equipmentId)
             .orElseThrow(() -> new RuntimeException("Equipment not found"));
-
-        return mapToDTO(equipment);
+        return SupplierDataMapper.mapToSupplierEquipmentDTO(equipment);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<SupplierEquipmentDTO> getSupplierEquipments(long supplierId) {
-        log.info("Fetching all equipment for supplier: {}", supplierId);
-
-        Supplier supplier = supplierRepository.findById(supplierId)
+    public List<SupplierEquipmentDTO> getSupplierEquipments(User user) {
+        Supplier supplier = supplierRepository.findByUser(user)
             .orElseThrow(() -> new RuntimeException("Supplier not found"));
-
-        return equipmentRepository.findBySupplier(supplier)
-            .stream()
-            .map(this::mapToDTO)
+        return equipmentRepository.findBySupplier(supplier).stream().filter(s -> !Boolean.TRUE.equals(s.getIsDeleted()))
+            .map(SupplierDataMapper::mapToSupplierEquipmentDTO)
             .toList();
     }
 
@@ -155,10 +123,8 @@ public class SupplierEquipmentServiceImpl implements SupplierEquipmentService {
     @Transactional
     public SupplierEquipmentDTO updateEquipment(long equipmentId, SupplierEquipmentDTO equipmentDTO) {
         log.info("Updating equipment: {}", equipmentId);
-
         SupplierEquipment equipment = equipmentRepository.findById(equipmentId)
             .orElseThrow(() -> new RuntimeException("Equipment not found"));
-
         if (equipmentDTO.getMasterEquipmentId() != null
             || equipmentDTO.getSubcategoryId() != null
             || StringUtils.hasText(equipmentDTO.getBrand())
@@ -185,18 +151,10 @@ public class SupplierEquipmentServiceImpl implements SupplierEquipmentService {
         if (equipmentDTO.getEquipmentStatus() != null) {
             equipment.setEquipmentStatus(EquipmentStatus.valueOf(equipmentDTO.getEquipmentStatus()));
         }
-        if (equipmentDTO.getRcDocumentUrl() != null) {
-            equipment.setRcDocumentUrl(equipmentDTO.getRcDocumentUrl());
-        }
-        if (equipmentDTO.getInsuranceDocumentUrl() != null) {
-            equipment.setInsuranceDocumentUrl(equipmentDTO.getInsuranceDocumentUrl());
-        }
-
         equipment.setModifiedDate(LocalDateTime.now());
-
         SupplierEquipment updated = equipmentRepository.save(equipment);
         log.info("Equipment updated: {}", equipmentId);
-        return mapToDTO(updated);
+        return SupplierDataMapper.mapToSupplierEquipmentDTO(updated);
     }
 
     @Override
@@ -210,41 +168,5 @@ public class SupplierEquipmentServiceImpl implements SupplierEquipmentService {
         equipment.setIsDeleted(true);
         equipmentRepository.save(equipment);
         log.info("Equipment deleted (soft): {}", equipmentId);
-    }
-
-    private SupplierEquipmentDTO mapToDTO(SupplierEquipment equipment) {
-        SupplierEquipmentDTO dto = new SupplierEquipmentDTO();
-        dto.setEquipmentId(equipment.getEquipmentId());
-        dto.setManufacturingYear(equipment.getManufacturingYear());
-
-        if (equipment.getMasterEquipment() != null) {
-            MasterEquipment m = equipment.getMasterEquipment();
-            dto.setMasterEquipmentId(m.getId());
-            dto.setSubcategoryId(m.getSubcategory() != null ? m.getSubcategory().getId() : null);
-            dto.setBrand(m.getBrand());
-            dto.setModelNumber(m.getModel());
-            dto.setCapacity(m.getCapacity());
-            dto.setCapacityUnit(m.getUnit() != null ? m.getUnit().name() : null);
-        }
-
-        if (equipment.getCurrentLocationAddress() != null) {
-            dto.setCurrentLocationAddress(equipment.getCurrentLocationAddress().getAddressLine());
-        }
-
-        dto.setQuantity(equipment.getQuantity());
-        dto.setBaseDailyRate(equipment.getBaseDailyRate());
-        dto.setIsAvailable(equipment.getIsAvailable());
-
-        if (equipment.getConditionStatus() != null) {
-            dto.setConditionStatus(equipment.getConditionStatus().toString());
-        }
-        if (equipment.getEquipmentStatus() != null) {
-            dto.setEquipmentStatus(equipment.getEquipmentStatus().toString());
-        }
-
-        dto.setRcDocumentUrl(equipment.getRcDocumentUrl());
-        dto.setInsuranceDocumentUrl(equipment.getInsuranceDocumentUrl());
-
-        return dto;
     }
 }

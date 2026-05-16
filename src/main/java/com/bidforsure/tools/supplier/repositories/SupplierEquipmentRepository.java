@@ -10,7 +10,5 @@ import java.util.List;
 @Repository
 public interface SupplierEquipmentRepository extends JpaRepository<SupplierEquipment, Long> {
     List<SupplierEquipment> findBySupplier(Supplier supplier);
-    List<SupplierEquipment> findByIsAvailable(Boolean isAvailable);
-    List<SupplierEquipment> findByIsDeletedFalse();
 }
 

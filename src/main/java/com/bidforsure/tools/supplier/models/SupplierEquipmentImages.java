@@ -24,16 +24,19 @@ public class SupplierEquipmentImages implements Serializable {
     @JoinColumn(name = "equipmentId", nullable = false)
     private SupplierEquipment equipment;
 
-    @Column(length = 500, nullable = false)
-    @NotBlank
-    private String imageUrl;
+    @Lob
+    @Column(name = "image_data", nullable = false)
+    private byte[] imageData;
+
+    @Column(name = "file_name")
+    private String fileName;
+
+    @Column(name = "content_type")
+    private String contentType;
 
     @Column
     @Enumerated(EnumType.STRING)
     private ImageType imageType = ImageType.OTHER;
-
-    @Column
-    private Integer displayOrder = 0;
 
     @Column
     private LocalDateTime uploadedDate = LocalDateTime.now();

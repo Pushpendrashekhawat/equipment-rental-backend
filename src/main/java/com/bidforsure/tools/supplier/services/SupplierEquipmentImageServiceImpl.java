@@ -1,7 +1,9 @@
 package com.bidforsure.tools.supplier.services;
 
-import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageDTO;
+import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageRequestDTO;
+import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageResponseDTO;
 import com.bidforsure.tools.supplier.enums.ImageType;
+import com.bidforsure.tools.supplier.mapper.SupplierDataMapper;
 import com.bidforsure.tools.supplier.models.SupplierEquipment;
 import com.bidforsure.tools.supplier.models.SupplierEquipmentImages;
 import com.bidforsure.tools.supplier.repositories.SupplierEquipmentImagesRepository;
@@ -10,7 +12,9 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -24,85 +28,66 @@ public class SupplierEquipmentImageServiceImpl implements SupplierEquipmentImage
 
     @Override
     @Transactional
-    public SupplierEquipmentImageDTO addImage(long equipmentId, SupplierEquipmentImageDTO imageDTO) {
-        log.info("Adding image for equipment: {}", equipmentId);
-
-        SupplierEquipment equipment = equipmentRepository.findById(equipmentId)
-            .orElseThrow(() -> new RuntimeException("Equipment not found"));
-
-        SupplierEquipmentImages image = new SupplierEquipmentImages();
-        image.setEquipment(equipment);
-        image.setImageUrl(imageDTO.getImageUrl());
-        image.setImageType(ImageType.valueOf(imageDTO.getImageType()));
-        image.setDisplayOrder(imageDTO.getDisplayOrder() != null ? imageDTO.getDisplayOrder() : 0);
-        image.setUploadedDate(LocalDateTime.now());
-        image.setIsDeleted(false);
-
-        SupplierEquipmentImages saved = imageRepository.save(image);
-        log.info("Image added for equipment: {} with ID: {}", equipmentId, saved.getImageId());
-        return mapToDTO(saved);
-    }
-
-    @Override
-    public SupplierEquipmentImageDTO getImage(long imageId) {
-        log.info("Fetching image: {}", imageId);
-
-        SupplierEquipmentImages image = imageRepository.findById(imageId)
-            .orElseThrow(() -> new RuntimeException("Image not found"));
-
-        return mapToDTO(image);
-    }
-
-    @Override
-    public List<SupplierEquipmentImageDTO> getEquipmentImages(long equipmentId) {
-        log.info("Fetching images for equipment: {}", equipmentId);
-
-        SupplierEquipment equipment = equipmentRepository.findById(equipmentId)
-            .orElseThrow(() -> new RuntimeException("Equipment not found"));
-
-        return imageRepository.findByEquipment(equipment)
-            .stream()
-            .filter(img -> !img.getIsDeleted())
-            .map(this::mapToDTO)
-            .toList();
+    public void uploadDocuments(long equipmentId, MultipartFile rcDocument, MultipartFile insuranceDocument) throws IOException {
+        SupplierEquipment equipment = equipmentRepository.findById(equipmentId).orElseThrow(() ->
+            new RuntimeException("Equipment not found"));
+        List<SupplierEquipmentImages> existingDocuments = imageRepository.findByEquipmentAndImageTypeInAndIsDeletedFalse(equipment, List.of(ImageType.RC, ImageType.INSURANCE));
+        boolean rcExists = existingDocuments.stream().anyMatch(image -> ImageType.RC.equals(image.getImageType()));
+        boolean insuranceExists = existingDocuments.stream().anyMatch(image -> ImageType.INSURANCE.equals(image.getImageType()));
+        if(rcExists || insuranceExists) {
+            throw new RuntimeException("RC or insurance documents already exist for this equipment. Please delete existing documents before uploading new ones.");
+        }
+        if (rcDocument != null && !rcDocument.isEmpty()) {
+            saveImage(equipment, rcDocument, ImageType.RC);
+        }
+        if (insuranceDocument != null && !insuranceDocument.isEmpty()) {
+            saveImage(equipment, rcDocument, ImageType.INSURANCE);
+        }
     }
 
     @Override
     @Transactional
-    public SupplierEquipmentImageDTO updateImage(long imageId, SupplierEquipmentImageDTO imageDTO) {
-        log.info("Updating image: {}", imageId);
-
-        SupplierEquipmentImages image = imageRepository.findById(imageId)
-            .orElseThrow(() -> new RuntimeException("Image not found"));
-
-        image.setImageUrl(imageDTO.getImageUrl());
-        image.setImageType(ImageType.valueOf(imageDTO.getImageType()));
-        image.setDisplayOrder(imageDTO.getDisplayOrder() != null ? imageDTO.getDisplayOrder() : 0);
-
-        SupplierEquipmentImages updated = imageRepository.save(image);
-        log.info("Image updated: {}", imageId);
-        return mapToDTO(updated);
+    public void uploadProductImages(long equipmentId, List<MultipartFile> images) throws IOException {
+        SupplierEquipment equipment = equipmentRepository.findById(equipmentId).orElseThrow(() ->
+                new RuntimeException("Equipment not found"));
+        for (MultipartFile file : images) {
+            if (file.isEmpty()) {
+                continue;
+            }
+            saveImage(equipment, file, ImageType.PRODUCT);
+        }
     }
 
-    @Override
     @Transactional
+    @Override
+    public List<SupplierEquipmentImageResponseDTO> getEquipmentImagesByTypes(SupplierEquipmentImageRequestDTO requestDTO) {
+        SupplierEquipment equipment = equipmentRepository.findById(requestDTO.getEquipmentId()).orElseThrow(() ->
+                new RuntimeException("Equipment not found"));
+        List<SupplierEquipmentImages> images = imageRepository.findByEquipmentAndImageTypeInAndIsDeletedFalse(equipment, requestDTO.getImageTypes());
+        return images.stream().map(SupplierDataMapper::convertToEquipmentImageDTO).toList();
+    }
+
+    @Transactional
+    @Override
     public void deleteImage(long imageId) {
-        log.info("Deleting image: {}", imageId);
-
-        SupplierEquipmentImages image = imageRepository.findById(imageId)
-            .orElseThrow(() -> new RuntimeException("Image not found"));
-
+        SupplierEquipmentImages image = imageRepository.findById(imageId).orElseThrow(() -> new RuntimeException("Image not found"));
+        if (Boolean.TRUE.equals(image.getIsDeleted())) {
+            throw new RuntimeException("Image already deleted");
+        }
         image.setIsDeleted(true);
         imageRepository.save(image);
-        log.info("Image deleted (soft): {}", imageId);
     }
 
-    private SupplierEquipmentImageDTO mapToDTO(SupplierEquipmentImages image) {
-        SupplierEquipmentImageDTO dto = new SupplierEquipmentImageDTO();
-        dto.setImageUrl(image.getImageUrl());
-        dto.setImageType(image.getImageType().toString());
-        dto.setDisplayOrder(image.getDisplayOrder());
-        return dto;
+    private void saveImage(SupplierEquipment equipment, MultipartFile file, ImageType imageType) throws IOException {
+        SupplierEquipmentImages image = new SupplierEquipmentImages();
+        image.setEquipment(equipment);
+        image.setImageData(file.getBytes());
+        image.setFileName(file.getOriginalFilename());
+        image.setContentType(file.getContentType());
+        image.setImageType(imageType);
+        image.setUploadedDate(LocalDateTime.now());
+        image.setIsDeleted(false);
+        imageRepository.save(image);
     }
 }
 

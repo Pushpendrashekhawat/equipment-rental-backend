@@ -1,0 +1,92 @@
+package com.bidforsure.tools.supplier.mapper;
+
+import com.bidforsure.tools.enums.AddressType;
+import com.bidforsure.tools.products.models.MasterEquipment;
+import com.bidforsure.tools.settings.models.Address;
+import com.bidforsure.tools.supplier.dtos.SupplierEquipmentDTO;
+import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageResponseDTO;
+import com.bidforsure.tools.supplier.enums.ConditionStatus;
+import com.bidforsure.tools.supplier.enums.EquipmentStatus;
+import com.bidforsure.tools.supplier.models.Supplier;
+import com.bidforsure.tools.supplier.models.SupplierEquipment;
+import com.bidforsure.tools.supplier.models.SupplierEquipmentImages;
+
+import java.time.LocalDateTime;
+
+public class SupplierDataMapper {
+    private SupplierDataMapper () {
+        // Private constructor to prevent instantiation
+    }
+    public static SupplierEquipment mapToSupplierEquipment(Supplier supplier, SupplierEquipmentDTO supplierEquipmentDTO) {
+        SupplierEquipment equipment = new SupplierEquipment();
+        equipment.setSupplier(supplier);
+        equipment.setManufacturingYear(supplierEquipmentDTO.getManufacturingYear());
+        equipment.setQuantity(supplierEquipmentDTO.getQuantity());
+        equipment.setBaseDailyRate(supplierEquipmentDTO.getBaseDailyRate());
+        equipment.setIsAvailable(supplierEquipmentDTO.getIsAvailable());
+        Address currentLocation = new Address();
+        currentLocation.setAddressLine(supplierEquipmentDTO.getAddressLine1());
+        currentLocation.setAddressType(AddressType.EQUIPMENT_LOCATION);
+        currentLocation.setDistrict(supplierEquipmentDTO.getDistrict());
+        currentLocation.setState(supplierEquipmentDTO.getState());
+        currentLocation.setPincode(supplierEquipmentDTO.getPincode());
+        currentLocation.setCity(supplierEquipmentDTO.getCity());
+        equipment.setCurrentLocationAddress(currentLocation);
+        if (supplierEquipmentDTO.getConditionStatus() != null) {
+            equipment.setConditionStatus(ConditionStatus.valueOf(supplierEquipmentDTO.getConditionStatus()));
+        }
+        if (supplierEquipmentDTO.getEquipmentStatus() != null) {
+            equipment.setEquipmentStatus(EquipmentStatus.valueOf(supplierEquipmentDTO.getEquipmentStatus()));
+        }
+        equipment.setCreatedDate(LocalDateTime.now());
+        equipment.setModifiedDate(LocalDateTime.now());
+        return equipment;
+    }
+
+    public static SupplierEquipmentDTO mapToSupplierEquipmentDTO(SupplierEquipment equipment) {
+        SupplierEquipmentDTO dto = new SupplierEquipmentDTO();
+        dto.setEquipmentId(equipment.getEquipmentId());
+        dto.setManufacturingYear(equipment.getManufacturingYear());
+        if (equipment.getMasterEquipment() != null) {
+            MasterEquipment m = equipment.getMasterEquipment();
+            dto.setMasterEquipmentId(m.getId());
+            dto.setSubcategoryId(m.getSubcategory() != null ? m.getSubcategory().getId() : null);
+            dto.setBrand(m.getBrand());
+            dto.setModelNumber(m.getModel());
+            dto.setCapacity(m.getCapacity());
+            dto.setCapacityUnit(m.getUnit() != null ? m.getUnit().name() : null);
+        }
+        Address address = equipment.getCurrentLocationAddress();
+        if (address != null) {
+            dto.setAddressLine1(address.getAddressLine());
+            dto.setCity(address.getCity());
+            dto.setState(address.getState());
+            dto.setDistrict(address.getDistrict());
+            dto.setPincode(address.getPincode());
+        }
+        dto.setIsVerified(equipment.getIsVerified());
+        dto.setQuantity(equipment.getQuantity());
+        dto.setBaseDailyRate(equipment.getBaseDailyRate());
+        dto.setIsAvailable(equipment.getIsAvailable());
+        if (equipment.getConditionStatus() != null) {
+            dto.setConditionStatus(equipment.getConditionStatus().toString());
+        }
+        if (equipment.getEquipmentStatus() != null) {
+            dto.setEquipmentStatus(equipment.getEquipmentStatus().toString());
+        }
+        return dto;
+    }
+
+    public static SupplierEquipmentImageResponseDTO convertToEquipmentImageDTO(SupplierEquipmentImages image) {
+        SupplierEquipmentImageResponseDTO dto = new SupplierEquipmentImageResponseDTO();
+        dto.setImageId(image.getImageId());
+        if (image.getEquipment() != null) {
+            dto.setEquipmentId(image.getEquipment().getEquipmentId());
+        }
+        dto.setFileName(image.getFileName());
+        dto.setContentType(image.getContentType());
+        dto.setImageType(image.getImageType());
+        dto.setImageData(image.getImageData());
+        return dto;
+    }
+}

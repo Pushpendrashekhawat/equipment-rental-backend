@@ -1,11 +1,8 @@
 package com.bidforsure.tools.supplier.enums;
 
 public enum ImageType {
-    FRONT,
-    SIDE,
-    BACK,
-    TOP,
-    DETAIL,
-    OPERATIONAL,
+    RC,
+    INSURANCE,
+    PRODUCT,
     OTHER
 }

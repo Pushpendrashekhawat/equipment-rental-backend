@@ -1,101 +1,67 @@
 package com.bidforsure.tools.supplier.controllers;
 
 
-import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageDTO;
+import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageRequestDTO;
+import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageResponseDTO;
 import com.bidforsure.tools.supplier.services.SupplierEquipmentImageService;
 import com.bidforsure.tools.utils.ResponseModel;
-import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
 @CrossOrigin
 @RestController
-@RequestMapping("api/v1/supplier-equipment-images")
+@RequestMapping("api/v1/supplier/equipment")
 @AllArgsConstructor
 @Slf4j
 public class SupplierEquipmentImageController {
-
     private final SupplierEquipmentImageService supplierEquipmentImageService;
 
-    /**
-     * Add Image
-     * POST /api/v1/supplier-equipment-images
-     */
-    @PostMapping
-    public ResponseEntity<?> addImage(
-        @RequestParam long equipmentId,
-        @Valid @RequestBody SupplierEquipmentImageDTO imageDTO) {
-        log.info("Adding image for equipment: {}", equipmentId);
+    @Secured("ROLE_SUPPLIER")
+    @PostMapping(value = "/documents", consumes = "multipart/form-data")
+    public ResponseEntity<?> uploadDocuments(@RequestParam long equipmentId, @RequestParam("rcDocument") MultipartFile rcDocument,
+                                             @RequestParam("insuranceDocument") MultipartFile insuranceDocument) {
         try {
-            SupplierEquipmentImageDTO savedImage = supplierEquipmentImageService.addImage(equipmentId, imageDTO);
-            return ResponseModel.success("Image added successfully", savedImage);
+            supplierEquipmentImageService.uploadDocuments(equipmentId, rcDocument, insuranceDocument);
+            return ResponseModel.success("RC and insurance documents uploaded successfully");
         } catch (Exception e) {
-            log.error("Image add failed: {}", e.getMessage());
+            log.error("Document upload failed: {}", e.getMessage());
             return ResponseModel.error(e.getMessage());
         }
     }
 
-    /**
-     * Get Image Details
-     * GET /api/v1/supplier-equipment-images/1
-     */
-    @GetMapping("/{imageId}")
-    public ResponseEntity<?> getImage(@PathVariable long imageId) {
-        log.info("Fetching image: {}", imageId);
+    @Secured("ROLE_SUPPLIER")
+    @PostMapping(value = "/product/images", consumes = "multipart/form-data")
+    public ResponseEntity<?> uploadProductImages(@RequestParam long equipmentId, @RequestParam("images") List<MultipartFile> images) {
         try {
-            SupplierEquipmentImageDTO image = supplierEquipmentImageService.getImage(imageId);
-            return ResponseModel.success("Image retrieved", image);
+            supplierEquipmentImageService.uploadProductImages(equipmentId, images);
+            return ResponseModel.success("Product images uploaded successfully");
         } catch (Exception e) {
-            log.error("Image fetch failed: {}", e.getMessage());
+            log.error("Product image upload failed: {}", e.getMessage());
             return ResponseModel.error(e.getMessage());
         }
     }
 
-    /**
-     * Get All Images for Equipment
-     * GET /api/v1/supplier-equipment-images/equipment/1
-     */
-    @GetMapping("/equipment/{equipmentId}")
-    public ResponseEntity<?> getEquipmentImages(@PathVariable long equipmentId) {
-        log.info("Fetching images for equipment: {}", equipmentId);
+    @Secured("ROLE_SUPPLIER")
+    @GetMapping("/types/get")
+    public ResponseEntity<?> getEquipmentImagesByTypes(@RequestBody SupplierEquipmentImageRequestDTO requestDTO) {
         try {
-            List<SupplierEquipmentImageDTO> images = supplierEquipmentImageService.getEquipmentImages(equipmentId);
-            return ResponseModel.success("Equipment images retrieved", images);
+            List<SupplierEquipmentImageResponseDTO> images = supplierEquipmentImageService.getEquipmentImagesByTypes(requestDTO);
+            return ResponseModel.success("Images retrieved successfully", images);
         } catch (Exception e) {
-            log.error("Equipment images fetch failed: {}", e.getMessage());
+            log.error("Failed to fetch images: {}", e.getMessage());
             return ResponseModel.error(e.getMessage());
         }
     }
 
-    /**
-     * Update Image
-     * PUT /api/v1/supplier-equipment-images/1
-     */
-    @PutMapping("/{imageId}")
-    public ResponseEntity<?> updateImage(
-        @PathVariable long imageId,
-        @Valid @RequestBody SupplierEquipmentImageDTO imageDTO) {
-        log.info("Updating image: {}", imageId);
-        try {
-            SupplierEquipmentImageDTO updatedImage = supplierEquipmentImageService.updateImage(imageId, imageDTO);
-            return ResponseModel.success("Image updated successfully", updatedImage);
-        } catch (Exception e) {
-            log.error("Image update failed: {}", e.getMessage());
-            return ResponseModel.error(e.getMessage());
-        }
-    }
-
-    /**
-     * Delete Image (Soft Delete)
-     * DELETE /api/v1/supplier-equipment-images/1
-     */
+    @Secured("ROLE_SUPPLIER")
     @DeleteMapping("/{imageId}")
     public ResponseEntity<?> deleteImage(@PathVariable long imageId) {
-        log.info("Deleting image: {}", imageId);
         try {
             supplierEquipmentImageService.deleteImage(imageId);
             return ResponseModel.success("Image deleted successfully");
