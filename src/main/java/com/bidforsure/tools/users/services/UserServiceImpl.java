@@ -135,7 +135,7 @@ public class UserServiceImpl implements UserService {
 
             String gstNumber = profileUpdateModel.getGst().trim();
             // Validate GST format
-            if (!Pattern.matches(AppConstant.PHONE_REGEX, gstNumber)) {
+            if (!Pattern.matches(AppConstant.GST_REGEX, gstNumber)) {
                 throw new RuntimeException("Invalid GST format. Please enter a valid GST number");
             }
 
