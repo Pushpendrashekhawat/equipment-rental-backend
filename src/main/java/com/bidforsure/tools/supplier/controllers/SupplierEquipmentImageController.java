@@ -3,6 +3,8 @@ package com.bidforsure.tools.supplier.controllers;
 
 import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageRequestDTO;
 import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageResponseDTO;
+import com.bidforsure.tools.supplier.enums.ImageType;
+import com.bidforsure.tools.supplier.mapper.SupplierDataMapper;
 import com.bidforsure.tools.supplier.services.SupplierEquipmentImageService;
 import com.bidforsure.tools.utils.ResponseModel;
 import lombok.AllArgsConstructor;
@@ -49,9 +51,9 @@ public class SupplierEquipmentImageController {
 
     @Secured("ROLE_SUPPLIER")
     @GetMapping("/types/get")
-    public ResponseEntity<?> getEquipmentImagesByTypes(@RequestBody SupplierEquipmentImageRequestDTO requestDTO) {
+    public ResponseEntity<?> getEquipmentImagesByTypes(@RequestParam Long equipmentId, @RequestParam List<ImageType> imageTypes) {
         try {
-            List<SupplierEquipmentImageResponseDTO> images = supplierEquipmentImageService.getEquipmentImagesByTypes(requestDTO);
+            List<SupplierEquipmentImageResponseDTO> images = supplierEquipmentImageService.getEquipmentImagesByTypes(SupplierDataMapper.mapToEquipmentImageRequestDTO(equipmentId, imageTypes));
             return ResponseModel.success("Images retrieved successfully", images);
         } catch (Exception e) {
             log.error("Failed to fetch images: {}", e.getMessage());

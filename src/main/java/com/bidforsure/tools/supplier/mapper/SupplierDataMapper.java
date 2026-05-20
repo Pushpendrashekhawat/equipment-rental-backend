@@ -4,14 +4,17 @@ import com.bidforsure.tools.enums.AddressType;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.settings.models.Address;
 import com.bidforsure.tools.supplier.dtos.SupplierEquipmentDTO;
+import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageRequestDTO;
 import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageResponseDTO;
 import com.bidforsure.tools.supplier.enums.ConditionStatus;
 import com.bidforsure.tools.supplier.enums.EquipmentStatus;
+import com.bidforsure.tools.supplier.enums.ImageType;
 import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.supplier.models.SupplierEquipment;
 import com.bidforsure.tools.supplier.models.SupplierEquipmentImages;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class SupplierDataMapper {
     private SupplierDataMapper () {
@@ -87,6 +90,13 @@ public class SupplierDataMapper {
         dto.setContentType(image.getContentType());
         dto.setImageType(image.getImageType());
         dto.setImageData(image.getImageData());
+        return dto;
+    }
+
+    public static SupplierEquipmentImageRequestDTO mapToEquipmentImageRequestDTO(long equipmentId, List<ImageType> imageTypes) {
+        SupplierEquipmentImageRequestDTO dto = new SupplierEquipmentImageRequestDTO();
+        dto.setEquipmentId(equipmentId);
+        dto.setImageTypes(imageTypes);
         return dto;
     }
 }
