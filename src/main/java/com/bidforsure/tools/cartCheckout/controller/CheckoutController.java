@@ -5,7 +5,7 @@ import com.bidforsure.tools.cartCheckout.models.CheckoutDetailsToProceed;
 import com.bidforsure.tools.cartCheckout.services.CartService;
 import com.bidforsure.tools.cartCheckout.services.CheckoutService;
 import com.bidforsure.tools.constant.AppConstant;
-import com.bidforsure.tools.products.models.ProductEnquiry;
+import com.bidforsure.tools.enquiry.models.ProductEnquiryRequest;
 import com.bidforsure.tools.smsGateway.EmailService;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.services.UserService;
@@ -34,7 +34,7 @@ public class CheckoutController {
     @PostMapping("create")
     public ResponseEntity<?> createCheckout(@Valid @RequestBody CheckoutDetails checkoutDetails, Authentication auth) {
 
-        Long userId= AuthUtil.getUserId();
+        Long userId = AuthUtil.getUserId();
         try {
             checkoutDetails.setUserId(userId);
             CheckoutDetails response = checkoutService.saveCheckout(checkoutDetails);
@@ -110,13 +110,13 @@ public class CheckoutController {
         checkoutDetailsToProceed.setState(user.getState());
         checkoutDetailsToProceed.setPin(user.getPinCode());
 
-            return ResponseModel.success(AppConstant.CHECKOUT_DETAILED, checkoutDetailsToProceed);
+        return ResponseModel.success(AppConstant.CHECKOUT_DETAILED, checkoutDetailsToProceed);
     }
 
     @PostMapping("enquiry")
-    public ResponseEntity<?> customerEnquiry(@Valid @RequestBody ProductEnquiry enquiry, Authentication auth) {
+    public ResponseEntity<?> customerEnquiry(@Valid @RequestBody ProductEnquiryRequest enquiry, Authentication auth) {
         try {
-            checkoutService.saveEnquiry(enquiry);
+            checkoutService.saveEnquiry(enquiry, auth);
             return ResponseModel.success(AppConstant.ENQUIRY_RECEIVED);
         } catch (IllegalArgumentException e) {
             return ResponseModel.error(e.getMessage());
@@ -128,10 +128,9 @@ public class CheckoutController {
 
 
     @GetMapping("/orders")
-    public ResponseEntity<?> getOrders(Authentication authentication, @RequestParam(defaultValue = "0") int start, @RequestParam(defaultValue = "5") int size) {
-
+    public ResponseEntity<?> getOrders(Authentication authentication) {
         User user = (User) authentication.getPrincipal();
-        return ResponseModel.success(AppConstant.ORDER_FETCH_SUCCESS, checkoutService.getOrdersDetailsByUserId(user.getUserId(), start, size));
+        return ResponseModel.success(AppConstant.ORDER_FETCH_SUCCESS, checkoutService.getOrdersDetailsByUserId(user.getUserId()));
 
     }
 }

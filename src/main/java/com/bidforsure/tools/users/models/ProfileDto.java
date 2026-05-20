@@ -1,18 +1,14 @@
 package com.bidforsure.tools.users.models;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
+
+import lombok.*;
 
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-
 @ToString
-public class ProfileRequestModel {
+public class ProfileDto {
     private String email;
     private String fullName;
     private String phoneNumber;

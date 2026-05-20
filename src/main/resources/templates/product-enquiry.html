@@ -43,26 +43,26 @@
                    style="font-size:15px;background-color:#f9fafb;border-radius:6px;border-collapse:separate;">
               <tr>
                 <td width="30%" style="border-bottom:1px solid #eeeeee;"><strong>Client Name:</strong></td>
-                <td style="border-bottom:1px solid #eeeeee;" th:text="${checkout.firstName}">John Doe</td>
+                <td style="border-bottom:1px solid #eeeeee;" th:text="${Enquiry.name}">John Doe</td>
               </tr>
               <tr>
                 <td style="border-bottom:1px solid #eeeeee;"><strong>Phone:</strong></td>
                 <td style="border-bottom:1px solid #eeeeee;color:#1e293b;font-weight:bold;font-size:18px;">
-                  <a th:href="'tel:' + ${checkout.phoneNumber}" style="color:#1e293b;text-decoration:none;"
-                     th:text="${checkout.phoneNumber}">+91 0000000000</a>
+                  <a th:href="'tel:' + ${Enquiry.phoneNumber}" style="color:#1e293b;text-decoration:none;"
+                     th:text="${Enquiry.phoneNumber}">+91 0000000000</a>
                 </td>
               </tr>
               <tr>
                 <td style="border-bottom:1px solid #eeeeee;"><strong>Email:</strong></td>
-                <td style="border-bottom:1px solid #eeeeee;" th:text="${checkout.email}">client@email.com</td>
+                <td style="border-bottom:1px solid #eeeeee;" th:text="${Enquiry.email}">client@email.com</td>
               </tr>
               <tr>
                 <td style="border-bottom:1px solid #eeeeee;"><strong>City:</strong></td>
-                <td style="border-bottom:1px solid #eeeeee;" th:text="${checkout.city}">Location</td>
+                <td style="border-bottom:1px solid #eeeeee;" th:text="${Enquiry.city}">Location</td>
               </tr>
               <tr>
                 <td><strong>Requested Period:</strong></td>
-                <td th:text="${checkout.duration}">Duration</td>
+                <td th:text="${Enquiry.rentalPeriod}">Duration</td>
               </tr>
             </table>
 

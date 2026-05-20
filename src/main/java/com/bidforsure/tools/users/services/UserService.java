@@ -1,6 +1,6 @@
 package com.bidforsure.tools.users.services;
 
-import com.bidforsure.tools.users.models.ProfileRequestModel;
+import com.bidforsure.tools.users.models.ProfileDto;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.models.UserRole;
 import org.springframework.data.domain.Page;
@@ -23,9 +23,9 @@ public interface UserService {
 
     Page<User> getAllUsersByRole(UserRole role, Integer start, Integer size);
 
-    ProfileRequestModel getLoggedInUserProfile(Authentication authentication);
+    ProfileDto getLoggedInUserProfile(Authentication authentication);
 
-    ProfileRequestModel updateUserProfile(ProfileRequestModel profileUpdateModel, Authentication authentication);
+    ProfileDto updateUserProfile(ProfileDto profileDto, Authentication authentication);
 
     void updateUser(User user);
 }

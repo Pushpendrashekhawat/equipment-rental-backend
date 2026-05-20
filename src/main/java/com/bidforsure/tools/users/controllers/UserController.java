@@ -1,10 +1,7 @@
 package com.bidforsure.tools.users.controllers;
 
 import com.bidforsure.tools.constant.AppConstant;
-import com.bidforsure.tools.users.models.ProfileRequestModel;
-import com.bidforsure.tools.users.models.User;
-import com.bidforsure.tools.users.models.UserRegistrationModel;
-import com.bidforsure.tools.users.models.UserRole;
+import com.bidforsure.tools.users.models.*;
 import com.bidforsure.tools.users.services.UserService;
 import com.bidforsure.tools.utils.ResponseModel;
 import jakarta.validation.Valid;
@@ -25,7 +22,7 @@ public class UserController {
     // ------------------Admin--------------------------------------
     @PostMapping("admin")
     public ResponseEntity<?> createAdmin(@RequestBody @Valid UserRegistrationModel userRegistrationModel) {
-        log.info(AppConstant.CREATE_ADMIN );
+        log.info(AppConstant.CREATE_ADMIN);
         User user = this.userService.userByEmail(userRegistrationModel.getEmail()); // find the existing user with
         if (user != null) {
             return ResponseModel.error(AppConstant.ADMIN_ALREADY_EXIST);
@@ -44,33 +41,21 @@ public class UserController {
 
     @GetMapping("profile")
     public ResponseEntity<?> getProfile(Authentication authentication) {
-        ProfileRequestModel response = this.userService.getLoggedInUserProfile(authentication);
+        ProfileDto response = this.userService.getLoggedInUserProfile(authentication);
         return ResponseModel.success(AppConstant.USER_FETCH_SUCCESS, response);
     }
 
     @PutMapping("profile")
-    public ResponseEntity<?> updateProfile(@RequestBody @Valid ProfileRequestModel userRequestModel,
-                                           Authentication authentication) {
-        log.info(AppConstant.PROFILE_UPDATE_REQUEST);
+    public ResponseEntity<?> updateProfile(@RequestBody @Valid ProfileDto profileDto, Authentication authentication) {
         try {
-            ProfileRequestModel updatedProfile = this.userService.updateUserProfile(userRequestModel,authentication);
-            log.info("Profile update request received | userId={} | email={} | requestPayload={}",
-                authentication.getName(),
-                userRequestModel.getEmail(),
-                userRequestModel
-            );
-            return ResponseModel.success(AppConstant.PROFILE_UPDATED_SUCCESS , updatedProfile);
+            ProfileDto updatedProfile = this.userService.updateUserProfile(profileDto, authentication);
+            return ResponseModel.success(AppConstant.PROFILE_UPDATED_SUCCESS, updatedProfile);
         } catch (RuntimeException e) {
             log.error(AppConstant.PROFILE_UPDATE_FAILED, e.getMessage());
             return ResponseModel.error(e.getMessage());
         } catch (Exception e) {
-            log.error(AppConstant.PROFILE_UPDATE_REQUEST_LOGS,
-                authentication.getName(),
-                userRequestModel.getEmail(),
-                e.getMessage(),
-                e
-            );
-            return ResponseModel.error(AppConstant.PROFILE_UPDATE_FAILED );
+            log.error(AppConstant.PROFILE_UPDATE_REQUEST_LOGS, authentication.getName(), profileDto.getEmail(), e.getMessage(), e);
+            return ResponseModel.error(AppConstant.PROFILE_UPDATE_FAILED);
         }
     }
 

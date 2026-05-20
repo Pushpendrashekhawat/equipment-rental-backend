@@ -18,6 +18,7 @@ public class AppConstant {
     public static final String ACCOUNT_DISABLED = "Your account has been disabled, please contact the administrator";
     public static final String INVALID_CREDENTIALS = "Invalid credentials";
     public static final String FIRST_NAME_REQUIRED = "First name is required.";
+    public static final String Name = "Name is required.";
     public static final String PHONE_NUMBER_REQUIRED = "Phone number cannot be empty.";
     public static final String CART_ID_REQUIRED = "CartId should not be empty";
     public static final String JOBSITE_ADDRESS_REQUIRED = "Job site address should not be empty";
@@ -61,6 +62,10 @@ public class AppConstant {
     public static final String CHECKOUT_ID_REQUIRED = "CheckoutId is required for update";
     public static final String USER_SESSION_EXPIRED = "User session expired or not logged in";
     public static final String TAX_ID_REQUIRED = "PAN or GST is required";
+    public static final String TAX_ID_GST_REQUIRED = "GST is required";
+    public static final String TAX_ID_PAN_REQUIRED = "PAN is required";
+    public static final String TAX_ID_GST_INVALID = "Invalid GST format";
+    public static final String TAX_ID_PAN_INVALID = "Invalid Pan format";
     public static final String INVALID_TAX_ID_FORMAT = "Invalid PAN or GST format";
     public static final String CHECKOUT_GET_BY_ID = "Fetching checkout by ID: {}";
     public static final String USER_FETCH_SUCCESS = "User fetch successfully";
@@ -140,3 +145,4 @@ public class AppConstant {
     public static final String  TOKEN= "token";
     public static final String CAN_NOT_DELETE_MAIN_IMAGE = "Product Main image should not be delete, Its only replace";
 }
+

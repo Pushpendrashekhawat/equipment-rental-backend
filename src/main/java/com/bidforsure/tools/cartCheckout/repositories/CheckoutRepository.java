@@ -6,10 +6,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 public interface CheckoutRepository extends JpaRepository<CheckoutDetails, Long> {
-    Page<CheckoutDetails> findByUserId(
-        Long userId,
-        Pageable pageable
-    );
+    List<CheckoutDetails> findByUserId(
+        Long userId);
 }

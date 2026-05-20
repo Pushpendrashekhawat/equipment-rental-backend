@@ -1,10 +1,8 @@
 package com.bidforsure.tools.cartCheckout.models;
 
+import com.bidforsure.tools.constant.AppConstant;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -30,6 +28,8 @@ public class CheckoutDetails {
     @NotBlank(message = "phone no should not be null")
     @NotNull(message = "phone no should not be null")
     @NotEmpty(message = "phone no should not be null")
+
+    @Pattern(regexp = AppConstant.PHONE_REGEX, message = AppConstant.INVALID_PHONE_NUMBER)
     @Size(min = 10, max = 16, message = "Phone Number should be contains 10-16 digits")
     private String phoneNumber;
     private String email;
