@@ -3,13 +3,13 @@ package com.bidforsure.tools.supplier.mapper;
 import com.bidforsure.tools.enums.AddressType;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.settings.models.Address;
-import com.bidforsure.tools.supplier.dtos.SupplierEquipmentDTO;
-import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageRequestDTO;
-import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageResponseDTO;
+import com.bidforsure.tools.supplier.dtos.*;
 import com.bidforsure.tools.supplier.enums.ConditionStatus;
 import com.bidforsure.tools.supplier.enums.EquipmentStatus;
 import com.bidforsure.tools.supplier.enums.ImageType;
+import com.bidforsure.tools.supplier.enums.RegistrationStep;
 import com.bidforsure.tools.supplier.models.Supplier;
+import com.bidforsure.tools.supplier.models.SupplierBankDetails;
 import com.bidforsure.tools.supplier.models.SupplierEquipment;
 import com.bidforsure.tools.supplier.models.SupplierEquipmentImages;
 
@@ -98,5 +98,44 @@ public class SupplierDataMapper {
         dto.setEquipmentId(equipmentId);
         dto.setImageTypes(imageTypes);
         return dto;
+    }
+
+    public static SupplierResponseDTO mapCompleteSupplierToResponseDTO(Supplier supplier) {
+        SupplierResponseDTO supplierResponseDTO = mapPartialSupplierToResponseDTO(supplier);
+        SupplierBankDetailsResponseDTO bankDetailsDTO = null;
+        SupplierBankDetails bankDetails = supplier.getBankDetails();
+        if (bankDetails != null) {
+            bankDetailsDTO = SupplierBankDetailsResponseDTO.builder()
+                .bankDetailsId(bankDetails.getBankDetailId())
+                .accountHolderName(bankDetails.getAccountHolderName())
+                .accountNumber(bankDetails.getAccountNumber())
+                .ifscCode(bankDetails.getIfscCode())
+                .bankName(bankDetails.getBankName())
+                .branchName(bankDetails.getBranchName())
+                .accountType(bankDetails.getAccountType().name())
+                .build();
+        }
+        supplierResponseDTO.setSupplierBankDetailsDTO(bankDetailsDTO);
+        return supplierResponseDTO;
+    }
+
+    public static SupplierResponseDTO mapPartialSupplierToResponseDTO(Supplier supplier) {
+        return SupplierResponseDTO.builder()
+            .supplierId(supplier.getSupplierId())
+            .businessName("test Business")
+            .businessType(supplier.getBusinessType())
+            .gstNumber(supplier.getGstNumber())
+            .gstVerified(supplier.getGstVerified())
+            .isRegistered(RegistrationStep.REGISTERED.equals(supplier.getCurrentStep()) ? true : false)
+            .panNumber(supplier.getPanNumber())
+            .registeredAddress("Shop No. 12, Ground Floor Sai Complex, MG Road Near Sikandarpur Metro Station Gurgaon, Haryana - 122002")
+            .verificationStatus(supplier.getVerificationStatus())
+            .profileCompletionPercentage(supplier.getProfileCompletionPercentage())
+            .isActive(supplier.getIsActive())
+            .currentStep(RegistrationStep.REGISTERED.equals(supplier.getCurrentStep()) ? null : supplier.getCurrentStep())
+            .phoneNumber(supplier.getUser().getPhoneNumber())
+            .email(supplier.getUser().getEmail())
+            .fullName(supplier.getUser().getFullName())
+            .build();
     }
 }

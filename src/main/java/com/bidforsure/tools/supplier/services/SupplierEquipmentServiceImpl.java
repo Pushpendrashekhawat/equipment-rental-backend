@@ -161,10 +161,7 @@ public class SupplierEquipmentServiceImpl implements SupplierEquipmentService {
     @Transactional
     public void deleteEquipment(long equipmentId) {
         log.info("Deleting equipment: {}", equipmentId);
-
-        SupplierEquipment equipment = equipmentRepository.findById(equipmentId)
-            .orElseThrow(() -> new RuntimeException("Equipment not found"));
-
+        SupplierEquipment equipment = equipmentRepository.findById(equipmentId).orElseThrow(() -> new RuntimeException("Equipment not found"));
         equipment.setIsDeleted(true);
         equipmentRepository.save(equipment);
         log.info("Equipment deleted (soft): {}", equipmentId);

@@ -32,19 +32,10 @@ public class SupplierOnboardingController {
      */
     @Secured("ROLE_SUPPLIER")
     @PostMapping("/{supplierId}/register/gst")
-    public ResponseEntity<?> verifyGST(
-        @PathVariable long supplierId,
-        @RequestParam @Pattern(
-            regexp = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][A-Z0-9]Z[A-Z0-9]$",
-            message = "Invalid GST number"
-        ) String gstNumber) {
-        log.info("GST verification request for supplier: {}", supplierId);
+    public ResponseEntity<?> verifyGST(@PathVariable long supplierId, @RequestParam @Pattern(regexp = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][A-Z0-9]Z[A-Z0-9]$", message = "Invalid GST number") String gstNumber) {
         try {
             SupplierResponseDTO supplier = supplierService.verifyAndSaveGST(supplierId, gstNumber);
-            return ResponseModel.success(
-                "GST verified successfully. Proceed to business details.",
-                supplier
-            );
+            return ResponseModel.success("GST verified successfully. Proceed to business details.", supplier);
         } catch (Exception e) {
             log.error("GST verification failed: {}", e.getMessage());
             return ResponseModel.error(e.getMessage());
@@ -58,16 +49,11 @@ public class SupplierOnboardingController {
      */
     @Secured("ROLE_SUPPLIER")
     @PostMapping("/{supplierId}/register/categories")
-    public ResponseEntity<?> selectEquipmentCategories(
-        @PathVariable long supplierId,
-        @RequestBody List<Long> subcategoryIds) {
+    public ResponseEntity<?> selectEquipmentCategories(@PathVariable long supplierId, @RequestBody List<Long> subcategoryIds) {
         log.info("Equipment categories selection for supplier: {}", supplierId);
         try {
             SupplierResponseDTO supplier = supplierService.selectEquipmentCategories(supplierId, subcategoryIds);
-            return ResponseModel.success(
-                "Equipment categories selected. Proceed to dashboard to add equipment and bank details.",
-                supplier
-            );
+            return ResponseModel.success("Equipment categories selected. Proceed to dashboard to add equipment and bank details.", supplier);
         } catch (Exception e) {
             log.error("Category selection failed: {}", e.getMessage());
             return ResponseModel.error(e.getMessage());
@@ -81,7 +67,6 @@ public class SupplierOnboardingController {
     @Secured("ROLE_SUPPLIER")
     @GetMapping("/{supplierId}/progress")
     public ResponseEntity<?> getOnboardingProgress(@PathVariable long supplierId) {
-        log.info("Fetching onboarding progress for supplier: {}", supplierId);
         try {
             SupplierOnboardingStepDTO progress = supplierService.getOnboardingProgress(supplierId);
             return ResponseModel.success("Onboarding progress retrieved", progress);
@@ -98,7 +83,6 @@ public class SupplierOnboardingController {
     @Secured("ROLE_SUPPLIER")
     @GetMapping("/{supplierId}")
     public ResponseEntity<?> getSupplierDetails(@PathVariable long supplierId) {
-        log.info("Fetching supplier details: {}", supplierId);
         try {
             SupplierResponseDTO supplier = supplierService.getSupplierById(supplierId);
             return ResponseModel.success("Supplier details retrieved", supplier);
@@ -114,10 +98,7 @@ public class SupplierOnboardingController {
      */
     @Secured("ROLE_SUPPLIER")
     @PutMapping("/{supplierId}")
-    public ResponseEntity<?> updateSupplier(
-        @PathVariable long supplierId,
-        @Valid @RequestBody SupplierRegistrationRequestDTO requestDTO) {
-        log.info("Updating supplier: {}", supplierId);
+    public ResponseEntity<?> updateSupplier(@PathVariable long supplierId, @Valid @RequestBody SupplierRegistrationRequestDTO requestDTO) {
         try {
             SupplierResponseDTO supplier = supplierService.updateSupplier(supplierId, requestDTO);
             return ResponseModel.success("Supplier updated successfully", supplier);
@@ -133,7 +114,6 @@ public class SupplierOnboardingController {
      */
     @DeleteMapping("/{supplierId}")
     public ResponseEntity<?> deleteSupplier(@PathVariable long supplierId) {
-        log.info("Deleting supplier: {}", supplierId);
         try {
             supplierService.deleteSupplier(supplierId);
             return ResponseModel.success("Supplier deleted successfully");
@@ -149,7 +129,6 @@ public class SupplierOnboardingController {
      */
     @PutMapping("/{supplierId}/verify")
     public ResponseEntity<?> verifySupplier(@PathVariable long supplierId) {
-        log.info("Verifying supplier: {}", supplierId);
         try {
             Supplier supplier = supplierService.verifySupplier(supplierId);
             return ResponseModel.success("Supplier verified successfully", supplier);
@@ -164,10 +143,7 @@ public class SupplierOnboardingController {
      * PUT /api/v1/supplier/1/reject
      */
     @PutMapping("/{supplierId}/reject")
-    public ResponseEntity<?> rejectSupplier(
-        @PathVariable long supplierId,
-        @RequestParam(required = false) String notes) {
-        log.info("Rejecting supplier: {}", supplierId);
+    public ResponseEntity<?> rejectSupplier(@PathVariable long supplierId, @RequestParam(required = false) String notes) {
         try {
             Supplier supplier = supplierService.rejectSupplier(supplierId, notes != null ? notes : "");
             return ResponseModel.success("Supplier rejected successfully", supplier);
