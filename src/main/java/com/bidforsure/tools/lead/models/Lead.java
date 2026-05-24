@@ -105,10 +105,6 @@ public class Lead implements Serializable {
     @OneToMany(mappedBy = "lead", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<LeadItem> items;
 
-    @JsonIgnore
-    @OneToMany(mappedBy = "lead", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<SupplierQuote> supplierQuotes;
-
     @Column
     private LocalDateTime createdDate = LocalDateTime.now();
 

@@ -2,6 +2,7 @@ package com.bidforsure.tools.lead.models;
 
 import com.bidforsure.tools.lead.enums.BidStatus;
 import com.bidforsure.tools.lead.enums.PaymentTerms;
+import com.bidforsure.tools.supplier.models.Supplier;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
@@ -28,12 +29,12 @@ public class SupplierQuoteItem implements Serializable {
     private long supplierQuoteItemId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "supplier_quote_id", nullable = false)
-    private SupplierQuote supplierQuote;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "lead_item_id", nullable = false)
     private LeadItem leadItem;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "supplier_id", nullable = false)
+    private Supplier supplier;
 
     @Column(nullable = false)
     @NotNull
@@ -59,9 +60,6 @@ public class SupplierQuoteItem implements Serializable {
     @Column(precision = 5)
     private Double discountPercentage;
 
-    @Column(precision = 10)
-    private Double deliveryCharges;
-
     @Column
     private Integer deliveryDays;
 
@@ -78,15 +76,15 @@ public class SupplierQuoteItem implements Serializable {
 
     @Column
     @Builder.Default
-    private Boolean insuranceIncluded = false;
+    private Boolean insuranceIncluded = true;
 
     @Column
     @Builder.Default
-    private Boolean maintenanceIncluded = false;
+    private Boolean maintenanceIncluded = true;
 
     @Column
     @Builder.Default
-    private Boolean driverIncluded = false;
+    private Boolean driverIncluded = true;
 
     @Column(columnDefinition = "TEXT")
     private String additionalNotes;

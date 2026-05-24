@@ -1,0 +1,35 @@
+package com.bidforsure.tools.lead.controllers;
+
+import com.bidforsure.tools.lead.dtos.LeadItemDetailsResponseDTO;
+import com.bidforsure.tools.lead.dtos.LeadListingResponseDTO;
+import com.bidforsure.tools.lead.service.LeadService;
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.web.bind.annotation.*;
+
+@CrossOrigin
+@RestController
+@RequestMapping("api/v1/lead")
+@AllArgsConstructor
+@Slf4j
+public class LeadsController {
+
+    private final LeadService leadService;
+
+    @Secured("ROLE_SUPPLIER")
+    @GetMapping("/all")
+    public ResponseEntity<Page<LeadListingResponseDTO>> getAllLeads(@PageableDefault(size = 10) Pageable pageable) {
+        return ResponseEntity.ok(leadService.getAllLeads(pageable));
+    }
+
+    @Secured("ROLE_SUPPLIER")
+    @GetMapping("/items/{leadItemId}")
+    public ResponseEntity<LeadItemDetailsResponseDTO> getLeadItemDetails(@PathVariable Long leadItemId) {
+        return ResponseEntity.ok(leadService.getLeadItemDetails(leadItemId));
+    }
+}

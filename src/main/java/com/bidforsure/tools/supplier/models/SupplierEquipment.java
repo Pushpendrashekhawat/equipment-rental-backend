@@ -73,8 +73,5 @@ public class SupplierEquipment implements Serializable {
 
     @OneToMany(mappedBy = "equipment", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<SupplierEquipmentImages> images;
-
-    @OneToMany(mappedBy = "equipment", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<SupplierEquipmentPricing> pricing;
 }
 

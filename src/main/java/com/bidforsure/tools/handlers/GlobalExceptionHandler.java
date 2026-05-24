@@ -14,10 +14,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @RestControllerAdvice
 @Slf4j
@@ -108,6 +105,14 @@ public class GlobalExceptionHandler {
         return ResponseEntity
             .status(HttpStatus.FORBIDDEN)
             .body(response);
+    }
+
+    @ExceptionHandler(NoSuchElementException.class)
+    public ResponseEntity<Object> handleNoSuchElementException(NoSuchElementException exception) {
+        Map<String, Object> response = new HashMap<>();
+        response.put("status", "fail");
+        response.put("message", "ITEM NOT FOUND");
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 }
 

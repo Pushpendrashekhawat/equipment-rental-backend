@@ -1,0 +1,273 @@
+{
+  "info": {
+    "_postman_id": "92080b58-1356-4467-9be0-562879a65c4f",
+    "name": "Lead",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "30416507"
+  },
+  "item": [
+    {
+      "name": "get All Leads",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9TVVBQTElFUiJ9XSwic3ViIjoiOTk5OTk5OTg4OSIsImlhdCI6MTc3OTYyMDUxOCwiZXhwIjoxNzc5NjYzNzE4fQ.tzzpsUrzSfgVu1vBo3hYlJD_lvo7-Oz5fthqM9vfPIo",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/lead/all?page=0&size=5",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "lead",
+            "all"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "5",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "get All Leads",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/lead/all?page=0&size=5",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "lead",
+                "all"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Vary",
+              "value": "Origin"
+            },
+            {
+              "key": "Vary",
+              "value": "Access-Control-Request-Method"
+            },
+            {
+              "key": "Vary",
+              "value": "Access-Control-Request-Headers"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "X-XSS-Protection",
+              "value": "0"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, no-store, max-age=0, must-revalidate"
+            },
+            {
+              "key": "Pragma",
+              "value": "no-cache"
+            },
+            {
+              "key": "Expires",
+              "value": "0"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "DENY"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Date",
+              "value": "Sun, 24 May 2026 11:36:11 GMT"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=60"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"content\": [\n        {\n            \"leadItemId\": 30,\n            \"productName\": \"Excavator\",\n            \"jobStartDate\": \"25 May 2026\",\n            \"jobEndDate\": \"30 May 2026\",\n            \"minCapacity\": 5,\n            \"maxCapacity\": 10,\n            \"city\": \"Noida\",\n            \"state\": \"Uttar Pradesh\",\n            \"capacityUnit\": \"TON\",\n            \"createdAgo\": \"1 hour ago\"\n        },\n        {\n            \"leadItemId\": 27,\n            \"productName\": \"Excavator\",\n            \"jobStartDate\": \"25 May 2026\",\n            \"jobEndDate\": \"30 May 2026\",\n            \"minCapacity\": 5,\n            \"maxCapacity\": 10,\n            \"city\": \"Noida\",\n            \"state\": \"Uttar Pradesh\",\n            \"capacityUnit\": \"TON\",\n            \"createdAgo\": \"1 hour ago\"\n        },\n        {\n            \"leadItemId\": 24,\n            \"productName\": \"Excavator\",\n            \"jobStartDate\": \"25 May 2026\",\n            \"jobEndDate\": \"30 May 2026\",\n            \"minCapacity\": 5,\n            \"maxCapacity\": 10,\n            \"city\": \"Noida\",\n            \"state\": \"Uttar Pradesh\",\n            \"capacityUnit\": \"TON\",\n            \"createdAgo\": \"1 hour ago\"\n        },\n        {\n            \"leadItemId\": 21,\n            \"productName\": \"Excavator\",\n            \"jobStartDate\": \"25 May 2026\",\n            \"jobEndDate\": \"30 May 2026\",\n            \"minCapacity\": 5,\n            \"maxCapacity\": 10,\n            \"city\": \"Noida\",\n            \"state\": \"Uttar Pradesh\",\n            \"capacityUnit\": \"TON\",\n            \"createdAgo\": \"1 hour ago\"\n        },\n        {\n            \"leadItemId\": 18,\n            \"productName\": \"Excavator\",\n            \"jobStartDate\": \"25 May 2026\",\n            \"jobEndDate\": \"30 May 2026\",\n            \"minCapacity\": 5,\n            \"maxCapacity\": 10,\n            \"city\": \"Noida\",\n            \"state\": \"Uttar Pradesh\",\n            \"capacityUnit\": \"TON\",\n            \"createdAgo\": \"1 hour ago\"\n        }\n    ],\n    \"pageable\": {\n        \"pageNumber\": 0,\n        \"pageSize\": 5,\n        \"sort\": {\n            \"empty\": true,\n            \"sorted\": false,\n            \"unsorted\": true\n        },\n        \"offset\": 0,\n        \"paged\": true,\n        \"unpaged\": false\n    },\n    \"last\": false,\n    \"totalElements\": 21,\n    \"totalPages\": 5,\n    \"first\": true,\n    \"size\": 5,\n    \"number\": 0,\n    \"sort\": {\n        \"empty\": true,\n        \"sorted\": false,\n        \"unsorted\": true\n    },\n    \"numberOfElements\": 5,\n    \"empty\": false\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get Lead Details By Id",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9TVVBQTElFUiJ9XSwic3ViIjoiOTk5OTk5OTg4OSIsImlhdCI6MTc3OTYyMDUxOCwiZXhwIjoxNzc5NjYzNzE4fQ.tzzpsUrzSfgVu1vBo3hYlJD_lvo7-Oz5fthqM9vfPIo",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/lead/items/26",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "lead",
+            "items",
+            "26"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Get Lead Details By Id",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/lead/items/26",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "lead",
+                "items",
+                "26"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "",
+          "header": [
+            {
+              "key": "Vary",
+              "value": "Origin"
+            },
+            {
+              "key": "Vary",
+              "value": "Access-Control-Request-Method"
+            },
+            {
+              "key": "Vary",
+              "value": "Access-Control-Request-Headers"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "X-XSS-Protection",
+              "value": "0"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, no-store, max-age=0, must-revalidate"
+            },
+            {
+              "key": "Pragma",
+              "value": "no-cache"
+            },
+            {
+              "key": "Expires",
+              "value": "0"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "DENY"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Date",
+              "value": "Sun, 24 May 2026 12:12:23 GMT"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=60"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            }
+          ],
+          "cookie": [
+            {
+              "expires": "Invalid Date",
+              "domain": "",
+              "path": ""
+            }
+          ],
+          "body": "{\n    \"leadItemId\": 26,\n    \"equipmentType\": \"Diesel Generator\",\n    \"preferredBrand\": \"Kirloskar\",\n    \"quantity\": 1,\n    \"rentalDays\": 5,\n    \"estimatedUnitRate\": 2500,\n    \"estimatedTotalRate\": 12500,\n    \"equipmentDescription\": \"Generator for power backup\",\n    \"specialRequirements\": \"Silent generator preferred\",\n    \"itemStatus\": \"REQUESTED\",\n    \"createdAgo\": \"4 hours ago\",\n    \"jobStartDate\": \"25 May 2026\",\n    \"jobEndDate\": \"30 May 2026\",\n    \"leadId\": 4,\n    \"leadNumber\": \"LD-20260524-001\",\n    \"city\": \"Noida\",\n    \"state\": \"Uttar Pradesh\",\n    \"pincode\": \"201309\",\n    \"addressLine1\": \"Sector 62, Noida\",\n    \"productId\": 4,\n    \"productName\": \"Excavator\",\n    \"productDescription\": \"Heavy duty excavator for construction work\",\n    \"minCapacity\": 5,\n    \"maxCapacity\": 10,\n    \"capacityUnit\": \"TON\",\n    \"brand\": \"Hyundai\",\n    \"model\": \"Excavator12\"\n}"
+        }
+      ]
+    }
+  ]
+}
