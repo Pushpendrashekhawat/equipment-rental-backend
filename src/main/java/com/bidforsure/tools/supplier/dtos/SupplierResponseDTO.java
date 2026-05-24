@@ -25,8 +25,10 @@ public class SupplierResponseDTO {
     private Integer profileCompletionPercentage;
     private Boolean isActive;
     private Boolean isBankDetailsAdded;
+    private Boolean isBusinessDetailsAdded;
     private Boolean isEquipmentAdded;
     private Boolean isEquipmentDocumentsAdded;
+    private Boolean isEquipmentImagesAdded;
     private RegistrationStep currentStep;
     private String phoneNumber;
     private String email;

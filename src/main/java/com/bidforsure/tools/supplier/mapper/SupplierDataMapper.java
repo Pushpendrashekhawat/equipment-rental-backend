@@ -4,10 +4,7 @@ import com.bidforsure.tools.enums.AddressType;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.settings.models.Address;
 import com.bidforsure.tools.supplier.dtos.*;
-import com.bidforsure.tools.supplier.enums.ConditionStatus;
-import com.bidforsure.tools.supplier.enums.EquipmentStatus;
-import com.bidforsure.tools.supplier.enums.ImageType;
-import com.bidforsure.tools.supplier.enums.RegistrationStep;
+import com.bidforsure.tools.supplier.enums.*;
 import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.supplier.models.SupplierBankDetails;
 import com.bidforsure.tools.supplier.models.SupplierEquipment;
@@ -103,23 +100,29 @@ public class SupplierDataMapper {
         return dto;
     }
 
-    public static SupplierResponseDTO mapSupplierDasboardDetailsToResponseDTO(Supplier supplier) {
+    public static SupplierResponseDTO mapSupplierDashboardDetailsToResponseDTO(Supplier supplier) {
         SupplierResponseDTO supplierResponseDTO = SupplierResponseDTO.builder()
             .supplierId(supplier.getSupplierId())
             .profileCompletionPercentage(supplier.getProfileCompletionPercentage())
             .isActive(supplier.getIsActive())
             .verificationStatus(supplier.getVerificationStatus())
             .fullName(supplier.getUser().getFullName())
+            .isBusinessDetailsAdded(true)
             .isRegistered(RegistrationStep.REGISTERED.equals(supplier.getCurrentStep()) ? true : false)
             .isBankDetailsAdded(supplier.getBankDetails() != null ? true : false)
             .build();
         if (!CollectionUtils.isEmpty(supplier.getEquipment())) {
             supplierResponseDTO.setIsEquipmentAdded(true);
-            boolean hasAllRequiredImages = supplier.getEquipment().stream().anyMatch(equipment -> {
+            boolean hasDocumentsAdded = supplier.getEquipment().stream().anyMatch(equipment -> {
                 Set<ImageType> imageTypes = equipment.getImages().stream().map(SupplierEquipmentImages::getImageType).collect(Collectors.toSet());
-                return (imageTypes.contains(ImageType.RC) || imageTypes.contains(ImageType.INSURANCE)) && imageTypes.contains(ImageType.PRODUCT);
+                return imageTypes.contains(ImageType.RC) || imageTypes.contains(ImageType.INSURANCE);
             });
-            supplierResponseDTO.setIsEquipmentDocumentsAdded(hasAllRequiredImages);
+            boolean hasImagesAdded = supplier.getEquipment().stream().anyMatch(equipment -> {
+                Set<ImageType> imageTypes = equipment.getImages().stream().map(SupplierEquipmentImages::getImageType).collect(Collectors.toSet());
+                return imageTypes.contains(ImageType.PRODUCT);
+            });
+            supplierResponseDTO.setIsEquipmentDocumentsAdded(hasDocumentsAdded);
+            supplierResponseDTO.setIsEquipmentImagesAdded(hasImagesAdded);
         } else {
             supplierResponseDTO.setIsEquipmentAdded(false);
             supplierResponseDTO.setIsEquipmentDocumentsAdded(false);

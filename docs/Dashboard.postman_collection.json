@@ -22,7 +22,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:8080/api/v1/supplier/current",
+          "raw": "http://localhost:8080/api/v1/supplier/dashboard",
           "protocol": "http",
           "host": [
             "localhost"
@@ -32,7 +32,7 @@
             "api",
             "v1",
             "supplier",
-            "current"
+            "dashboard"
           ]
         }
       },
@@ -43,7 +43,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:8080/api/v1/supplier/current",
+              "raw": "http://localhost:8080/api/v1/supplier/dashboard",
               "protocol": "http",
               "host": [
                 "localhost"
@@ -53,7 +53,7 @@
                 "api",
                 "v1",
                 "supplier",
-                "current"
+                "dashboard"
               ]
             }
           },
@@ -107,7 +107,7 @@
             },
             {
               "key": "Date",
-              "value": "Sun, 24 May 2026 07:05:07 GMT"
+              "value": "Sun, 24 May 2026 08:37:22 GMT"
             },
             {
               "key": "Keep-Alive",
@@ -119,7 +119,7 @@
             }
           ],
           "cookie": [],
-          "body": "{\n    \"data\": {\n        \"supplierId\": 6,\n        \"isRegistered\": true,\n        \"verificationStatus\": \"PENDING\",\n        \"profileCompletionPercentage\": 40,\n        \"isActive\": true,\n        \"isBankDetailsAdded\": false,\n        \"isEquipmentAdded\": false,\n        \"isEquipmentDocumentsAdded\": false\n    },\n    \"count\": 1,\n    \"message\": \"Supplier details retrieved\",\n    \"status\": \"success\"\n}"
+          "body": "{\n    \"data\": {\n        \"supplierId\": 6,\n        \"isRegistered\": true,\n        \"verificationStatus\": \"PENDING\",\n        \"profileCompletionPercentage\": 100,\n        \"isActive\": true,\n        \"isBankDetailsAdded\": true,\n        \"isBusinessDetailsAdded\": true,\n        \"isEquipmentAdded\": true,\n        \"isEquipmentDocumentsAdded\": true,\n        \"isEquipmentImagesAdded\": true\n    },\n    \"count\": 1,\n    \"message\": \"Supplier details retrieved\",\n    \"status\": \"success\"\n}"
         }
       ]
     }

@@ -23,7 +23,7 @@ public class SupplierDashboardController {
      * GET /api/v1/supplier/current
      */
     @Secured("ROLE_SUPPLIER")
-    @GetMapping("/current")
+    @GetMapping("/dashboard")
     public ResponseEntity<?> getSupplierDetails(Authentication authentication) {
         try {
             SupplierResponseDTO supplier = supplierService.getSupplierDetails((User) authentication.getPrincipal());
