@@ -8,6 +8,7 @@ import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.supplier.models.SupplierBankDetails;
 import com.bidforsure.tools.supplier.repositories.SupplierBankDetailsRepository;
 import com.bidforsure.tools.supplier.repositories.SupplierRepository;
+import com.bidforsure.tools.supplier.util.SupplierUtil;
 import com.bidforsure.tools.users.models.User;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,6 +37,8 @@ public class SupplierBankDetailsServiceImpl implements SupplierBankDetailsServic
         SupplierBankDetails bankDetails = SupplierBankDetailsMapper.mapRequestDTOToSupplierBankDetails(bankDetailsDTO);
         bankDetails.setSupplier(supplier);
         SupplierBankDetails saved = bankDetailsRepository.save(bankDetails);
+        SupplierUtil.setProfileCompletion(supplier);
+        supplierRepository.save(supplier);
         log.info("Bank details saved for supplier: {}", supplier.getSupplierId());
         return SupplierBankDetailsMapper.mapSupplierBankDetailsToResponseDTO(saved);
     }

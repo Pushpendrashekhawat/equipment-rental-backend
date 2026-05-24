@@ -4,10 +4,13 @@ import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageRequestDTO;
 import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageResponseDTO;
 import com.bidforsure.tools.supplier.enums.ImageType;
 import com.bidforsure.tools.supplier.mapper.SupplierDataMapper;
+import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.supplier.models.SupplierEquipment;
 import com.bidforsure.tools.supplier.models.SupplierEquipmentImages;
 import com.bidforsure.tools.supplier.repositories.SupplierEquipmentImagesRepository;
 import com.bidforsure.tools.supplier.repositories.SupplierEquipmentRepository;
+import com.bidforsure.tools.supplier.repositories.SupplierRepository;
+import com.bidforsure.tools.supplier.util.SupplierUtil;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -25,6 +28,7 @@ public class SupplierEquipmentImageServiceImpl implements SupplierEquipmentImage
 
     private final SupplierEquipmentImagesRepository imageRepository;
     private final SupplierEquipmentRepository equipmentRepository;
+    private final SupplierRepository supplierRepository;
 
     @Override
     @Transactional
@@ -55,6 +59,11 @@ public class SupplierEquipmentImageServiceImpl implements SupplierEquipmentImage
                 continue;
             }
             saveImage(equipment, file, ImageType.PRODUCT);
+            Supplier supplier = equipment.getSupplier();
+            if (supplier.getEquipment().size() == 1) {
+                SupplierUtil.setProfileCompletion(equipment.getSupplier());
+                supplierRepository.save(supplier);
+            }
         }
     }
 

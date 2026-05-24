@@ -14,11 +14,13 @@ import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.supplier.models.SupplierEquipment;
 import com.bidforsure.tools.supplier.repositories.SupplierEquipmentRepository;
 import com.bidforsure.tools.supplier.repositories.SupplierRepository;
+import com.bidforsure.tools.supplier.util.SupplierUtil;
 import com.bidforsure.tools.users.models.User;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
@@ -45,6 +47,10 @@ public class SupplierEquipmentServiceImpl implements SupplierEquipmentService {
         SupplierEquipment equipment = SupplierDataMapper.mapToSupplierEquipment(supplier, equipmentDTO);
         equipment.setMasterEquipment(resolveMasterEquipment(equipmentDTO));
         SupplierEquipment saved = equipmentRepository.save(equipment);
+        if (!CollectionUtils.isEmpty(supplier.getEquipment()) && supplier.getEquipment().size() == 1) {
+            SupplierUtil.setProfileCompletion(supplier);
+            supplierRepository.save(supplier);
+        }
         log.info("Equipment added for supplier: {} with ID: {}", user, saved.getEquipmentId());
         return SupplierDataMapper.mapToSupplierEquipmentDTO(saved);
     }

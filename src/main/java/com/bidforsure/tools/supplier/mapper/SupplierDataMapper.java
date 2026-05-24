@@ -12,9 +12,12 @@ import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.supplier.models.SupplierBankDetails;
 import com.bidforsure.tools.supplier.models.SupplierEquipment;
 import com.bidforsure.tools.supplier.models.SupplierEquipmentImages;
+import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class SupplierDataMapper {
     private SupplierDataMapper () {
@@ -100,22 +103,27 @@ public class SupplierDataMapper {
         return dto;
     }
 
-    public static SupplierResponseDTO mapCompleteSupplierToResponseDTO(Supplier supplier) {
-        SupplierResponseDTO supplierResponseDTO = mapPartialSupplierToResponseDTO(supplier);
-        SupplierBankDetailsResponseDTO bankDetailsDTO = null;
-        SupplierBankDetails bankDetails = supplier.getBankDetails();
-        if (bankDetails != null) {
-            bankDetailsDTO = SupplierBankDetailsResponseDTO.builder()
-                .bankDetailsId(bankDetails.getBankDetailId())
-                .accountHolderName(bankDetails.getAccountHolderName())
-                .accountNumber(bankDetails.getAccountNumber())
-                .ifscCode(bankDetails.getIfscCode())
-                .bankName(bankDetails.getBankName())
-                .branchName(bankDetails.getBranchName())
-                .accountType(bankDetails.getAccountType().name())
-                .build();
+    public static SupplierResponseDTO mapSupplierDasboardDetailsToResponseDTO(Supplier supplier) {
+        SupplierResponseDTO supplierResponseDTO = SupplierResponseDTO.builder()
+            .supplierId(supplier.getSupplierId())
+            .profileCompletionPercentage(supplier.getProfileCompletionPercentage())
+            .isActive(supplier.getIsActive())
+            .verificationStatus(supplier.getVerificationStatus())
+            .fullName(supplier.getUser().getFullName())
+            .isRegistered(RegistrationStep.REGISTERED.equals(supplier.getCurrentStep()) ? true : false)
+            .isBankDetailsAdded(supplier.getBankDetails() != null ? true : false)
+            .build();
+        if (!CollectionUtils.isEmpty(supplier.getEquipment())) {
+            supplierResponseDTO.setIsEquipmentAdded(true);
+            boolean hasAllRequiredImages = supplier.getEquipment().stream().anyMatch(equipment -> {
+                Set<ImageType> imageTypes = equipment.getImages().stream().map(SupplierEquipmentImages::getImageType).collect(Collectors.toSet());
+                return (imageTypes.contains(ImageType.RC) || imageTypes.contains(ImageType.INSURANCE)) && imageTypes.contains(ImageType.PRODUCT);
+            });
+            supplierResponseDTO.setIsEquipmentDocumentsAdded(hasAllRequiredImages);
+        } else {
+            supplierResponseDTO.setIsEquipmentAdded(false);
+            supplierResponseDTO.setIsEquipmentDocumentsAdded(false);
         }
-        supplierResponseDTO.setSupplierBankDetailsDTO(bankDetailsDTO);
         return supplierResponseDTO;
     }
 

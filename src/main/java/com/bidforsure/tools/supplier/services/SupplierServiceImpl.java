@@ -223,9 +223,10 @@ public class SupplierServiceImpl implements SupplierService {
     }
 
     @Override
+    @Transactional
     public SupplierResponseDTO getSupplierDetails(User user) {
         Supplier supplier = supplierRepository.findByUser(user).orElseThrow(() -> new RuntimeException("Supplier not found"));
-        return SupplierDataMapper.mapCompleteSupplierToResponseDTO(supplier);
+        return SupplierDataMapper.mapSupplierDasboardDetailsToResponseDTO(supplier);
     }
 }
 
