@@ -39,9 +39,9 @@ public class User implements UserDetails {
     private String password;
     @Enumerated(EnumType.STRING)
     private UserRole role;
-    @Pattern(regexp = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$", message = AppConstant.TAX_ID_GST_INVALID)
+    @Pattern( regexp = "^\\d{2}[A-Z]{5}\\d{4}[A-Z][1-9A-Z]Z[\\dA-Z]$", message = AppConstant.TAX_ID_GST_INVALID)
     private String gst;
-    @Pattern(regexp = "^[A-Z]{5}[0-9]{4}[A-Z]{1}$", message = AppConstant.TAX_ID_PAN_INVALID)
+    @Pattern(regexp = "^[A-Z]{5}\\d{4}[A-Z]$", message = AppConstant.TAX_ID_PAN_INVALID)
     private String panCard;
     private String jobSiteAddress;
     private String address1;

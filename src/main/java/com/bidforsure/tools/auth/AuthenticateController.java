@@ -11,7 +11,6 @@ import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.repositories.UserRepo;
 import com.bidforsure.tools.users.services.UserService;
-import com.bidforsure.tools.utils.DateTimeUtils;
 import com.bidforsure.tools.utils.OtpUtils;
 import com.bidforsure.tools.utils.ResponseModel;
 import io.jsonwebtoken.ExpiredJwtException;
@@ -36,12 +35,10 @@ import java.util.Map;
 
 public class AuthenticateController {
 
-
     private AuthenticationManager authenticationManager;
     private JwtService jwtService;
     private UserService userService;
     private UserRepo userRepo;
-
 
     public AuthenticateController(AuthenticationManager authenticationManager, JwtService jwtService, UserService userService, UserRepo userRepo) {
         this.authenticationManager = authenticationManager;
@@ -89,20 +86,13 @@ public class AuthenticateController {
     }
 
     @PostMapping("login")
-    public ResponseEntity<?> userLogin(@RequestBody GuestUserRequest request) {
+    public ResponseEntity<Object> userLogin(@RequestBody @Valid GuestUserRequest request) {
         String phoneNumber = request.getPhoneNumber();
-        if (phoneNumber == null || !phoneNumber.matches("\\d{10}")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, AppConstant.INVALID_PHONE_NUMBER);
-        }
         String otp = OtpUtils.generateOtp(4);
         LocalDateTime expiry = OtpUtils.getOtpExpiry(10);
         User user = userRepo.getUserByPhoneNumber(phoneNumber).orElseGet(() -> {
-            String userId = DateTimeUtils.dateToken();
             User newUser = new User();
-            newUser.setFullName(null);
-            newUser.setEmail(null);
             newUser.setPhoneNumber(phoneNumber);
-            newUser.setPassword(null);
             newUser.setRole(UserRole.RENTER);
             return newUser;
         });
@@ -119,7 +109,7 @@ public class AuthenticateController {
 
     // in progress
     @PostMapping("verify-otp")
-    public ResponseEntity<?> verifyOtp(@RequestBody VerifyOtpRequest request) {
+    public ResponseEntity<Object> verifyOtp(@RequestBody @Valid VerifyOtpRequest request) {
 
         String phoneNumber = request.getPhoneNumber();
         String otp = request.getOtp();
@@ -137,7 +127,7 @@ public class AuthenticateController {
     }
 
     @PostMapping("resend-otp")
-    public ResponseEntity<?> resendOtp(@RequestBody GuestUserRequest request) {
+    public ResponseEntity<Object> resendOtp(@RequestBody @Valid GuestUserRequest request) {
         String phoneNumber = request.getPhoneNumber();
         User user = userRepo.getUserByPhoneNumber(phoneNumber).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, AppConstant.USER_NOT_FOUND));
         user.setOtp(null);

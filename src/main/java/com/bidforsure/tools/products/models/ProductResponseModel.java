@@ -19,6 +19,7 @@ public class ProductResponseModel {
     private String shortDescription;
     private String categoryId;
     private String subcategoryId;
-    private Integer priceStartFrom;
+        private Integer priceStartFrom;
+//    private List<Integer> prices;
     private boolean enquiry;
 }

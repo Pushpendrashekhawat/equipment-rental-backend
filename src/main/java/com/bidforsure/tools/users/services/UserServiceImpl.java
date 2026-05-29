@@ -98,7 +98,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public ProfileDto updateUserProfile(ProfileDto ProfileDto, Authentication authentication) {
+    public ProfileDto updateUserProfile(ProfileDto profileDto, Authentication authentication) {
         User user = (User) authentication.getPrincipal();
         User savedUser = userRepository.save(user);
         ProfileDto response = new ProfileDto();

@@ -22,7 +22,6 @@ public class UserController {
     // ------------------Admin--------------------------------------
     @PostMapping("admin")
     public ResponseEntity<?> createAdmin(@RequestBody @Valid UserRegistrationModel userRegistrationModel) {
-        log.info(AppConstant.CREATE_ADMIN);
         User user = this.userService.userByEmail(userRegistrationModel.getEmail()); // find the existing user with
         if (user != null) {
             return ResponseModel.error(AppConstant.ADMIN_ALREADY_EXIST);
@@ -34,7 +33,7 @@ public class UserController {
             newUser.setPassword(userRegistrationModel.getPassword());
             newUser.setRole(UserRole.ADMIN);
             this.userService.createUser(newUser);
-            log.info("CreateAdmin with {}", userRegistrationModel.getEmail());
+            log.info(AppConstant.ADMIN_CREATED_SUCCESS);
             return ResponseModel.created(AppConstant.ADMIN_CREATED_SUCCESS);
         }
     }

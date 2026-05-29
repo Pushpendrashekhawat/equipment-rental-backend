@@ -1,6 +1,7 @@
 package com.bidforsure.tools.users.models;
 
 
+import jakarta.validation.constraints.Pattern;
 import lombok.*;
 
 @Getter

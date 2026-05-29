@@ -11,6 +11,7 @@ import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.services.UserService;
 import com.bidforsure.tools.utils.ResponseModel;
 import com.bidforsure.tools.validations.AuthUtil;
+import com.bidforsure.tools.validations.CheckoutValidation;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,6 +35,7 @@ public class CheckoutController {
     @PostMapping("create")
     public ResponseEntity<?> createCheckout(@Valid @RequestBody CheckoutDetails checkoutDetails, Authentication auth) {
 
+        CheckoutValidation.validateCheckoutRequest(checkoutDetails);
         Long userId = AuthUtil.getUserId();
         try {
             checkoutDetails.setUserId(userId);
@@ -114,7 +116,7 @@ public class CheckoutController {
     }
 
     @PostMapping("enquiry")
-    public ResponseEntity<?> customerEnquiry(@Valid @RequestBody ProductEnquiryRequest enquiry, Authentication auth) {
+    public ResponseEntity<Object> customerEnquiry(@Valid @RequestBody ProductEnquiryRequest enquiry, Authentication auth) {
         try {
             checkoutService.saveEnquiry(enquiry, auth);
             return ResponseModel.success(AppConstant.ENQUIRY_RECEIVED);
@@ -128,9 +130,8 @@ public class CheckoutController {
 
 
     @GetMapping("/orders")
-    public ResponseEntity<?> getOrders(Authentication authentication) {
+    public ResponseEntity<Object> getOrders(Authentication authentication) {
         User user = (User) authentication.getPrincipal();
         return ResponseModel.success(AppConstant.ORDER_FETCH_SUCCESS, checkoutService.getOrdersDetailsByUserId(user.getUserId()));
-
     }
 }

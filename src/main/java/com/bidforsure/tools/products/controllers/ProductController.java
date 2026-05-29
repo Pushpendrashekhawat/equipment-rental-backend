@@ -8,14 +8,13 @@ import com.bidforsure.tools.products.services.ProductServices;
 import com.bidforsure.tools.utils.FileUtils;
 import com.bidforsure.tools.utils.ResponseModel;
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
 import org.springframework.data.domain.Page;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,14 +25,17 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @CrossOrigin
 @RestController
 @RequestMapping("product")
 @AllArgsConstructor
+@Slf4j
 public class ProductController {
     private ProductServices productServices;
     private ModelMapper mapper;
+
     /**
      * Convert Product entity to ProductResponseModel with category and subcategory IDs
      */
@@ -43,29 +45,24 @@ public class ProductController {
         responseModel.setName(product.getName());
         responseModel.setDescription(product.getDescription());
         responseModel.setShortDescription(product.getShortDescription());
-        if (product.getCategories() != null) {
-            String categoryIds = product.getCategories().stream().map(Category::getId).map(String::valueOf).reduce((a, b) -> a + "," + b).orElse("");
-            responseModel.setCategoryId(categoryIds);
-        }
-        if (product.getSubcategories() != null) {
-            String subcategoryIds = product.getSubcategories().stream().map(Subcategory::getId).map(String::valueOf).reduce((a, b) -> a + "," + b).orElse("");
-            responseModel.setSubcategoryId(subcategoryIds);
-        }
-        if (product.getPrices() != null && !product.getPrices().isEmpty()) {
-            int minPrice = Integer.MAX_VALUE;
-            for (ProductPrice price : product.getPrices()) {
-                int[] prices = {price.getAmount(), price.getAmountDaily(), price.getAmountWeekly(), price.getAmountMonthly()};
-                for (int p : prices) {
-                    if (p > 0 && p < minPrice) {
-                        minPrice = p;
-                    }
-                }
-            }
-            if (minPrice != Integer.MAX_VALUE) {
-                responseModel.setPriceStartFrom(minPrice);
-            }
-        }
         responseModel.setEnquiry(product.isEnquiry());
+
+        // Fix: use getId() instead of toString() on collections
+//        responseModel.setCategoryId(
+//            product.getCategories() != null ? String.valueOf(product.getCategories()) : null
+//        );
+//        responseModel.setSubcategoryId(
+//            product.getSubcategories() != null ? String.valueOf(product.getSubcategories().getId()) : null
+//        );
+
+        if (product.getPrices() != null && !product.getPrices().isEmpty()) {
+            Integer minPrice = product.getPrices().stream()
+                .mapToInt(ProductPrice::getAmountDaily)
+                .min()
+                .orElse(0);
+            responseModel.setPriceStartFrom(minPrice);
+        }
+
         return responseModel;
     }
     /**
@@ -225,9 +222,12 @@ public class ProductController {
     ResponseEntity<?> getProductsListBySubcategoryId(@PathVariable long subcategoryId, @RequestParam int start, @RequestParam int size) {
         Page<Product> productList = this.productServices.findAllBySubcategory(subcategoryId, start, size);
         if (productList == null) return ResponseModel.error("Products not found");
-        List<ProductResponseModel> products = mapper.map(productList.getContent(), new TypeToken<List<ProductResponseModel>>() {
-        }.getType());
-        return ResponseModel.success("Categories products", products, productList);
+
+        List<ProductResponseModel> response = productList.stream()
+            .map(this::convertToProductResponseModel)
+            .collect(Collectors.toList());
+
+        return ResponseModel.success("Categories products", response, productList);
     }
 
     @DeleteMapping("{productId}")
@@ -308,6 +308,7 @@ public class ProductController {
             return ResponseModel.error("Error updating product: " + e.getMessage());
         }
     }
+
     /**
      * Search products by name
      *

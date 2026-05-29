@@ -1,9 +1,7 @@
 package com.bidforsure.tools.cartCheckout.services;
 
 import com.bidforsure.tools.cartCheckout.Mapper.OrderMapper;
-import com.bidforsure.tools.cartCheckout.models.Cart;
-import com.bidforsure.tools.cartCheckout.models.CheckoutDetails;
-import com.bidforsure.tools.cartCheckout.models.OrderResponseDto;
+import com.bidforsure.tools.cartCheckout.models.*;
 import com.bidforsure.tools.cartCheckout.repositories.CheckoutRepository;
 import com.bidforsure.tools.constant.AppConstant;
 import com.bidforsure.tools.enquiry.models.Enquiry;
@@ -18,8 +16,8 @@ import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.repositories.UserRepo;
 import com.bidforsure.tools.users.services.UserService;
-import com.bidforsure.tools.validations.CheckoutValidation;
 import com.bidforsure.tools.validations.ValidationUtil;
+import io.micrometer.common.util.StringUtils;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -32,7 +30,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -50,22 +47,21 @@ public class CheckoutServiceImpl implements CheckoutService {
     private OrderMapper orderMapper;
     private EnquiryRepository enquiryRepository;
 
-
     @Transactional
     @Override
     public CheckoutDetails saveCheckout(CheckoutDetails checkoutDetails) {
-        CheckoutValidation.validateCheckoutRequest(checkoutDetails);
-        List<Cart> carts = cartService.getByIds(checkoutDetails.getCartIds());
-        ValidationUtil.requireTrue(carts != null && !carts.isEmpty(), AppConstant.INVALID_CART_ID);
-        carts.forEach(cart -> cart.setCheckout(true));
-        List<String> productNames = new ArrayList<>();
-        for (Cart cart : carts) {
-            productRepo.findById(cart.getProductId()).ifPresent(product -> productNames.add(product.getName()));
-        }
-        checkoutDetails.setCartDetails(carts);
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-
         ValidationUtil.requireNotNull(user, AppConstant.USER_SESSION_EXPIRED);
+        List<Cart> carts = cartService.getByIds(checkoutDetails.getCartIds());
+        if (carts == null || carts.isEmpty()) {
+            throw new IllegalStateException(AppConstant.INVALID_CART_ID);
+        }
+        carts.forEach(cart -> cart.setCheckout(true));
+
+        List<Long> cartIds = carts.stream().map(Cart::getCartId).toList();
+        List<CartItemMailDto> cartItems = productRepo.findCartItemsByCartIds(cartIds).stream().map(item -> new CartItemMailDto(item.getProductName(), item.getQuantity(), item.getPrice())).toList();
+        checkoutDetails.setCartDetails(carts);
+
         updateUserDetails(user, checkoutDetails);
         userService.updateUser(user);
         CheckoutDetails saved = checkoutRepository.save(checkoutDetails);
@@ -74,9 +70,11 @@ public class CheckoutServiceImpl implements CheckoutService {
         String paymentLink = razorpayService.createLink(saved, amount);
         saved.setBankPaymentLink(paymentLink);
         saved.setTotalAmountPay(amount);
+        checkoutRepository.save(saved);
+
         Map<String, Object> mailData = new HashMap<>();
         mailData.put(AppConstant.CHECKOUT, saved);
-        mailData.put(AppConstant.PRODUCT_NAMES, productNames);
+        mailData.put("cartItems", cartItems);
         emailService.sendMail(emailService.getSalesEmail().trim(), AppConstant.NEW_CHECKOUT_SUBMITTED + saved.getPhoneNumber(), "order-create-notification", mailData, null);
         return saved;
     }
@@ -137,33 +135,22 @@ public class CheckoutServiceImpl implements CheckoutService {
         return enq;
     }
 
-    public List<OrderResponseDto> getOrdersDetailsByUserId(Long userId) {
 
-        List<CheckoutDetails> checkouts = checkoutRepository.findByUserId(userId);
-        if (checkouts.isEmpty()) {
-            return Collections.emptyList();
-        }
-        List<Long> cartIds = checkouts.stream().flatMap(checkout -> checkout.getCartIds().stream()).distinct().toList();
-        List<Cart> carts = cartService.getByIds(cartIds);
-        Map<Long, Cart> cartMap = carts.stream().collect(Collectors.toMap(Cart::getCartId, cart -> cart));
-        List<Long> productIds = carts.stream().map(Cart::getProductId).distinct().toList();
-        Map<Long, Product> productMap = productRepo.findAllById(productIds).stream().collect(Collectors.toMap(Product::getId, product -> product));
-        return checkouts.stream().map(checkout -> {
-            List<Cart> checkoutCarts = checkout.getCartIds().stream().map(cartMap::get).filter(Objects::nonNull).toList();
-            return orderMapper.toOrderResponse(checkout, checkoutCarts, productMap);
-        }).toList();
+    public List<OrderResponseDto> getOrdersDetailsByUserId(Long userId) {
+        List<OrderProjection> rows = checkoutRepository.findAllOrdersByUserId(userId);
+        if (rows.isEmpty()) return Collections.emptyList();
+        return orderMapper.mapToOrderList(rows);
     }
 
     private void updateUserDetails(User user, CheckoutDetails checkoutDetails) {
 
         String fullName = checkoutDetails.getFirstName();
-
-        if (checkoutDetails.getLastName() != null && !checkoutDetails.getLastName().isBlank()) {
+        if (StringUtils.isNotBlank(checkoutDetails.getLastName())) {
             fullName += " " + checkoutDetails.getLastName();
         }
         user.setFullName(fullName);
         user.setRole(UserRole.RENTER);
-        if (user.getEmail() != null && user.getEmail().contains("@guest") && checkoutDetails.getEmail() != null && !checkoutDetails.getEmail().isBlank()) {
+        if (!StringUtils.isBlank(user.getEmail()) && user.getEmail().contains("@guest") && !StringUtils.isBlank(checkoutDetails.getEmail())) {
             user.setEmail(checkoutDetails.getEmail());
         }
         String taxId = checkoutDetails.getGstPan().trim().toUpperCase();
