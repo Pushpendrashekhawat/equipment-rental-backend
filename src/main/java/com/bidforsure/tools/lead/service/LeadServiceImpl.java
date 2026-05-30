@@ -28,9 +28,9 @@ public class LeadServiceImpl implements LeadService {
 
     @Transactional(readOnly = true)
     @Override
-    public LeadItemDetailsResponseDTO getLeadItemDetails(Long leadItemId) {
+    public LeadItemDetailsResponseDTO getLeadItemDetails(Long leadItemId, boolean isMyLeadItem) {
         LeadItem leadItem = leadItemRepository.findByLeadItemIdAndIsDeletedFalse(leadItemId).orElseThrow(() -> new NoSuchElementException("Lead Item Not Found with id: " + leadItemId));
-        return LeadDataMapper.mapLeadItemDetailsToResponseDTO(leadItem);
+        return isMyLeadItem ? LeadDataMapper.mapLeadItemDetailsToMyLeadDetailsResponseDTO(leadItem) : LeadDataMapper.mapLeadItemDetailsToResponseDTO(leadItem);
     }
 
 }

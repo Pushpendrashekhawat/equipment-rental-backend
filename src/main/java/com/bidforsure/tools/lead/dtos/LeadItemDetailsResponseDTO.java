@@ -2,12 +2,16 @@ package com.bidforsure.tools.lead.dtos;
 
 import com.bidforsure.tools.lead.enums.ItemStatus;
 import com.bidforsure.tools.products.enums.CapacityUnit;
+import com.bidforsure.tools.supplier.enums.RentalUnit;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.List;
 
 @Getter
 @Setter
@@ -19,18 +23,30 @@ public class LeadItemDetailsResponseDTO {
 
     // Lead Item Info
     private Long leadItemId;
-    private String equipmentType;
-    private String preferredBrand;
     private Integer quantity;
     private Integer rentalDays;
     private Double estimatedUnitRate;
     private Double estimatedTotalRate;
-    private String equipmentDescription;
-    private String specialRequirements;
     private ItemStatus itemStatus;
     private String createdAgo;
     private String jobStartDate;
     private String jobEndDate;
+    private String projectName;
+    private String projectType;
+    private String shiftType;
+    private String contractType;
+    private Boolean foodIncluded;
+    private Boolean accommodationIncluded;
+    private Boolean operatorIncluded;
+    private Boolean fuelIncluded;
+    private Integer advanceRentMonths;
+    private Integer paymentTermDays;
+    private Boolean isAdvanceIncluded;
+    private Double shiftHrs;
+    private String rentalUnit;
+    private Double rentalUnitRate;
+    private String preferredModelBrand;
+    private String preferredModelYear;
     // Lead Info
     private Long leadId;
     private String leadNumber;
@@ -45,6 +61,8 @@ public class LeadItemDetailsResponseDTO {
     private Double minCapacity;
     private Double maxCapacity;
     private CapacityUnit capacityUnit;
+    private List<String> categories;
+    private List<String> subCategories;
     //Master Info
     private String brand;
     private String model;

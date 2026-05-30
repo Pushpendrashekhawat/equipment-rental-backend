@@ -14,7 +14,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9TVVBQTElFUiJ9XSwic3ViIjoiOTk5OTk5OTg4OSIsImlhdCI6MTc3OTYyMDUxOCwiZXhwIjoxNzc5NjYzNzE4fQ.tzzpsUrzSfgVu1vBo3hYlJD_lvo7-Oz5fthqM9vfPIo",
+              "value": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9TVVBQTElFUiJ9XSwic3ViIjoiOTk5OTk5OTg4OSIsImlhdCI6MTc4MDIxOTUwOSwiZXhwIjoxNzgwMjYyNzA5fQ.i037qblirv48KXnD5wo-1UCWvk1hs-t8mkcRKqvO6As",
               "type": "string"
             }
           ]
@@ -41,8 +41,7 @@
             },
             {
               "key": "size",
-              "value": "5",
-              "type": "text"
+              "value": "5"
             }
           ]
         }
@@ -152,7 +151,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9TVVBQTElFUiJ9XSwic3ViIjoiOTk5OTk5OTg4OSIsImlhdCI6MTc3OTYyMDUxOCwiZXhwIjoxNzc5NjYzNzE4fQ.tzzpsUrzSfgVu1vBo3hYlJD_lvo7-Oz5fthqM9vfPIo",
+              "value": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9TVVBQTElFUiJ9XSwic3ViIjoiOTk5OTk5OTg4OSIsImlhdCI6MTc4MDIxOTUwOSwiZXhwIjoxNzgwMjYyNzA5fQ.i037qblirv48KXnD5wo-1UCWvk1hs-t8mkcRKqvO6As",
               "type": "string"
             }
           ]
@@ -160,7 +159,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:8080/api/v1/lead/items/26",
+          "raw": "http://localhost:8080/api/v1/lead/items/3?myLead=false",
           "protocol": "http",
           "host": [
             "localhost"
@@ -171,7 +170,14 @@
             "v1",
             "lead",
             "items",
-            "26"
+            "3"
+          ],
+          "query": [
+            {
+              "key": "myLead",
+              "value": "false",
+              "type": "text"
+            }
           ]
         }
       },
@@ -182,7 +188,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:8080/api/v1/lead/items/26",
+              "raw": "http://localhost:8080/api/v1/lead/items/3?myLead=false",
               "protocol": "http",
               "host": [
                 "localhost"
@@ -193,13 +199,20 @@
                 "v1",
                 "lead",
                 "items",
-                "26"
+                "3"
+              ],
+              "query": [
+                {
+                  "key": "myLead",
+                  "value": "false",
+                  "type": "text"
+                }
               ]
             }
           },
           "status": "OK",
           "code": 200,
-          "_postman_previewlanguage": "",
+          "_postman_previewlanguage": null,
           "header": [
             {
               "key": "Vary",
@@ -247,7 +260,7 @@
             },
             {
               "key": "Date",
-              "value": "Sun, 24 May 2026 12:12:23 GMT"
+              "value": "Sun, 31 May 2026 09:26:48 GMT"
             },
             {
               "key": "Keep-Alive",
@@ -258,14 +271,8 @@
               "value": "keep-alive"
             }
           ],
-          "cookie": [
-            {
-              "expires": "Invalid Date",
-              "domain": "",
-              "path": ""
-            }
-          ],
-          "body": "{\n    \"leadItemId\": 26,\n    \"equipmentType\": \"Diesel Generator\",\n    \"preferredBrand\": \"Kirloskar\",\n    \"quantity\": 1,\n    \"rentalDays\": 5,\n    \"estimatedUnitRate\": 2500,\n    \"estimatedTotalRate\": 12500,\n    \"equipmentDescription\": \"Generator for power backup\",\n    \"specialRequirements\": \"Silent generator preferred\",\n    \"itemStatus\": \"REQUESTED\",\n    \"createdAgo\": \"4 hours ago\",\n    \"jobStartDate\": \"25 May 2026\",\n    \"jobEndDate\": \"30 May 2026\",\n    \"leadId\": 4,\n    \"leadNumber\": \"LD-20260524-001\",\n    \"city\": \"Noida\",\n    \"state\": \"Uttar Pradesh\",\n    \"pincode\": \"201309\",\n    \"addressLine1\": \"Sector 62, Noida\",\n    \"productId\": 4,\n    \"productName\": \"Excavator\",\n    \"productDescription\": \"Heavy duty excavator for construction work\",\n    \"minCapacity\": 5,\n    \"maxCapacity\": 10,\n    \"capacityUnit\": \"TON\",\n    \"brand\": \"Hyundai\",\n    \"model\": \"Excavator12\"\n}"
+          "cookie": [],
+          "body": "{\n    \"leadItemId\": 3,\n    \"quantity\": 1,\n    \"rentalDays\": 10,\n    \"estimatedUnitRate\": 7000,\n    \"estimatedTotalRate\": 70000,\n    \"itemStatus\": \"REQUESTED\",\n    \"createdAgo\": \"2 minutes ago\",\n    \"jobStartDate\": \"15 Jun 2026\",\n    \"jobEndDate\": \"25 Jun 2026\",\n    \"shiftType\": \"DOUBLE\",\n    \"foodIncluded\": true,\n    \"accommodationIncluded\": true,\n    \"operatorIncluded\": true,\n    \"fuelIncluded\": false,\n    \"advanceRentMonths\": 1,\n    \"paymentTermDays\": 30,\n    \"isAdvanceIncluded\": true,\n    \"shiftHrs\": 12,\n    \"rentalUnit\": \"DAY\",\n    \"rentalUnitRate\": 7000,\n    \"preferredModelBrand\": \"ACE\",\n    \"preferredModelYear\": \"2020+\",\n    \"leadId\": 1,\n    \"leadNumber\": \"LD-20260531-001\",\n    \"productId\": 4,\n    \"productName\": \"ACE Hydra 14 Ton Crane\",\n    \"productDescription\": \"Hydra crane for lifting and material handling.\",\n    \"minCapacity\": 14,\n    \"maxCapacity\": 14,\n    \"capacityUnit\": \"TON\",\n    \"categories\": [\n        \"Material Handling Equipment\"\n    ],\n    \"subCategories\": [\n        \"Hydra Cranes\"\n    ]\n}"
         }
       ]
     }

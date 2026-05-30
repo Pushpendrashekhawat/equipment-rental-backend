@@ -1,13 +1,11 @@
 package com.bidforsure.tools.lead.models;
 
-import com.bidforsure.tools.categories.models.Subcategory;
 import com.bidforsure.tools.lead.enums.ItemStatus;
-import com.bidforsure.tools.products.enums.CapacityUnit;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.products.models.Product;
+import com.bidforsure.tools.supplier.enums.RentalUnit;
 import com.bidforsure.tools.supplier.models.SupplierEquipment;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -35,33 +33,9 @@ public class LeadItem implements Serializable {
     @JoinColumn(name = "leadId", nullable = false)
     private Lead lead;
 
-    @Column(length = 100)
-    private String equipmentType;
-
-    /**
-     * Legacy optional hint; demand classification should primarily rely on {@link #product}.
-     */
-    @Deprecated
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "subcategory_id")
-    private Subcategory subcategory;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "master_equipment_id")
     private MasterEquipment masterEquipment;
-
-    @Column(length = 120)
-    private String preferredBrand;
-
-    private Double preferredCapacityMin;
-
-    private Double preferredCapacityMax;
-
-    @Enumerated(EnumType.STRING)
-    private CapacityUnit preferredCapacityUnit;
-
-    @Column(columnDefinition = "TEXT")
-    private String equipmentDescription;
 
     @Column(nullable = false)
     @NotNull
@@ -79,20 +53,27 @@ public class LeadItem implements Serializable {
     private Integer rentalDays;
 
     @Column
-    private Double estimatedUnitRate;
+    @Enumerated(EnumType.STRING)
+    private RentalUnit rentalUnit;
 
     @Column
-    private Double estimatedTotalRate;
+    private Double rentalUnitRate; // client incoming rate per unit (e.g., per day/week/month)
 
-    @Column(columnDefinition = "TEXT")
-    private String specialRequirements;
+    @Column
+    private Double estimatedUnitRate; // Offleet.com total estimated unit rate based on total duration
+
+    @Column
+    private Double estimatedTotalRate; // Offleet.com total estimated unit rate based on total duration
+
+    @Column
+    private String preferredModelYear;
+
+    @Column
+    private String preferredModelBrand;
 
     @Column
     @Enumerated(EnumType.STRING)
     private ItemStatus itemStatus = ItemStatus.REQUESTED;
-
-    @Column
-    private LocalDateTime createdDate = LocalDateTime.now();
 
     @Column
     private Boolean isDeleted = false;
@@ -112,8 +93,20 @@ public class LeadItem implements Serializable {
     @NotNull(message = "product is required for range-based demand mapping")
     private Product product;
 
-    @AssertTrue(message = "Lead item must include product; masterEquipment is optional")
-    private boolean isDemandReferenceValid() {
-        return product != null;
-    }
+    @Column
+    private LocalDateTime createdDate = LocalDateTime.now();
+
+    @Column
+    private LocalDateTime modifiedDate = LocalDateTime.now();
+
+    @Column
+    private String createdBy;
+
+    @Column
+    private String modifiedBy;
+
+//    @AssertTrue(message = "Lead item must include product; masterEquipment is optional")
+//    private boolean isDemandReferenceValid() {
+//        return product != null;
+//    }
 }

@@ -29,7 +29,7 @@ public class LeadsController {
 
     @Secured("ROLE_SUPPLIER")
     @GetMapping("/items/{leadItemId}")
-    public ResponseEntity<LeadItemDetailsResponseDTO> getLeadItemDetails(@PathVariable Long leadItemId) {
-        return ResponseEntity.ok(leadService.getLeadItemDetails(leadItemId));
+    public ResponseEntity<LeadItemDetailsResponseDTO> getLeadItemDetails(@PathVariable Long leadItemId, @RequestParam(defaultValue = "false") boolean myLead) {
+        return ResponseEntity.ok(leadService.getLeadItemDetails(leadItemId, myLead));
     }
 }

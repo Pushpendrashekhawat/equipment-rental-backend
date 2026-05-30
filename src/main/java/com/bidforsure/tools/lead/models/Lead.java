@@ -1,10 +1,8 @@
 package com.bidforsure.tools.lead.models;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.bidforsure.tools.lead.enums.LeadStatus;
-import com.bidforsure.tools.lead.enums.LeadType;
-import com.bidforsure.tools.lead.enums.PaymentStatus;
 import com.bidforsure.tools.settings.models.Address;
+import com.bidforsure.tools.supplier.enums.ShiftType;
 import com.bidforsure.tools.users.models.User;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -14,7 +12,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.io.Serializable;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -41,48 +38,28 @@ public class Lead implements Serializable {
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
-    private LeadStatus leadStatus = LeadStatus.DRAFT;
+    private LeadStatus leadStatus = LeadStatus.NEW;
 
     @Column
-    @Enumerated(EnumType.STRING)
-    private LeadType leadType = LeadType.COMPETITIVE_BIDDING;
-
-    // Rental Period
-    @Column
-    private LocalDate startDate;
+    private Double estimatedRentalAmount;
 
     @Column
-    private LocalDate endDate;
+    private Double estimatedTotalGst;
 
     @Column
-    private Integer durationDays;
-
-    @Column(columnDefinition = "TEXT")
-    private String rentalDescription;
+    private Double estimatedSubTotal;
 
     @Column
-    private Double budget;
+    private Double estimatedTotalAmount;
 
     @Column
-    private Double rentalCharge;
+    private Boolean isBookingAmountPaid = false;
 
     @Column
-    private Double totalGst;
+    private Double bookingAmount;
 
-    @Column
-    private Double subTotal;
-
-    @Column
-    private Double totalAmountPay;
-
-    @Column
-    private Boolean isPartial = false;
-
-    @Column
-    private Double partialAmount;
-
-    @Column(length = 50)
-    private String gstPan;
+    @Column(length = 50) // GST level Restriction
+    private String gstNumber;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "jobsiteAddressId")
@@ -92,15 +69,45 @@ public class Lead implements Serializable {
     @JoinColumn(name = "billingAddressId")
     private Address billingAddress;
 
+    @Column(length = 100)
+    private String projectName;
+
+    @Column(length = 100)
+    private String projectType; // Bridge, Road, Building, Mining etc.
+
     @Column
     @Enumerated(EnumType.STRING)
-    private PaymentStatus paymentStatus = PaymentStatus.PENDING;
+    private ShiftType shiftType;
 
-    @Column(length = 100)
-    private String orderId;
+    @Column(length = 50)
+    private Double shiftHrs;
 
-    @Column(length = 100)
-    private String paymentGatewayReferenceId;
+    @Column(length = 50)
+    private String contractType;
+
+    @Column
+    private boolean foodIncluded;
+
+    @Column
+    private boolean accommodationIncluded;
+
+    @Column
+    private boolean operatorIncluded;
+
+    @Column
+    private boolean fuelIncluded;
+
+    @Column
+    private Integer advanceRentMonths = 1;
+
+    @Column
+    private Boolean isAdvanceIncluded;
+
+    @Column
+    private Integer paymentTermDays;
+
+    @OneToMany(mappedBy = "lead", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<LeadPayment> payments;
 
     @OneToMany(mappedBy = "lead", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<LeadItem> items;
@@ -110,6 +117,12 @@ public class Lead implements Serializable {
 
     @Column
     private LocalDateTime modifiedDate = LocalDateTime.now();
+
+    @Column
+    private String createdBy;
+
+    @Column
+    private String modifiedBy;
 
     @Column
     private Boolean isDeleted = false;

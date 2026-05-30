@@ -1,10 +1,10 @@
 package com.bidforsure.tools.lead.enums;
 
 public enum LeadStatus {
-    DRAFT,
-    PUBLISHED,
+    NEW,
+    QUALIFIED,
+    NON_QUALIFIED,
     UNDER_NEGOTIATION,
-    ACCEPTED,
     COMPLETED,
     CANCELLED,
     EXPIRED

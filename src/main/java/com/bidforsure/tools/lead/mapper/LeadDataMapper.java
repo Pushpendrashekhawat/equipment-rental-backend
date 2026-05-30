@@ -1,5 +1,7 @@
 package com.bidforsure.tools.lead.mapper;
 
+import com.bidforsure.tools.categories.models.Category;
+import com.bidforsure.tools.categories.models.Subcategory;
 import com.bidforsure.tools.lead.constant.LeadConstants;
 import com.bidforsure.tools.lead.dtos.LeadItemDetailsResponseDTO;
 import com.bidforsure.tools.lead.dtos.LeadListingResponseDTO;
@@ -12,6 +14,9 @@ import com.bidforsure.tools.utils.DateTimeUtils;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
 
 public class LeadDataMapper {
     private LeadDataMapper() {
@@ -61,24 +66,35 @@ public class LeadDataMapper {
     public static LeadItemDetailsResponseDTO mapLeadItemDetailsToResponseDTO(LeadItem leadItem) {
         Lead lead = leadItem.getLead();
         Product product = leadItem.getProduct();
+        List<String> subcategories = Optional.ofNullable(product).map(Product::getSubcategories).orElse(Collections.emptyList()).stream().map(Subcategory::getName).toList();
+        List<String> categories = Optional.ofNullable(product).map(Product::getCategories).orElse(Collections.emptyList()).stream().map(Category::getName).toList();
         Address jobsiteAddress = lead != null ? lead.getJobsiteAddress() : null;
         MasterEquipment masterEquipment = leadItem.getMasterEquipment();
         return LeadItemDetailsResponseDTO.builder()
             .leadItemId(leadItem.getLeadItemId())
-            .equipmentType(leadItem.getEquipmentType())
-            .preferredBrand(leadItem.getPreferredBrand())
             .quantity(leadItem.getQuantity())
             .rentalDays(leadItem.getRentalDays())
             .estimatedUnitRate(leadItem.getEstimatedUnitRate())
             .estimatedTotalRate(leadItem.getEstimatedTotalRate())
-            .equipmentDescription(leadItem.getEquipmentDescription())
-            .specialRequirements(leadItem.getSpecialRequirements())
+            .rentalUnit(leadItem.getRentalUnit() != null ? leadItem.getRentalUnit().toString() : null)
+            .rentalUnitRate(leadItem.getRentalUnitRate())
+            .preferredModelBrand(leadItem.getPreferredModelBrand())
+            .preferredModelYear(leadItem.getPreferredModelYear())
             .itemStatus(leadItem.getItemStatus())
             .createdAgo(buildCreatedAgo(leadItem.getCreatedDate()))
             .jobStartDate(DateTimeUtils.formatDate(leadItem.getRentalStartDate(), DateTimeUtils.DATE_FORMAT_1))
             .jobEndDate(DateTimeUtils.formatDate(leadItem.getRentalEndDate(), DateTimeUtils.DATE_FORMAT_1))
-            .leadId(lead.getLeadId())
-            .leadNumber(lead.getLeadNumber())
+            .shiftType(lead != null && lead.getShiftType() != null? lead.getShiftType().toString() : null)
+            .shiftHrs(lead != null ? lead.getShiftHrs() : null)
+            .foodIncluded(lead != null ? lead.isFoodIncluded() : null)
+            .accommodationIncluded(lead != null ? lead.isAccommodationIncluded() : null)
+            .operatorIncluded(lead != null ? lead.isOperatorIncluded() : null)
+            .fuelIncluded(lead != null ? lead.isFuelIncluded() : null)
+            .advanceRentMonths(lead != null ? lead.getAdvanceRentMonths() : null)
+            .isAdvanceIncluded(lead != null ? lead.getIsAdvanceIncluded() : null)
+            .paymentTermDays(lead != null ? lead.getPaymentTermDays() : null)
+            .leadId(lead != null ? lead.getLeadId() : null)
+            .leadNumber(lead != null ? lead.getLeadNumber() : null)
             .city(jobsiteAddress != null ? jobsiteAddress.getCity() : null)
             .state(jobsiteAddress != null ? jobsiteAddress.getState() : null)
             .addressLine1(jobsiteAddress != null ? jobsiteAddress.getAddressLine() : null)
@@ -86,11 +102,22 @@ public class LeadDataMapper {
             .productId(product != null ? product.getId() : null)
             .productName(product != null ? product.getName() : null)
             .productDescription(product != null ? product.getDescription() : null)
+            .subCategories(subcategories)
+            .categories(categories)
             .minCapacity(product != null ? product.getMinCapacity() : null)
             .maxCapacity(product != null ? product.getMaxCapacity() : null)
             .capacityUnit(product != null ? product.getCapacityUnit() : null)
             .brand(masterEquipment != null ? masterEquipment.getBrand() : null)
             .model(masterEquipment != null ? masterEquipment.getModel() : null)
             .build();
+    }
+
+    public static LeadItemDetailsResponseDTO mapLeadItemDetailsToMyLeadDetailsResponseDTO(LeadItem leadItem) {
+        LeadItemDetailsResponseDTO leadItemDetailsResponseDTO = mapLeadItemDetailsToResponseDTO(leadItem);
+        Lead lead = leadItem.getLead();
+        leadItemDetailsResponseDTO.setContractType(lead != null ? lead.getContractType() : null);
+        leadItemDetailsResponseDTO.setProjectName(lead != null ? lead.getProjectName() : null);
+        leadItemDetailsResponseDTO.setProjectType(lead != null ? lead.getProjectType() : null);
+        return leadItemDetailsResponseDTO;
     }
 }

@@ -9,5 +9,5 @@ import org.springframework.transaction.annotation.Transactional;
 public interface LeadService {
     Page<LeadListingResponseDTO> getAllLeads(Pageable pageable);
 
-    LeadItemDetailsResponseDTO getLeadItemDetails(Long leadItemId);
+    LeadItemDetailsResponseDTO getLeadItemDetails(Long leadItemId, boolean isMyLeadItem);
 }
