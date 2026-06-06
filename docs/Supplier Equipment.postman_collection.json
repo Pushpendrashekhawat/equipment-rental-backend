@@ -516,7 +516,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9TVVBQTElFUiJ9XSwic3ViIjoiOTk5OTk5OTk5OCIsImlhdCI6MTc3ODkxNDk5NiwiZXhwIjoxNzc4OTU4MTk2fQ.90X6jUodv0EhX7KL5Pt0f-N7RKsS55KIcZiZ3UcgyUc",
+              "value": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9TVVBQTElFUiJ9XSwic3ViIjoiOTk5OTk5OTg4OSIsImlhdCI6MTc4MDc2NDE0MiwiZXhwIjoxNzgwODA3MzQyfQ.3UpY28WjOkUa7MiuM-sdGUi1V_Ziu7W-bkRlEjp7o58",
               "type": "string"
             }
           ]
@@ -528,7 +528,7 @@
           "formdata": [
             {
               "key": "equipmentId",
-              "value": "2",
+              "value": "1",
               "type": "text",
               "uuid": "4d591f0b-5be5-4553-b9a8-7c8a357a9cec"
             },
@@ -536,13 +536,19 @@
               "key": "rcDocument",
               "type": "file",
               "uuid": "ab853f16-b38b-45d8-8e68-d6101d7c1aec",
-              "src": "/C:/Users/hp/OneDrive/Pictures/Screenshots 1/Screenshot 2026-05-16 131242.png"
+              "src": "postman-cloud:///1f161c64-237f-4b60-b0d1-fbacbbc57628"
             },
             {
               "key": "insuranceDocument",
               "type": "file",
               "uuid": "d87f4055-b2b5-409b-ad83-4b461ddc1c34",
-              "src": "/C:/Users/hp/OneDrive/Pictures/Screenshots 1/Screenshot 2026-05-16 131242.png"
+              "src": "postman-cloud:///1f161c64-237f-4b60-b0d1-fbacbbc57628"
+            },
+            {
+              "key": "otherDocument",
+              "type": "file",
+              "uuid": "cf9b33f2-9014-4187-8302-4e2484f95e01",
+              "src": "postman-cloud:///1f161c64-237f-4b60-b0d1-fbacbbc57628"
             }
           ]
         },
@@ -686,7 +692,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9TVVBQTElFUiJ9XSwic3ViIjoiOTk5OTk5OTk5OCIsImlhdCI6MTc3ODkxNDk5NiwiZXhwIjoxNzc4OTU4MTk2fQ.90X6jUodv0EhX7KL5Pt0f-N7RKsS55KIcZiZ3UcgyUc",
+              "value": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9TVVBQTElFUiJ9XSwic3ViIjoiOTk5OTk5OTg4OSIsImlhdCI6MTc4MDc2NDE0MiwiZXhwIjoxNzgwODA3MzQyfQ.3UpY28WjOkUa7MiuM-sdGUi1V_Ziu7W-bkRlEjp7o58",
               "type": "string"
             }
           ]
@@ -698,7 +704,7 @@
           "formdata": [
             {
               "key": "equipmentId",
-              "value": "2",
+              "value": "1",
               "type": "text",
               "uuid": "4d591f0b-5be5-4553-b9a8-7c8a357a9cec"
             },
@@ -841,33 +847,21 @@
     },
     {
       "name": "get Equiment Images By Type",
-      "protocolProfileBehavior": {
-        "disableBodyPruning": true
-      },
       "request": {
         "auth": {
           "type": "bearer",
           "bearer": [
             {
               "key": "token",
-              "value": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9TVVBQTElFUiJ9XSwic3ViIjoiOTk5OTk5OTk5OCIsImlhdCI6MTc3ODkxNDk5NiwiZXhwIjoxNzc4OTU4MTk2fQ.90X6jUodv0EhX7KL5Pt0f-N7RKsS55KIcZiZ3UcgyUc",
+              "value": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9TVVBQTElFUiJ9XSwic3ViIjoiOTk5OTk5OTg4OSIsImlhdCI6MTc4MDc2NDE0MiwiZXhwIjoxNzgwODA3MzQyfQ.3UpY28WjOkUa7MiuM-sdGUi1V_Ziu7W-bkRlEjp7o58",
               "type": "string"
             }
           ]
         },
         "method": "GET",
         "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n    \"equipmentId\": 2,\r\n    \"imageTypes\": [\r\n        \"RC\",\r\n        \"INSURANCE\",\r\n        \"PRODUCT\"\r\n    ]\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
         "url": {
-          "raw": "http://localhost:8080/api/v1/supplier/equipment/types/get",
+          "raw": "http://localhost:8080/api/v1/supplier/equipment/types/get?equipmentId=1&imageTypes=RC,INSURANCE,PRODUCT",
           "protocol": "http",
           "host": [
             "localhost"
@@ -880,6 +874,16 @@
             "equipment",
             "types",
             "get"
+          ],
+          "query": [
+            {
+              "key": "equipmentId",
+              "value": "1"
+            },
+            {
+              "key": "imageTypes",
+              "value": "RC,INSURANCE,PRODUCT"
+            }
           ]
         }
       },

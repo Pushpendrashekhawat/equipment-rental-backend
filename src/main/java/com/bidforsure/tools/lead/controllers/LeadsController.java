@@ -3,6 +3,7 @@ package com.bidforsure.tools.lead.controllers;
 import com.bidforsure.tools.lead.dtos.LeadItemDetailsResponseDTO;
 import com.bidforsure.tools.lead.dtos.LeadListingResponseDTO;
 import com.bidforsure.tools.lead.service.LeadService;
+import com.bidforsure.tools.users.models.User;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -10,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @CrossOrigin
@@ -25,6 +27,12 @@ public class LeadsController {
     @GetMapping("/all")
     public ResponseEntity<Page<LeadListingResponseDTO>> getAllLeads(@PageableDefault(size = 10) Pageable pageable) {
         return ResponseEntity.ok(leadService.getAllLeads(pageable));
+    }
+
+    @Secured("ROLE_SUPPLIER")
+    @GetMapping("/supplier/all")
+    public ResponseEntity<Page<LeadListingResponseDTO>> getSupplierLeads(Authentication authentication, @PageableDefault(size = 10) Pageable pageable) {
+        return ResponseEntity.ok(leadService.getSupplierLeads((User) authentication.getPrincipal(), pageable));
     }
 
     @Secured("ROLE_SUPPLIER")

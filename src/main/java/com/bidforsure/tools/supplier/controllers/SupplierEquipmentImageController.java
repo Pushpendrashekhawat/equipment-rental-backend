@@ -26,10 +26,10 @@ public class SupplierEquipmentImageController {
 
     @Secured("ROLE_SUPPLIER")
     @PostMapping(value = "/documents", consumes = "multipart/form-data")
-    public ResponseEntity<?> uploadDocuments(@RequestParam long equipmentId, @RequestParam("rcDocument") MultipartFile rcDocument,
-                                             @RequestParam("insuranceDocument") MultipartFile insuranceDocument) {
+    public ResponseEntity<?> uploadDocuments(@RequestParam long equipmentId, @RequestParam("rcDocument") List<MultipartFile> rcDocument,
+                                             @RequestParam("insuranceDocument") List<MultipartFile> insuranceDocument, @RequestParam("otherDocument") List<MultipartFile> otherDocument) {
         try {
-            supplierEquipmentImageService.uploadDocuments(equipmentId, rcDocument, insuranceDocument);
+            supplierEquipmentImageService.uploadDocuments(equipmentId, rcDocument, insuranceDocument, otherDocument);
             return ResponseModel.success("RC and insurance documents uploaded successfully");
         } catch (Exception e) {
             log.error("Document upload failed: {}", e.getMessage());

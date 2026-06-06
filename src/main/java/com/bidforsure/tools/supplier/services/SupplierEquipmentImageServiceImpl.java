@@ -15,6 +15,7 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -32,38 +33,31 @@ public class SupplierEquipmentImageServiceImpl implements SupplierEquipmentImage
 
     @Override
     @Transactional
-    public void uploadDocuments(long equipmentId, MultipartFile rcDocument, MultipartFile insuranceDocument) throws IOException {
+    public void uploadDocuments(long equipmentId, List<MultipartFile> rcDocuments, List<MultipartFile> insuranceDocuments, List<MultipartFile> others) throws IOException {
         SupplierEquipment equipment = equipmentRepository.findById(equipmentId).orElseThrow(() ->
             new RuntimeException("Equipment not found"));
         List<SupplierEquipmentImages> existingDocuments = imageRepository.findByEquipmentAndImageTypeInAndIsDeletedFalse(equipment, List.of(ImageType.RC, ImageType.INSURANCE));
         boolean rcExists = existingDocuments.stream().anyMatch(image -> ImageType.RC.equals(image.getImageType()));
         boolean insuranceExists = existingDocuments.stream().anyMatch(image -> ImageType.INSURANCE.equals(image.getImageType()));
-        if(rcExists || insuranceExists) {
+        boolean otherExists = existingDocuments.stream().anyMatch(image -> ImageType.OTHER.equals(image.getImageType()));
+        if (rcExists || insuranceExists || otherExists) {
             throw new RuntimeException("RC or insurance documents already exist for this equipment. Please delete existing documents before uploading new ones.");
         }
-        if (rcDocument != null && !rcDocument.isEmpty()) {
-            saveImage(equipment, rcDocument, ImageType.RC);
-        }
-        if (insuranceDocument != null && !insuranceDocument.isEmpty()) {
-            saveImage(equipment, rcDocument, ImageType.INSURANCE);
-        }
+        saveImage(equipment, rcDocuments, ImageType.RC);
+        saveImage(equipment, insuranceDocuments, ImageType.INSURANCE);
+        saveImage(equipment, others, ImageType.OTHER);
     }
 
     @Override
     @Transactional
     public void uploadProductImages(long equipmentId, List<MultipartFile> images) throws IOException {
         SupplierEquipment equipment = equipmentRepository.findById(equipmentId).orElseThrow(() ->
-                new RuntimeException("Equipment not found"));
-        for (MultipartFile file : images) {
-            if (file.isEmpty()) {
-                continue;
-            }
-            saveImage(equipment, file, ImageType.PRODUCT);
-            Supplier supplier = equipment.getSupplier();
-            if (supplier.getEquipment().size() == 1) {
-                SupplierUtil.setProfileCompletion(equipment.getSupplier());
-                supplierRepository.save(supplier);
-            }
+            new RuntimeException("Equipment not found"));
+        saveImage(equipment, images, ImageType.PRODUCT);
+        Supplier supplier = equipment.getSupplier();
+        if (supplier.getEquipment().size() == 1) {
+            SupplierUtil.setProfileCompletion(equipment.getSupplier());
+            supplierRepository.save(supplier);
         }
     }
 
@@ -87,16 +81,24 @@ public class SupplierEquipmentImageServiceImpl implements SupplierEquipmentImage
         imageRepository.save(image);
     }
 
-    private void saveImage(SupplierEquipment equipment, MultipartFile file, ImageType imageType) throws IOException {
-        SupplierEquipmentImages image = new SupplierEquipmentImages();
-        image.setEquipment(equipment);
-        image.setImageData(file.getBytes());
-        image.setFileName(file.getOriginalFilename());
-        image.setContentType(file.getContentType());
-        image.setImageType(imageType);
-        image.setUploadedDate(LocalDateTime.now());
-        image.setIsDeleted(false);
-        imageRepository.save(image);
+    private void saveImage(SupplierEquipment equipment, List<MultipartFile> files, ImageType imageType) throws IOException {
+        if (CollectionUtils.isEmpty(files)) {
+            return;
+        }
+        for (MultipartFile file : files) {
+            if (file.isEmpty()) {
+                continue;
+            }
+            SupplierEquipmentImages image = new SupplierEquipmentImages();
+            image.setEquipment(equipment);
+            image.setImageData(file.getBytes());
+            image.setFileName(file.getOriginalFilename());
+            image.setContentType(file.getContentType());
+            image.setImageType(imageType);
+            image.setUploadedDate(LocalDateTime.now());
+            image.setIsDeleted(false);
+            imageRepository.save(image);
+        }
     }
 }
 
