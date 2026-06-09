@@ -1,7 +1,6 @@
 package com.bidforsure.tools.users.models;
 
 
-import jakarta.validation.constraints.Pattern;
 import lombok.*;
 
 @Getter
@@ -17,4 +16,5 @@ public class ProfileDto {
     private String city;
     private String state;
     private String address;
+    private String businessName;
 }

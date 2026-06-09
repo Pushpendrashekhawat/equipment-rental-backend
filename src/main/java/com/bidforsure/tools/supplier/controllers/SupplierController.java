@@ -31,7 +31,7 @@ public class SupplierController {
         );
 
         boolean mailSent = emailService.sendMail(
-            emailService.getSupportEmail(), AppConstant.SUPPILER_NOTIFICATION_TEMPLATE + supplierQuery.getCompanyName(),
+            emailService.getSupportEmail(), AppConstant.SUPPLIER_NOTIFICATION_TEMPLATE + supplierQuery.getCompanyName(),
             AppConstant.SUPPLIER_ADMIN_NOTIFICATION_TEMPLATE, mailData,
             null);
 

@@ -6,7 +6,6 @@ import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.utils.Tracker;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -34,7 +33,7 @@ public class Enquiry extends Tracker {
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
-    @NotBlank(message = AppConstant.NAME)
+    @NotBlank(message = "Name is required")
     @Column(nullable = false, length = 25)
     private String name;
 
@@ -42,7 +41,7 @@ public class Enquiry extends Tracker {
     @Pattern(regexp = AppConstant.PHONE_REGEX, message = AppConstant.INVALID_PHONE_NUMBER)
     private String phoneNumber;
 
-    @NotNull(message = AppConstant.CITY_REQUIRED)
+    @NotBlank(message = AppConstant.CITY_REQUIRED)
     private String city;
 
     private String email;

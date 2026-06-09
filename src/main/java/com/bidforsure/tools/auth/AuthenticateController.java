@@ -98,8 +98,6 @@ public class AuthenticateController {
         });
         user.setOtp(otp);
         user.setOtpExpiry(expiry);
-
-        userRepo.save(user);
         userRepo.save(user);
 
         // TODO: Send OTP via SMS/WhatsApp once integration is ready

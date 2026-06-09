@@ -47,13 +47,16 @@ public class ProductController {
         responseModel.setShortDescription(product.getShortDescription());
         responseModel.setEnquiry(product.isEnquiry());
 
-        // Fix: use getId() instead of toString() on collections
-//        responseModel.setCategoryId(
-//            product.getCategories() != null ? String.valueOf(product.getCategories()) : null
-//        );
-//        responseModel.setSubcategoryId(
-//            product.getSubcategories() != null ? String.valueOf(product.getSubcategories().getId()) : null
-//        );
+        if (product.getCategories() != null) {
+            responseModel.setCategoryId(product.getCategories().stream()
+                .map(c -> String.valueOf(c.getId()))
+                .collect(Collectors.joining(",")));
+        }
+        if (product.getSubcategories() != null) {
+            responseModel.setSubcategoryId(product.getSubcategories().stream()
+                .map(s -> String.valueOf(s.getId()))
+                .collect(Collectors.joining(",")));
+        }
 
         if (product.getPrices() != null && !product.getPrices().isEmpty()) {
             Integer minPrice = product.getPrices().stream()

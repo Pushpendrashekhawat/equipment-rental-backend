@@ -10,4 +10,6 @@ public class ProductDetailsDto {
     private Long productId;
     private Long icon;
     private String productName;
+    private String categories;
+    private String subcategories;
 }

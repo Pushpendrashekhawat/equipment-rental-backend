@@ -16,7 +16,7 @@ import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.repositories.UserRepo;
 import com.bidforsure.tools.users.services.UserService;
-import com.bidforsure.tools.validations.ValidationUtil;
+import com.bidforsure.tools.validations.CheckoutValidation;
 import io.micrometer.common.util.StringUtils;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -50,8 +50,8 @@ public class CheckoutServiceImpl implements CheckoutService {
     @Transactional
     @Override
     public CheckoutDetails saveCheckout(CheckoutDetails checkoutDetails) {
+        CheckoutValidation.validateCheckoutRequest(checkoutDetails);
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        ValidationUtil.requireNotNull(user, AppConstant.USER_SESSION_EXPIRED);
         List<Cart> carts = cartService.getByIds(checkoutDetails.getCartIds());
         if (carts == null || carts.isEmpty()) {
             throw new IllegalStateException(AppConstant.INVALID_CART_ID);
@@ -82,7 +82,7 @@ public class CheckoutServiceImpl implements CheckoutService {
 
     @Override
     public void updateCheckout(CheckoutDetails details) {
-        log.info(AppConstant.CHECKOUT_UPDATE_SUCCESS, details.getCheckoutId());
+        log.info("Updating checkout with ID: {}", details.getCheckoutId());
         if (!checkoutRepository.existsById(details.getCheckoutId())) {
             throw new RuntimeException(AppConstant.CHECKOUT_ID_NOT_FOUND + details.getCheckoutId());
         }
@@ -91,7 +91,7 @@ public class CheckoutServiceImpl implements CheckoutService {
 
     @Override
     public void deleteCheckout(long checkoutId) {
-        log.info(AppConstant.CHECKOUT_DELETE_SUCCESS, checkoutId);
+        log.info("Deleting checkout with ID: {}", checkoutId);
         if (!checkoutRepository.existsById(checkoutId)) {
             throw new RuntimeException(AppConstant.CHECKOUT_ID_NOT_FOUND + checkoutId);
         }
@@ -153,14 +153,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         if (!StringUtils.isBlank(user.getEmail()) && user.getEmail().contains("@guest") && !StringUtils.isBlank(checkoutDetails.getEmail())) {
             user.setEmail(checkoutDetails.getEmail());
         }
-        String taxId = checkoutDetails.getGstPan().trim().toUpperCase();
-        if (taxId.matches(AppConstant.PAN_REGEX)) {
-            user.setPanCard(taxId);
-            user.setGst(null);
-        } else {
-            user.setGst(taxId);
-            user.setPanCard(null);
-        }
+        user.setGst(checkoutDetails.getGst().trim().toUpperCase());
         user.setJobSiteAddress(checkoutDetails.getJobsiteAddress());
         user.setCity(checkoutDetails.getCity());
         user.setState(checkoutDetails.getState());

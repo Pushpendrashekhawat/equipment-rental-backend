@@ -18,7 +18,6 @@ public class AppConstant {
     public static final String ACCOUNT_DISABLED = "Your account has been disabled, please contact the administrator";
     public static final String INVALID_CREDENTIALS = "Invalid credentials";
     public static final String FIRST_NAME_REQUIRED = "First name is required.";
-    public static final String Name = "Name is required.";
     public static final String PHONE_NUMBER_REQUIRED = "Phone number cannot be empty.";
     public static final String CART_ID_REQUIRED = "CartId should not be empty";
     public static final String JOBSITE_ADDRESS_REQUIRED = "Job site address should not be empty";
@@ -112,7 +111,6 @@ public class AppConstant {
     public static final String PRODUCT_UPDATE_ERROR = "Error updating product: ";
     public static final String PRODUCT_SEARCH_ERROR = "Error searching products: ";
     public static final String STATE_ID = "stateId";
-    public static final String NAME = "name";
     public static final String CITY_ALREADY_EXISTED = "City Name already existed";
     public static final String CITY_ADDED_SUCCESS = "City added successfully";
     public static final String CITY_ADDED_FAILED = "City not added! try again";
@@ -121,7 +119,7 @@ public class AppConstant {
     public static final String STATE_ALREADY_EXISTED = "State Name already existed";
     public static final String STATE_ADDED_FAILED = "State not added! try again";
     public static final String ALL_STATE = "All state";
-    public static final String SUPPILER_NOTIFICATION_TEMPLATE = "New Supplier Registration ";
+    public static final String SUPPLIER_NOTIFICATION_TEMPLATE = "New Supplier Registration ";
     public static final String SUBMITTED_AT = "submittedAt";
     public static final String SUPPLIER_ADMIN_NOTIFICATION_TEMPLATE = "suppiler-admin-notification";
     public static final String QUERY_SUBMIT_FAILED = "Query submitting failed. Please try again.";

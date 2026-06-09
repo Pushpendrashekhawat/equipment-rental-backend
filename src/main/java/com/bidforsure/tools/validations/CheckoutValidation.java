@@ -18,14 +18,11 @@ public class CheckoutValidation {
         ValidationUtil.requireNonEmpty(checkoutDetails.getCity(), AppConstant.CITY_REQUIRED);
         ValidationUtil.requireNonEmpty(checkoutDetails.getState(), AppConstant.STATE_REQUIRED);
         ValidationUtil.requireNonEmpty(checkoutDetails.getPinCode(), AppConstant.PINCODE_REQUIRED);
-        validateTaxId(checkoutDetails.getGstPan());
+        validateTaxId(checkoutDetails.getGst());
     }
 
     public static void validateTaxId(String taxId) {
-        ValidationUtil.requireNonEmpty(taxId, AppConstant.TAX_ID_REQUIRED);
-        String formattedTaxId = taxId.trim().toUpperCase();
-        boolean isPan = formattedTaxId.matches(AppConstant.PAN_REGEX);
-        boolean isGst = formattedTaxId.matches(AppConstant.GST_REGEX);
-        ValidationUtil.requireTrue(isPan || isGst, AppConstant.INVALID_TAX_ID_FORMAT);
+        ValidationUtil.requireNonEmpty(taxId, AppConstant.TAX_ID_GST_REQUIRED);
+        ValidationUtil.requireTrue(taxId.trim().toUpperCase().matches(AppConstant.GST_REGEX), AppConstant.TAX_ID_GST_INVALID);
     }
 }

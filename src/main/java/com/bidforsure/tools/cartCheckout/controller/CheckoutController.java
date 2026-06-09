@@ -11,7 +11,6 @@ import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.services.UserService;
 import com.bidforsure.tools.utils.ResponseModel;
 import com.bidforsure.tools.validations.AuthUtil;
-import com.bidforsure.tools.validations.CheckoutValidation;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -33,9 +32,7 @@ public class CheckoutController {
     private EmailService emailService;
 
     @PostMapping("create")
-    public ResponseEntity<?> createCheckout(@Valid @RequestBody CheckoutDetails checkoutDetails, Authentication auth) {
-
-        CheckoutValidation.validateCheckoutRequest(checkoutDetails);
+    public ResponseEntity<?> createCheckout(@Valid @RequestBody CheckoutDetails checkoutDetails) {
         Long userId = AuthUtil.getUserId();
         try {
             checkoutDetails.setUserId(userId);
@@ -102,10 +99,7 @@ public class CheckoutController {
         checkoutDetailsToProceed.setLastName("");
         checkoutDetailsToProceed.setPhoneNumber(user.getPhoneNumber());
         checkoutDetailsToProceed.setEmail(user.getEmail());
-        if (user.getGst() != null && !user.getGst().isEmpty()) checkoutDetailsToProceed.setGstOrPan(user.getGst());
-        else if (user.getPanCard() != null && user.getPanCard().isEmpty())
-            checkoutDetailsToProceed.setGstOrPan(user.getPanCard());
-        else checkoutDetailsToProceed.setGstOrPan("");
+        checkoutDetailsToProceed.setGst(user.getGst() != null ? user.getGst() : "");
 
         checkoutDetailsToProceed.setJobSiteAddress(user.getJobSiteAddress());
         checkoutDetailsToProceed.setTownCityAddress(user.getCity());

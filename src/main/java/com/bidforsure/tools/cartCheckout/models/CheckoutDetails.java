@@ -33,7 +33,9 @@ public class CheckoutDetails {
     @Size(min = 10, max = 16, message = "Phone Number should be contains 10-16 digits")
     private String phoneNumber;
     private String email;
-    private String gstPan;
+    @Column(name = "gst_pan")
+    @Pattern(regexp = AppConstant.GST_REGEX, message = AppConstant.TAX_ID_GST_INVALID)
+    private String gst;
     private String jobsiteAddress;
     private String city;
     private String state;

@@ -41,7 +41,7 @@ public class OrderMapper {
         buyer.setFirstName(row.getFirstName());
         buyer.setLastName(row.getLastName());
         buyer.setPhoneNumber(row.getPhoneNumber());
-        buyer.setGstNumber(row.getGstPan());
+        buyer.setGstNumber(row.getGst());
         buyer.setJobsiteAddress(row.getJobsiteAddress());
         buyer.setPinCode(row.getPinCode());
         buyer.setCity(row.getCity());
@@ -63,6 +63,8 @@ public class OrderMapper {
         product.setProductId(row.getProductId());
         product.setProductName(row.getProductName());
         product.setIcon(row.getProductImageId());
+        product.setCategories(row.getCategories());
+        product.setSubcategories(row.getSubcategories());
         return product;
     }
 }

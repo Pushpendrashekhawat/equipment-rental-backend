@@ -5,8 +5,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.List;
-
 @Setter
 @Getter
 @AllArgsConstructor
@@ -19,7 +17,6 @@ public class ProductResponseModel {
     private String shortDescription;
     private String categoryId;
     private String subcategoryId;
-        private Integer priceStartFrom;
-//    private List<Integer> prices;
+    private Integer priceStartFrom;
     private boolean enquiry;
 }

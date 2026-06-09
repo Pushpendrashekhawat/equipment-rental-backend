@@ -15,7 +15,10 @@ public class DateDurationUtil {
 
     private static final DateTimeFormatter DISPLAY_FORMAT = DateTimeFormatter.ofPattern(AppConstant.DATE_FORMAT);
 
-    private static final DateTimeFormatter[] DATE_FORMATTERS = {DateTimeFormatter.ofPattern(AppConstant.DATE_FORMAT), DateTimeFormatter.ofPattern(AppConstant.DATE_FORMAT_2), DateTimeFormatter.ofPattern(AppConstant.DATE_FORMAT), DateTimeFormatter.ofPattern(AppConstant.DATE_FORMAT_2)};
+    private static final DateTimeFormatter[] DATE_FORMATTERS = {
+        DateTimeFormatter.ofPattern(AppConstant.DATE_FORMAT),
+        DateTimeFormatter.ofPattern(AppConstant.DATE_FORMAT_2)
+    };
 
     public static String formatDate(LocalDateTime dateTime) {
 

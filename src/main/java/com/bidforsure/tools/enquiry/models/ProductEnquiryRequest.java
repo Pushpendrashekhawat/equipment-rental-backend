@@ -16,7 +16,7 @@ public class ProductEnquiryRequest {
 
     @NotNull(message = AppConstant.PRODUCT_ID_REQUIRED)
     private Long productId;
-    @NotNull(message = AppConstant.FIRST_NAME_REQUIRED)
+    @NotBlank(message = AppConstant.FIRST_NAME_REQUIRED)
     private String fullName;
     @Pattern(regexp = AppConstant.PHONE_REGEX, message = AppConstant.INVALID_PHONE_NUMBER)
     private String phoneNumber;

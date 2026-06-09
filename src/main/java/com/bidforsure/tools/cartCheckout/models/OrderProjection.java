@@ -14,7 +14,7 @@ public interface OrderProjection {
     String getFirstName();
     String getLastName();
     String getPhoneNumber();
-    String getGstPan();
+    String getGst();
     String getJobsiteAddress();
     String getPinCode();
     String getEmail();
@@ -27,4 +27,6 @@ public interface OrderProjection {
     Long getProductId();
     String getProductName();
     Long getProductImageId();
+    String getCategories();
+    String getSubcategories();
 }

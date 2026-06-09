@@ -20,8 +20,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
 @Service
 @AllArgsConstructor
 public class UserServiceImpl implements UserService {
@@ -32,11 +30,9 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDetailsService userDetailsService() {
-        return email -> {
-            Optional<User> user = this.userRepository.getUserByPhoneNumber(email);
-            if (user.isEmpty()) {
-                throw new UsernameNotFoundException(AppConstant.USER_NOT_FOUND);
-            }
+        return phoneNumber -> {
+            User user = this.userRepository.getUserByPhoneNumber(phoneNumber)
+                .orElseThrow(() -> new UsernameNotFoundException(AppConstant.USER_NOT_FOUND));
             return this.mapper.map(user, new TypeToken<UserDetails>() {
             }.getType());
         };
@@ -66,7 +62,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User getUserByPhoneNumber(String phoneNumber) {
-        return userRepository.getUserByPhoneNumber(phoneNumber).orElseThrow(() -> new RuntimeException(AppConstant.USER_NOT_FOUND + phoneNumber));
+        return userRepository.getUserByPhoneNumber(phoneNumber).orElseThrow(() -> new RuntimeException(AppConstant.USER_NOT_FOUND + ": " + phoneNumber));
     }
 
     @Override
@@ -93,6 +89,7 @@ public class UserServiceImpl implements UserService {
         response.setCity(user.getCity());
         response.setState(user.getState());
         response.setAddress(user.getAddress1());
+        response.setBusinessName(user.getBusinessName());
 
         return response;
     }
@@ -100,14 +97,22 @@ public class UserServiceImpl implements UserService {
     @Override
     public ProfileDto updateUserProfile(ProfileDto profileDto, Authentication authentication) {
         User user = (User) authentication.getPrincipal();
+        if (profileDto.getFullName() != null) user.setFullName(profileDto.getFullName());
+        if (profileDto.getGst() != null) user.setGst(profileDto.getGst());
+        if (profileDto.getCity() != null) user.setCity(profileDto.getCity());
+        if (profileDto.getState() != null) user.setState(profileDto.getState());
+        if (profileDto.getAddress() != null) user.setAddress1(profileDto.getAddress());
+        if (profileDto.getBusinessName() != null) user.setBusinessName(profileDto.getBusinessName());
         User savedUser = userRepository.save(user);
         ProfileDto response = new ProfileDto();
         response.setEmail(savedUser.getEmail());
         response.setFullName(savedUser.getFullName());
+        response.setPhoneNumber(savedUser.getPhoneNumber());
         response.setGst(savedUser.getGst());
         response.setCity(savedUser.getCity());
         response.setState(savedUser.getState());
         response.setAddress(savedUser.getAddress1());
+        response.setBusinessName(savedUser.getBusinessName());
         return response;
     }
 

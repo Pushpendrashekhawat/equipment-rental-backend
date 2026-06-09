@@ -33,14 +33,13 @@ public class User implements UserDetails {
     @Column(nullable = false, unique = true)
     @Size(max = 11, min = 10, message = "Phone Number should be contain 10 digits")
     private String phoneNumber;
-    @NotBlank(message = "Password should not be null")
-    @NotNull(message = "Password should not be null")
-    @NotEmpty(message = "Password should not be null")
+    @Column(nullable = true)
     private String password;
     @Enumerated(EnumType.STRING)
     private UserRole role;
     @Pattern( regexp = "^\\d{2}[A-Z]{5}\\d{4}[A-Z][1-9A-Z]Z[\\dA-Z]$", message = AppConstant.TAX_ID_GST_INVALID)
     private String gst;
+    private String businessName;
     @Pattern(regexp = "^[A-Z]{5}\\d{4}[A-Z]$", message = AppConstant.TAX_ID_PAN_INVALID)
     private String panCard;
     private String jobSiteAddress;
