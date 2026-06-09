@@ -59,7 +59,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         carts.forEach(cart -> cart.setCheckout(true));
 
         List<Long> cartIds = carts.stream().map(Cart::getCartId).toList();
-        List<CartItemMailDto> cartItems = productRepo.findCartItemsByCartIds(cartIds).stream().map(item -> new CartItemMailDto(item.getProductName(), item.getQuantity(), item.getPrice())).toList();
+        List<CartItemProjection> cartItems = productRepo.findCartItemsByCartIds(cartIds);
         checkoutDetails.setCartDetails(carts);
 
         updateUserDetails(user, checkoutDetails);

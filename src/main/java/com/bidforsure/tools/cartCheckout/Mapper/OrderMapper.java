@@ -1,13 +1,14 @@
 package com.bidforsure.tools.cartCheckout.Mapper;
 
-
-import com.bidforsure.tools.cartCheckout.models.*;
+import com.bidforsure.tools.cartCheckout.models.OrderProjection;
+import com.bidforsure.tools.cartCheckout.models.OrderResponseDto;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
 @Component
 public class OrderMapper {
 
@@ -23,21 +24,21 @@ public class OrderMapper {
     }
 
     private OrderResponseDto buildOrderDto(OrderProjection row) {
-        OrderResponseDto o = new OrderResponseDto();
-        o.setOrderId(row.getOrderId());
-        o.setDuration(row.getDuration());
-        o.setLocation(row.getCity() + ", " + row.getState());
-        o.setStatus(row.getCheckoutStatus());
-        o.setAmount(row.getTotalAmountPay());
-        o.setOrderDate(row.getCreatedDate());
-        o.setBuyerDetails(buildBuyerDto(row));
-        o.setPaymentDetails(buildPaymentDto(row));
-        o.setProductDetails(new ArrayList<>());
-        return o;
+        OrderResponseDto order = new OrderResponseDto();
+        order.setOrderId(row.getOrderId());
+        order.setDuration(row.getDuration());
+        order.setLocation(row.getCity() + ", " + row.getState());
+        order.setStatus(row.getCheckoutStatus());
+        order.setAmount(row.getTotalAmountPay());
+        order.setOrderDate(row.getCreatedDate());
+        order.setBuyerDetails(buildBuyerDto(row));
+        order.setPaymentDetails(buildPaymentDto(row));
+        order.setProductDetails(new ArrayList<>());
+        return order;
     }
 
-    private BuyerDetailsDto buildBuyerDto(OrderProjection row) {
-        BuyerDetailsDto buyer = new BuyerDetailsDto();
+    private OrderResponseDto.BuyerDetails buildBuyerDto(OrderProjection row) {
+        OrderResponseDto.BuyerDetails buyer = new OrderResponseDto.BuyerDetails();
         buyer.setFirstName(row.getFirstName());
         buyer.setLastName(row.getLastName());
         buyer.setPhoneNumber(row.getPhoneNumber());
@@ -50,21 +51,18 @@ public class OrderMapper {
         return buyer;
     }
 
-    private PaymentDetailsDto buildPaymentDto(OrderProjection row) {
-        PaymentDetailsDto payment = new PaymentDetailsDto();
+    private OrderResponseDto.PaymentDetails buildPaymentDto(OrderProjection row) {
+        OrderResponseDto.PaymentDetails payment = new OrderResponseDto.PaymentDetails();
         payment.setRentalCharges(row.getRentalCharge());
         payment.setGst(row.getTotalGst());
         payment.setTotal(row.getTotalAmountPay());
         return payment;
     }
 
-    private ProductDetailsDto buildProductDto(OrderProjection row) {
-        ProductDetailsDto product = new ProductDetailsDto();
+    private OrderResponseDto.ProductDetails buildProductDto(OrderProjection row) {
+        OrderResponseDto.ProductDetails product = new OrderResponseDto.ProductDetails();
         product.setProductId(row.getProductId());
         product.setProductName(row.getProductName());
-        product.setIcon(row.getProductImageId());
-        product.setCategories(row.getCategories());
-        product.setSubcategories(row.getSubcategories());
         return product;
     }
 }

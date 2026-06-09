@@ -1,6 +1,5 @@
 package com.bidforsure.tools.cartCheckout.models;
 
-
 public interface OrderProjection {
     String getOrderId();
     String getDuration();
@@ -10,7 +9,6 @@ public interface OrderProjection {
     Double getTotalAmountPay();
     String getCreatedDate();
 
-    // Buyer
     String getFirstName();
     String getLastName();
     String getPhoneNumber();
@@ -19,14 +17,9 @@ public interface OrderProjection {
     String getPinCode();
     String getEmail();
 
-    // Payment
     Double getRentalCharge();
     Double getTotalGst();
 
-    // Product
     Long getProductId();
     String getProductName();
-    Long getProductImageId();
-    String getCategories();
-    String getSubcategories();
 }

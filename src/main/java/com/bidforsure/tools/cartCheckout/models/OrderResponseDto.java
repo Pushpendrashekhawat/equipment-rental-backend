@@ -16,8 +16,36 @@ public class OrderResponseDto {
     private double amount;
     private String orderDate;
 
-    private BuyerDetailsDto buyerDetails;
-    private PaymentDetailsDto paymentDetails;
-    private List<ProductDetailsDto> productDetails;
+    private BuyerDetails buyerDetails;
+    private PaymentDetails paymentDetails;
+    private List<ProductDetails> productDetails;
 
+    @Getter
+    @Setter
+    public static class BuyerDetails {
+        private String firstName;
+        private String lastName;
+        private String phoneNumber;
+        private String gstNumber;
+        private String jobsiteAddress;
+        private String pinCode;
+        private String city;
+        private String state;
+        private String email;
+    }
+
+    @Getter
+    @Setter
+    public static class PaymentDetails {
+        private double rentalCharges;
+        private double gst;
+        private double total;
+    }
+
+    @Getter
+    @Setter
+    public static class ProductDetails {
+        private Long productId;
+        private String productName;
+    }
 }
