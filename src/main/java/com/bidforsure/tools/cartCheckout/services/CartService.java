@@ -20,4 +20,6 @@ public interface CartService {
     List<Cart> getByIds(List<Long> cartIds);
 
     void updateAll(List<Cart> updatedCart);
+
+    Cart saveCart(Cart cart);
 }

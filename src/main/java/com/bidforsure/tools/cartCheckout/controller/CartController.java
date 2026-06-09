@@ -2,6 +2,7 @@ package com.bidforsure.tools.cartCheckout.controller;
 
 import com.bidforsure.tools.cartCheckout.models.Cart;
 import com.bidforsure.tools.cartCheckout.services.CartService;
+import com.bidforsure.tools.constant.AppConstant;
 import com.bidforsure.tools.products.services.ProductServices;
 import com.bidforsure.tools.utils.ResponseModel;
 import lombok.AllArgsConstructor;
@@ -27,12 +28,12 @@ public class CartController {
     ResponseEntity<?> addProductInCart(@RequestBody Cart cart) {
 
         try {
-            if (cart.getUserId() < 1) return ResponseModel.error("userId should not be empty");
-            if (cart.getProductId() < 1) return ResponseModel.error("ProductId should not be empty");
-            if (cart.getStartDate() == null) return ResponseModel.error("Start Date should not be empty");
-            if (cart.getEndDate() == null) return ResponseModel.error("End Date should not be empty");
+            if (cart.getUserId() < 1) return ResponseModel.error(AppConstant.USER_ID_REQUIRED);
+            if (cart.getProductId() < 1) return ResponseModel.error(AppConstant.PRODUCT_ID_REQUIRED);
+            if (cart.getStartDate() == null) return ResponseModel.error(AppConstant.START_DATE_REQUIRED);
+            if (cart.getEndDate() == null) return ResponseModel.error(AppConstant.END_DATE_REQUIRED);
             if (cart.getLocation() == null || cart.getLocation().isEmpty())
-                return ResponseModel.error("Location should not be empty");
+                return ResponseModel.error(AppConstant.LOCATION_REQUIRED);
 
             cart.setCount(Math.max(cart.getCount(), 1));
             this.cartService.addToCart(cart);
@@ -40,16 +41,16 @@ public class CartController {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
-        return ResponseModel.created("Product add to cart");
+        return ResponseModel.created(AppConstant.PRODUCT_ADD_TO_CART);
     }
 
     @PostMapping("updateCount")
     ResponseEntity<?> updateProductCountInCart(@RequestBody Cart cart) {
-        if (cart.getCartId() < 1) return ResponseModel.error("carId should not be empty");
-        else if (cart.getCount() < 1) return ResponseModel.error("count should not be empty");
+        if (cart.getCartId() < 1) return ResponseModel.error(AppConstant.CART_ID_REQUIRED);
+        else if (cart.getCount() < 1) return ResponseModel.error(AppConstant.COUNT_REQUIRED);
         else {
             this.cartService.updateCount(cart);
-            return ResponseModel.created("count updated");
+            return ResponseModel.created(AppConstant.COUNT_UPDATED);
         }
     }
 
@@ -57,9 +58,9 @@ public class CartController {
     ResponseEntity<?> removeCart(@PathVariable long cartId) {
         try {
             this.cartService.remove(cartId);
-            return ResponseModel.success("Product removed");
+            return ResponseModel.success(AppConstant.PRODUCT_REMOVED);
         } catch (Exception e) {
-            throw new RuntimeException("CartId not found");
+            throw new RuntimeException(AppConstant.CART_ID_NOT_FOUND);
         }
     }
 
@@ -72,9 +73,11 @@ public class CartController {
                 item.setProduct(this.productServices.getById(item.getProductId()));
                 cartListWithPro.add(item);
             }
-            return ResponseModel.success("Carts List", cartListWithPro);
+            return ResponseModel.success(AppConstant.CARTS_LIST, cartListWithPro);
         } catch (Exception e) {
-            throw new RuntimeException("CartId not found");
+            throw new RuntimeException(AppConstant.CART_ID_NOT_FOUND);
         }
     }
+
+
 }

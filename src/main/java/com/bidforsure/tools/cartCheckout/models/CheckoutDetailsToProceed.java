@@ -15,7 +15,7 @@ public class CheckoutDetailsToProceed {
     private String lastName;
     private String phoneNumber;
     private String email;
-    private String gstOrPan;
+    private String gst;
     private String jobSiteAddress;
     private String townCityAddress;
     private String state;
