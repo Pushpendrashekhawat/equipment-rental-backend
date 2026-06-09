@@ -14,25 +14,28 @@ Deploy **backend** and **frontend** to the UAT environment. This doc covers appl
 | **Spring profile** | `uat` (already set on server — do not change during deploy) |
 | **Backend path on server** | `/opt/tomcat/webapps/ROOT.war` |
 | **Frontend path on server** | `/home/fe-deploy/frontend` |
+| **WAR upload staging** | `/home/be-deploy/ROOT.war` |
+| **Tomcat scripts** | `/opt/tomcat/bin/startup.sh`, `/opt/tomcat/bin/shutdown.sh` |
+| **Tomcat logs** | `/opt/tomcat/logs/catalina.out` |
 
 ---
 
 ## Prerequisites
 
-1. **SSH key** on your Mac: `~/.ssh/id_ed25519_offleet_prod_new` (same key as prod; ask ops if you do not have it).
+1. **SSH key** on your Mac: `~/.ssh/id_ed25519_your_key_name` should be present on the server authorized keys(.ssh/authorized_keys) -- ask ops if missing.
 2. **SSH config** (`~/.ssh/config`):
 
 ```sshconfig
 Host offleet-uat-be
   HostName 168.144.26.65
   User be-deploy
-  IdentityFile ~/.ssh/id_ed25519_offleet_prod_new
+  IdentityFile ~/.ssh/id_ed25519__your_key_name
   IdentitiesOnly yes
 
 Host offleet-uat-fe
   HostName 168.144.26.65
   User fe-deploy
-  IdentityFile ~/.ssh/id_ed25519_offleet_prod_new
+  IdentityFile ~/.ssh/id_ed25519__your_key_name
   IdentitiesOnly yes
 ```
 
@@ -46,6 +49,8 @@ Host offleet-uat-fe
 ssh offleet-uat-be 'whoami'
 ssh offleet-uat-fe 'whoami'
 ```
+
+5. **Windows** — use **WSL** for the steps below (same as Mac/Linux). SSH config: `C:\Users\<you>\.ssh\config`. Frontend upload without WSL `rsync`: run the rsync line from a WSL shell in the frontend repo, e.g. `wsl rsync -avz --delete --exclude node_modules ./ offleet-uat-fe:/home/fe-deploy/frontend/`
 
 ---
 

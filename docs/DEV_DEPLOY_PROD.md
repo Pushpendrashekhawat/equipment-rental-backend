@@ -16,25 +16,28 @@ Deploy **backend** and **frontend** to production. Application deploy only — s
 | **Spring profile** | `prod` (already set on server — do not change during deploy) |
 | **Backend path on server** | `/opt/tomcat/webapps/ROOT.war` |
 | **Frontend path on server** | `/home/fe-deploy/frontend` |
+| **WAR upload staging** | `/home/be-deploy/ROOT.war` |
+| **Tomcat scripts** | `/opt/tomcat/bin/startup.sh`, `/opt/tomcat/bin/shutdown.sh` |
+| **Tomcat logs** | `/opt/tomcat/logs/catalina.out` |
 
 ---
 
 ## Prerequisites
 
-1. **SSH key** on your Mac: `~/.ssh/id_ed25519_offleet_prod_new` (ask ops if missing).
+1. **SSH key** on your Mac: should be present on the server authorized keys(.ssh/authorized_keys) -- ask ops if missing.
 2. **SSH config** (`~/.ssh/config`):
 
 ```sshconfig
 Host offleet-prod-be
   HostName 68.183.91.218
   User be-deploy
-  IdentityFile ~/.ssh/id_ed25519_offleet_prod_new
+  IdentityFile ~/.ssh/id_ed25519_your_key_name
   IdentitiesOnly yes
 
 Host offleet-prod-fe
   HostName 68.183.91.218
   User fe-deploy
-  IdentityFile ~/.ssh/id_ed25519_offleet_prod_new
+  IdentityFile ~/.ssh/id_ed25519_your_key_name
   IdentitiesOnly yes
 ```
 
@@ -48,6 +51,8 @@ Host offleet-prod-fe
 ssh offleet-prod-be 'whoami'
 ssh offleet-prod-fe 'whoami'
 ```
+
+5. **Windows** — use **WSL** for the steps below (same as Mac/Linux). SSH config: `C:\Users\<you>\.ssh\config`. Frontend upload without WSL `rsync`: run the rsync line from a WSL shell in the frontend repo, e.g. `wsl rsync -avz --delete --exclude node_modules ./ offleet-prod-fe:/home/fe-deploy/frontend/`
 
 If deploy commands fail with `sudo` errors, contact ops — prod may use tighter sudo rules than UAT.
 
