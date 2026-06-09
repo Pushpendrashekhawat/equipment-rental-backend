@@ -1,5 +1,6 @@
 package com.bidforsure.tools.supplier.controllers;
 
+import com.bidforsure.tools.constant.AppConstant;
 import com.bidforsure.tools.smsGateway.EmailService;
 import com.bidforsure.tools.supplier.models.SupplierQuery;
 import com.bidforsure.tools.supplier.services.SupplierQueryServices;
@@ -26,26 +27,26 @@ public class SupplierController {
 
         Map<String, Object> mailData = Map.of(
             "supplier", supplierQuery,
-            "submittedAt", java.time.LocalDateTime.now()
+            AppConstant.SUBMITTED_AT, java.time.LocalDateTime.now()
         );
 
         boolean mailSent = emailService.sendMail(
-            emailService.getSupportEmail(), "🚀 New Supplier Registration - " + supplierQuery.getCompanyName(),
-            "suppiler-admin-notification", mailData,
+            emailService.getSupportEmail(), AppConstant.SUPPLIER_NOTIFICATION_TEMPLATE + supplierQuery.getCompanyName(),
+            AppConstant.SUPPLIER_ADMIN_NOTIFICATION_TEMPLATE, mailData,
             null);
 
         if (!mailSent) {
-            return ResponseModel.error("Query submitting failed. Please try again.");
+            return ResponseModel.error(AppConstant.QUERY_SUBMIT_FAILED);
         }
         this.supplierQueryServices.newQuery(supplierQuery);
 
-        return ResponseModel.success("Supplier inquiry submitted successfully. Our team will contact you soon.");
+        return ResponseModel.success(AppConstant.SUPPLIER_INQUIRY_SUBMITTED_SUCCESS);
     }
 
     @PostMapping("search")
     ResponseEntity<?> SearchQuery(@RequestBody SearchRequestModel searchRequest) {
         Page<SupplierQuery> supplierQueries = this.supplierQueryServices.searchQuery(searchRequest);
-        return ResponseModel.success("Query Submitted Successfully", supplierQueries);
+        return ResponseModel.success(AppConstant.QUERY_SUBMITTED_SUCCESS, supplierQueries);
     }
 
     @DeleteMapping("deleteById/{id}")

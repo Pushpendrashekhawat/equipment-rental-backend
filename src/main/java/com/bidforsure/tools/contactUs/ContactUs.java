@@ -1,12 +1,10 @@
 package com.bidforsure.tools.contactUs;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -34,8 +32,12 @@ public class ContactUs {
 
     private String emailId;
 
-    @NotNull(message = "State should not be empty")
-    @NotEmpty(message = "State should not be empty")
-    @NotBlank(message = "State Name should not be empty")
+    @Column(name = "source_service")
+    private String sourceService;
+
+    @Column(name = "requirement", columnDefinition = "TEXT")
+    @Size(max = 500, message = "Requirement text is too long")
+    private String requirement;
+
     private String state;
 }

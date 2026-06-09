@@ -47,7 +47,7 @@ public class Product extends Tracker {
     @org.hibernate.annotations.SQLRestriction("is_deleted = false")
     private List<ProductPrice> prices;
 
-    private boolean enquiry  = false;
+    private boolean enquiry;
 
     @ManyToMany
     @JoinTable(

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #333; line-height: 1.6; }
+    .container { max-width: 600px; margin: 20px auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; }
+    .header { background-color: #004a99; color: #ffffff; padding: 20px; text-align: center; }
+    .content { padding: 25px; }
+    .priority-badge { background-color: #ffeded; color: #d9534f; padding: 4px 12px; border-radius: 4px; font-weight: bold; font-size: 0.9em; }
+    .section-title { font-weight: bold; color: #004a99; border-bottom: 1px solid #eee; margin-top: 20px; padding-bottom: 5px; }
+    .details-grid { margin-top: 10px; }
+    .requirement-box { background-color: #f9f9f9; padding: 15px; border-left: 4px solid #004a99; font-style: italic; margin: 15px 0; }
+    .footer { background-color: #f4f4f4; padding: 20px; text-align: center; }
+    .btn-call { background-color: #28a745; color: white !important; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block; margin-top: 10px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h2 style="margin:0;">New Custom Sourcing</h2>
+  </div>
+
+  <div class="content">
+    <p><strong>Service Type:</strong> Fleet Advisory</p>
+    <p><strong>Priority:</strong> <span class="priority-badge">High (Market Validation)</span></p>
+
+    <div class="section-title">CUSTOMER DETAILS</div>
+    <div class="details-grid">
+      <p><strong>Name:</strong> <span th:text="${contactUs.fullName}">Customer Name</span></p>
+      <p><strong>Phone:</strong> <span th:text="${contactUs.contactNumber}">+91 0000000000</span></p>
+      <p><strong>Date/Time:</strong> <span th:text="${submittedAt}">Date</span></p>
+    </div>
+
+    <div class="section-title">PROJECT REQUIREMENT</div>
+    <div class="requirement-box">
+      <span th:text="${contactUs.requirement}">Requirement detail goes here...</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
