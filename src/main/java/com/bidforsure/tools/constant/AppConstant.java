@@ -72,6 +72,8 @@ public class AppConstant {
     public static final String PROFILE_UPDATED_SUCCESS = "Profile updated successfully";
     public static final String PROFILE_UPDATE_FAILED = "Failed to update profile";
     public static final String ADMIN_ALREADY_EXIST = "Admin already exist with this user";
+    public static final String EMAIL_ALREADY_IN_USE =
+        "This email is already registered to another account. Please use a different email.";
     public static final String ADMIN_CREATED_SUCCESS = "Admin created successfully";
     public static final String CREATE_ADMIN = "CreateAdmin";
     public static final String DATE_FORMAT = "dd-MM-yyyy";

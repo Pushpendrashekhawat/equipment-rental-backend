@@ -82,8 +82,8 @@ public class UserServiceImpl implements UserService {
 
         User user = (User) authentication.getPrincipal();
         ProfileDto response = new ProfileDto();
-        response.setEmail(sanitizeProfileEmail(user.getEmail()));
-        response.setFullName(sanitizeProfileFullName(user.getFullName()));
+        response.setEmail(nullIfBlank(user.getEmail()));
+        response.setFullName(nullIfBlank(user.getFullName()));
         response.setPhoneNumber(user.getPhoneNumber());
         response.setGst(user.getGst());
         response.setCity(user.getCity());
@@ -104,12 +104,16 @@ public class UserServiceImpl implements UserService {
         if (profileDto.getAddress() != null) user.setAddress1(profileDto.getAddress());
         if (profileDto.getBusinessName() != null) user.setBusinessName(profileDto.getBusinessName());
         if (profileDto.getEmail() != null) {
-            user.setEmail(profileDto.getEmail().isBlank() ? null : profileDto.getEmail().trim());
+            String email = profileDto.getEmail().isBlank() ? null : profileDto.getEmail().trim();
+            if (email != null) {
+                ensureEmailAvailableForUser(email, user.getUserId());
+            }
+            user.setEmail(email);
         }
         User savedUser = userRepository.save(user);
         ProfileDto response = new ProfileDto();
-        response.setEmail(sanitizeProfileEmail(savedUser.getEmail()));
-        response.setFullName(sanitizeProfileFullName(savedUser.getFullName()));
+        response.setEmail(nullIfBlank(savedUser.getEmail()));
+        response.setFullName(nullIfBlank(savedUser.getFullName()));
         response.setPhoneNumber(savedUser.getPhoneNumber());
         response.setGst(savedUser.getGst());
         response.setCity(savedUser.getCity());
@@ -124,18 +128,30 @@ public class UserServiceImpl implements UserService {
         this.userRepository.save(user);
     }
 
-    private static String sanitizeProfileFullName(String fullName) {
-        if (fullName == null || fullName.isBlank() || "guest".equalsIgnoreCase(fullName.trim())) {
-            return null;
+    @Override
+    public void ensureEmailAvailableForUser(String email, long userId) {
+        if (email == null || email.isBlank()) {
+            return;
         }
-        return fullName;
+        User existing = userRepository.findByEmail(email.trim());
+        if (existing != null && existing.getUserId() != userId) {
+            throw new IllegalArgumentException(AppConstant.EMAIL_ALREADY_IN_USE);
+        }
     }
 
-    private static String sanitizeProfileEmail(String email) {
-        if (email == null || email.isBlank() || email.toLowerCase().contains("@guest")) {
-            return null;
-        }
-        return email;
+    @Override
+    public User findOrCreateOtpUser(String phoneNumber) {
+        return userRepository.getUserByPhoneNumber(phoneNumber)
+            .orElseGet(() -> {
+                User newUser = new User();
+                newUser.setPhoneNumber(phoneNumber);
+                newUser.setRole(UserRole.RENTER);
+                return newUser;
+            });
+    }
+
+    private static String nullIfBlank(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
 }

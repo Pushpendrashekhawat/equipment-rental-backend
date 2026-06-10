@@ -16,8 +16,9 @@ public class OrderMapper {
         Map<String, OrderResponseDto> orderMap = new LinkedHashMap<>();
 
         for (OrderProjection row : rows) {
-            orderMap.computeIfAbsent(row.getOrderId(), id -> buildOrderDto(row));
-            orderMap.get(row.getOrderId()).getProductDetails().add(buildProductDto(row));
+            String checkoutKey = String.valueOf(row.getCheckoutId());
+            orderMap.computeIfAbsent(checkoutKey, id -> buildOrderDto(row));
+            orderMap.get(checkoutKey).getProductDetails().add(buildProductDto(row));
         }
 
         return new ArrayList<>(orderMap.values());

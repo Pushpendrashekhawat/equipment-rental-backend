@@ -49,6 +49,8 @@ public class UserController {
         try {
             ProfileDto updatedProfile = this.userService.updateUserProfile(profileDto, authentication);
             return ResponseModel.success(AppConstant.PROFILE_UPDATED_SUCCESS, updatedProfile);
+        } catch (IllegalArgumentException e) {
+            return ResponseModel.error(e.getMessage());
         } catch (RuntimeException e) {
             log.error(AppConstant.PROFILE_UPDATE_FAILED, e.getMessage());
             return ResponseModel.error(e.getMessage());

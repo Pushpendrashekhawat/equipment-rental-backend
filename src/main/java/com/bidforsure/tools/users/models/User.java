@@ -25,10 +25,11 @@ public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long userId;
-    @Column(unique = false, nullable = true)
+    @Column(nullable = true)
     @Size(max = 50)
     @Email(message = "invalid email")
     private String email;
+    @Column(nullable = true)
     private String fullName;
     @Column(nullable = false, unique = true)
     @Size(max = 11, min = 10, message = "Phone Number should be contain 10 digits")
