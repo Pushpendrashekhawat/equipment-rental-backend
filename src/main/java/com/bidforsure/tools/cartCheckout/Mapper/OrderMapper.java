@@ -31,7 +31,9 @@ public class OrderMapper {
         order.setDuration(row.getDuration());
         order.setLocation(row.getCity() + ", " + row.getState());
         order.setStatus(row.getCheckoutStatus());
-        order.setAmount(row.getTotalAmountPay());
+        double rentalCharges = row.getRentalCharge() != null ? row.getRentalCharge() : 0.0;
+        double gst = row.getTotalGst() != null ? row.getTotalGst() : 0.0;
+        order.setAmount(rentalCharges + gst);
         order.setOrderDate(row.getCreatedDate());
         order.setBuyerDetails(buildBuyerDto(row));
         order.setPaymentDetails(buildPaymentDto(row));
@@ -55,9 +57,12 @@ public class OrderMapper {
 
     private OrderResponseDto.PaymentDetails buildPaymentDto(OrderProjection row) {
         OrderResponseDto.PaymentDetails payment = new OrderResponseDto.PaymentDetails();
-        payment.setRentalCharges(row.getRentalCharge());
-        payment.setGst(row.getTotalGst());
-        payment.setTotal(row.getTotalAmountPay());
+        double rentalCharges = row.getRentalCharge() != null ? row.getRentalCharge() : 0.0;
+        double gst = row.getTotalGst() != null ? row.getTotalGst() : 0.0;
+        payment.setRentalCharges(rentalCharges);
+        payment.setGst(gst);
+        // Estimated total = rental + GST (not total_amount_pay, which stores partial/payment-link amount)
+        payment.setTotal(rentalCharges + gst);
         return payment;
     }
 
