@@ -15,6 +15,7 @@ public interface CheckoutRepository extends JpaRepository<CheckoutDetails, Long>
 
     @Query(value = """
     SELECT
+        cd.checkout_id       AS checkoutId,
         cd.order_id          AS orderId,
         cd.duration          AS duration,
         cd.checkout_status   AS checkoutStatus,

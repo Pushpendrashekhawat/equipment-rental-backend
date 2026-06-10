@@ -25,6 +25,7 @@ public class OrderMapper {
 
     private OrderResponseDto buildOrderDto(OrderProjection row) {
         OrderResponseDto order = new OrderResponseDto();
+        order.setCheckoutId(row.getCheckoutId());
         order.setOrderId(row.getOrderId());
         order.setDuration(row.getDuration());
         order.setLocation(row.getCity() + ", " + row.getState());

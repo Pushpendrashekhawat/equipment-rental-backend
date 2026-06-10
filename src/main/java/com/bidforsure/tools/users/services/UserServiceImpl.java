@@ -82,8 +82,8 @@ public class UserServiceImpl implements UserService {
 
         User user = (User) authentication.getPrincipal();
         ProfileDto response = new ProfileDto();
-        response.setEmail(user.getEmail());
-        response.setFullName(user.getFullName());
+        response.setEmail(sanitizeProfileEmail(user.getEmail()));
+        response.setFullName(sanitizeProfileFullName(user.getFullName()));
         response.setPhoneNumber(user.getPhoneNumber());
         response.setGst(user.getGst());
         response.setCity(user.getCity());
@@ -103,10 +103,13 @@ public class UserServiceImpl implements UserService {
         if (profileDto.getState() != null) user.setState(profileDto.getState());
         if (profileDto.getAddress() != null) user.setAddress1(profileDto.getAddress());
         if (profileDto.getBusinessName() != null) user.setBusinessName(profileDto.getBusinessName());
+        if (profileDto.getEmail() != null) {
+            user.setEmail(profileDto.getEmail().isBlank() ? null : profileDto.getEmail().trim());
+        }
         User savedUser = userRepository.save(user);
         ProfileDto response = new ProfileDto();
-        response.setEmail(savedUser.getEmail());
-        response.setFullName(savedUser.getFullName());
+        response.setEmail(sanitizeProfileEmail(savedUser.getEmail()));
+        response.setFullName(sanitizeProfileFullName(savedUser.getFullName()));
         response.setPhoneNumber(savedUser.getPhoneNumber());
         response.setGst(savedUser.getGst());
         response.setCity(savedUser.getCity());
@@ -119,6 +122,20 @@ public class UserServiceImpl implements UserService {
     @Override
     public void updateUser(User user) {
         this.userRepository.save(user);
+    }
+
+    private static String sanitizeProfileFullName(String fullName) {
+        if (fullName == null || fullName.isBlank() || "guest".equalsIgnoreCase(fullName.trim())) {
+            return null;
+        }
+        return fullName;
+    }
+
+    private static String sanitizeProfileEmail(String email) {
+        if (email == null || email.isBlank() || email.toLowerCase().contains("@guest")) {
+            return null;
+        }
+        return email;
     }
 
 }

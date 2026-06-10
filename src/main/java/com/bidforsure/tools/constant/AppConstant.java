@@ -24,6 +24,7 @@ public class AppConstant {
     public static final String CITY_REQUIRED = "City/Town should not be empty";
     public static final String STATE_REQUIRED = "State should not be empty";
     public static final String PINCODE_REQUIRED = "Pincode should not be empty";
+    public static final String CONTACT_US = "contact_us";
     public static final String FLEET_ADVISORY = "fleet_advisory";
     public static final String CUSTOM_SOURCING = "custom_sourcing";
     // Regex patterns

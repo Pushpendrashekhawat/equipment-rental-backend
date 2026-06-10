@@ -1,6 +1,7 @@
 package com.bidforsure.tools.cartCheckout.models;
 
 public interface OrderProjection {
+    Long getCheckoutId();
     String getOrderId();
     String getDuration();
     String getCity();

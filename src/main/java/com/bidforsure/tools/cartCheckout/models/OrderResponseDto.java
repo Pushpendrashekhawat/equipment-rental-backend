@@ -9,6 +9,9 @@ import java.util.List;
 @Setter
 public class OrderResponseDto {
 
+    /** Primary key in checkout_details; use for user-facing order numbers. */
+    private Long checkoutId;
+    /** Razorpay reference_id (e.g. OrderId137); kept for payment callbacks. */
     private String orderId;
     private String duration;
     private String location;

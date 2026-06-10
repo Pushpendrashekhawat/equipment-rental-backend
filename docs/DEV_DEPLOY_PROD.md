@@ -76,7 +76,7 @@ If deploy commands fail with `sudo` errors, contact ops — prod may use tighter
 
 ```bash
 cd ~/equipment-rental
-./mvnw clean package -DskipTests
+mvn clean package -DskipTests
 ```
 
 Artifact: `target/tools-0.0.1-SNAPSHOT.war`
@@ -184,7 +184,7 @@ ssh offleet-prod-fe 'pm2 logs frontend --lines 50 --nostream'
 
 | Action | Command |
 |--------|---------|
-| BE build | `cd ~/equipment-rental && ./mvnw clean package -DskipTests` |
+| BE build | `cd ~/equipment-rental && mvn clean package -DskipTests` |
 | BE upload | `scp target/tools-0.0.1-SNAPSHOT.war offleet-prod-be:/home/be-deploy/ROOT.war` |
 | FE build | `cd ~/equipment-rental-frontend && npm ci && npm run build` |
 | FE upload | `rsync -avz --delete --exclude node_modules ./ offleet-prod-fe:/home/fe-deploy/frontend/` |

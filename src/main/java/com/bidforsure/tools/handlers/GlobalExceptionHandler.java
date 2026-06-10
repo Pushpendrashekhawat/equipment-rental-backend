@@ -61,9 +61,13 @@ public class GlobalExceptionHandler {
             int start = e.getMessage().indexOf("Duplicate entry");
             int end = e.getMessage().indexOf("' for key");
             body.put("message", e.getMessage().substring(start + 17, end) + " already existed");
-        } else if (e.getMessage().contains("Cannot add or update")) {
+        } else if (e.getMessage() != null && e.getMessage().contains("Cannot add or update")) {
             body.put("message", "Data not found with selected field");
-        } else body.put("message", "Cannot delete, Data assign to someone");
+        } else if (e.getMessage() != null && e.getMessage().contains("null value in column")) {
+            body.put("message", "Required information is missing. Please check your submission.");
+        } else {
+            body.put("message", "Cannot delete, Data assign to someone");
+        }
         body.put("errors", e.getMessage());
         return new ResponseEntity<>(body, HttpStatus.CONFLICT);
     }

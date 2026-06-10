@@ -63,7 +63,7 @@ ssh offleet-uat-fe 'whoami'
 
 ```bash
 cd ~/equipment-rental
-./mvnw clean package -DskipTests
+mvn clean package -DskipTests
 ```
 
 Artifact: `target/tools-0.0.1-SNAPSHOT.war`
@@ -82,7 +82,18 @@ Backs up the current WAR on the server (timestamped) before replacing it.
 ssh offleet-uat-be 'sudo cp /opt/tomcat/webapps/ROOT.war /opt/tomcat/webapps/ROOT.war.backup_$(date +%Y%m%d_%H%M%S) 2>/dev/null || true; sudo -u tomcat /opt/tomcat/bin/shutdown.sh || true; sleep 5; sudo rm -rf /opt/tomcat/webapps/ROOT; sudo cp ~/ROOT.war /opt/tomcat/webapps/ROOT.war; sudo chown tomcat:tomcat /opt/tomcat/webapps/ROOT.war; sudo -u tomcat /opt/tomcat/bin/startup.sh'
 ```
 
+#### 3.1 If already on the server
+
+```bash
+sudo cp /opt/tomcat/webapps/ROOT.war /opt/tomcat/webapps/ROOT.war.backup_$(date +%Y%m%d_%H%M%S) 2>/dev/null || true
+sudo -u tomcat /opt/tomcat/bin/shutdown.sh || true
+sleep 5
+sudo rm -rf /opt/tomcat/webapps/ROOT
+sudo cp /home/be-deploy/ROOT.war /opt/tomcat/webapps/ROOT.war
+sudo chown tomcat:tomcat /opt/tomcat/webapps/ROOT.war
+sudo -u tomcat /opt/tomcat/bin/startup.sh
 Wait ~15–30 seconds for Spring to start.
+```
 
 **Rollback (if needed):** pick a backup on the server, then redeploy that file as `ROOT.war` using the same stop → copy → start steps.
 
@@ -171,7 +182,7 @@ ssh offleet-uat-fe 'pm2 logs frontend --lines 50 --nostream'
 
 | Action | Command |
 |--------|---------|
-| BE build | `cd ~/equipment-rental && ./mvnw clean package -DskipTests` |
+| BE build | `cd ~/equipment-rental && mvn clean package -DskipTests` |
 | BE upload | `scp target/tools-0.0.1-SNAPSHOT.war offleet-uat-be:/home/be-deploy/ROOT.war` |
 | FE build | `cd ~/equipment-rental-frontend && npm ci && npm run build` |
 | FE upload | `rsync -avz --delete --exclude node_modules ./ offleet-uat-fe:/home/fe-deploy/frontend/` |
