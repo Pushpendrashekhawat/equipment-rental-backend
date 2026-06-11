@@ -26,17 +26,19 @@ public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long userId;
-    @Column(unique = false, nullable = true)
+    @Column(nullable = true)
     @Size(max = 50)
     @Email(message = "invalid email")
     private String email;
+    @Column(nullable = true)
     private String fullName;
     @Column(nullable = false, unique = true)
     @Size(max = 11, min = 10, message = "Phone Number should be contain 10 digits")
     private String phoneNumber;
     @Column(nullable = true)
     private String password;
-    @Enumerated(EnumType.STRING)
+    // ORDINAL matches prod/UAT DB (role column is smallint: ADMIN=0, RENTER=1, …) -- TBC
+    @Enumerated(EnumType.ORDINAL)
     private UserRole role;
     @Pattern( regexp = "^\\d{2}[A-Z]{5}\\d{4}[A-Z][1-9A-Z]Z[\\dA-Z]$", message = AppConstant.TAX_ID_GST_INVALID)
     private String gst;

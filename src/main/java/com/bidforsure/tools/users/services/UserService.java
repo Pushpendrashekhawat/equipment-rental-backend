@@ -33,4 +33,10 @@ public interface UserService {
     void updateUser(User user);
 
     boolean isvalidOtp(User user, @NotBlank(message = "OTP is required") String otp);
+
+    /** Find or create a renter for phone OTP login (phone + role only; profile fields optional). */
+    User findOrCreateOtpUser(String phoneNumber);
+
+    /** Throws {@link IllegalArgumentException} if email belongs to a different user. */
+    void ensureEmailAvailableForUser(String email, long userId);
 }

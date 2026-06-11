@@ -90,12 +90,7 @@ public class AuthenticateController {
         String phoneNumber = request.getPhoneNumber();
         String otp = OtpUtils.generateOtp(4);
         LocalDateTime expiry = OtpUtils.getOtpExpiry(10);
-        User user = userRepo.getUserByPhoneNumber(phoneNumber).orElseGet(() -> {
-            User newUser = new User();
-            newUser.setPhoneNumber(phoneNumber);
-            newUser.setRole(UserRole.RENTER);
-            return newUser;
-        });
+        User user = userService.findOrCreateOtpUser(phoneNumber);
         user.setOtp(otp);
         user.setOtpExpiry(expiry);
         userRepo.save(user);

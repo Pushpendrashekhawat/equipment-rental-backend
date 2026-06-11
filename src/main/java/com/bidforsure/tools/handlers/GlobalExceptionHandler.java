@@ -51,22 +51,33 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }
 
-    @ExceptionHandler(value = DataIntegrityViolationException.class)
-    public ResponseEntity<Object> dataIntegrityViolationException(DataIntegrityViolationException e) {
-        log.error("DataIntegrityViolationException: {}", e.getMessage());
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Object> illegalArgumentException(IllegalArgumentException ex) {
+        log.warn("IllegalArgumentException: {}", ex.getMessage());
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("status", "fail");
-        if (e.getMessage().contains("Duplicate entry")) {
-            int start = e.getMessage().indexOf("Duplicate entry");
-            int end = e.getMessage().indexOf("' for key");
-            body.put("message", e.getMessage().substring(start + 17, end) + " already existed");
-        } else if (e.getMessage().contains("Cannot add or update")) {
-            body.put("message", "Data not found with selected field");
-        } else body.put("message", "Cannot delete, Data assign to someone");
-        body.put("errors", e.getMessage());
-        return new ResponseEntity<>(body, HttpStatus.CONFLICT);
+        body.put("message", ex.getMessage());
+        return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Object> dataIntegrityViolationException(DataIntegrityViolationException e) {
+        log.error("DataIntegrityViolationException: {}", e.getMessage());
+        String message = e.getMessage();
+        String userMessage;
+        if (message != null && message.contains("null value in column")) {
+            userMessage = "Required information is missing. Please check your submission.";
+        } else if (message != null && message.contains("duplicate key")) {
+            userMessage = "This value is already in use. Please choose a different one.";
+        } else {
+            userMessage = "Unable to save data due to a conflict. Please check your submission.";
+        }
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("status", "fail");
+        body.put("message", userMessage);
+        body.put("errors", message);
+        return new ResponseEntity<>(body, HttpStatus.CONFLICT);
+    }
 
     @ExceptionHandler(value = RuntimeException.class)
     public ResponseEntity<Object> runTimeException(RuntimeException ex) {
