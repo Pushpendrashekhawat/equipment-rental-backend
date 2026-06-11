@@ -59,7 +59,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         carts.forEach(cart -> cart.setCheckout(true));
 
         List<Long> cartIds = carts.stream().map(Cart::getCartId).toList();
-        List<CartItemMailDto> cartItems = productRepo.findCartItemsByCartIds(cartIds).stream().map(item -> new CartItemMailDto(item.getProductName(), item.getQuantity(), item.getPrice())).toList();
+        List<CartItemProjection> cartItems = productRepo.findCartItemsByCartIds(cartIds);
         checkoutDetails.setCartDetails(carts);
 
         updateUserDetails(user, checkoutDetails);
@@ -150,8 +150,12 @@ public class CheckoutServiceImpl implements CheckoutService {
         }
         user.setFullName(fullName);
         user.setRole(UserRole.RENTER);
-        if (!StringUtils.isBlank(user.getEmail()) && user.getEmail().contains("@guest") && !StringUtils.isBlank(checkoutDetails.getEmail())) {
-            user.setEmail(checkoutDetails.getEmail());
+        if (StringUtils.isNotBlank(checkoutDetails.getEmail())) {
+            String checkoutEmail = checkoutDetails.getEmail().trim();
+            userService.ensureEmailAvailableForUser(checkoutEmail, user.getUserId());
+            if (StringUtils.isBlank(user.getEmail())) {
+                user.setEmail(checkoutEmail);
+            }
         }
         user.setGst(checkoutDetails.getGst().trim().toUpperCase());
         user.setJobSiteAddress(checkoutDetails.getJobsiteAddress());

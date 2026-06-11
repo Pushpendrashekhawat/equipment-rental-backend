@@ -1,14 +1,11 @@
 package com.bidforsure.tools.cartCheckout.controller;
 
 import com.bidforsure.tools.cartCheckout.models.CheckoutDetails;
-import com.bidforsure.tools.cartCheckout.models.CheckoutDetailsToProceed;
 import com.bidforsure.tools.cartCheckout.services.CartService;
 import com.bidforsure.tools.cartCheckout.services.CheckoutService;
 import com.bidforsure.tools.constant.AppConstant;
 import com.bidforsure.tools.enquiry.models.ProductEnquiryRequest;
-import com.bidforsure.tools.smsGateway.EmailService;
 import com.bidforsure.tools.users.models.User;
-import com.bidforsure.tools.users.services.UserService;
 import com.bidforsure.tools.utils.ResponseModel;
 import com.bidforsure.tools.validations.AuthUtil;
 import jakarta.validation.Valid;
@@ -28,8 +25,6 @@ public class CheckoutController {
 
     private CheckoutService checkoutService;
     private CartService cartService;
-    private UserService userService;
-    private EmailService emailService;
 
     @PostMapping("create")
     public ResponseEntity<?> createCheckout(@Valid @RequestBody CheckoutDetails checkoutDetails) {
@@ -87,26 +82,6 @@ public class CheckoutController {
         } catch (Exception e) {
             throw new RuntimeException(AppConstant.CHECKOUT_ID_NOT_FOUND);
         }
-    }
-
-    @GetMapping("checkoutProceedDetails/{email}")
-    public ResponseEntity<?> detailsToProceedForCheckout(@PathVariable String email) {
-
-        User user = this.userService.userByEmail(email);
-        if (user == null) return ResponseModel.error(AppConstant.USER_NOT_FOUND);
-        CheckoutDetailsToProceed checkoutDetailsToProceed = new CheckoutDetailsToProceed();
-        checkoutDetailsToProceed.setFirstName(user.getFullName());
-        checkoutDetailsToProceed.setLastName("");
-        checkoutDetailsToProceed.setPhoneNumber(user.getPhoneNumber());
-        checkoutDetailsToProceed.setEmail(user.getEmail());
-        checkoutDetailsToProceed.setGst(user.getGst() != null ? user.getGst() : "");
-
-        checkoutDetailsToProceed.setJobSiteAddress(user.getJobSiteAddress());
-        checkoutDetailsToProceed.setTownCityAddress(user.getCity());
-        checkoutDetailsToProceed.setState(user.getState());
-        checkoutDetailsToProceed.setPin(user.getPinCode());
-
-        return ResponseModel.success(AppConstant.CHECKOUT_DETAILED, checkoutDetailsToProceed);
     }
 
     @PostMapping("enquiry")

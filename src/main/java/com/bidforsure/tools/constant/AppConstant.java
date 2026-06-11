@@ -24,6 +24,7 @@ public class AppConstant {
     public static final String CITY_REQUIRED = "City/Town should not be empty";
     public static final String STATE_REQUIRED = "State should not be empty";
     public static final String PINCODE_REQUIRED = "Pincode should not be empty";
+    public static final String CONTACT_US = "contact_us";
     public static final String FLEET_ADVISORY = "fleet_advisory";
     public static final String CUSTOM_SOURCING = "custom_sourcing";
     // Regex patterns
@@ -71,6 +72,8 @@ public class AppConstant {
     public static final String PROFILE_UPDATED_SUCCESS = "Profile updated successfully";
     public static final String PROFILE_UPDATE_FAILED = "Failed to update profile";
     public static final String ADMIN_ALREADY_EXIST = "Admin already exist with this user";
+    public static final String EMAIL_ALREADY_IN_USE =
+        "This email is already registered to another account. Please use a different email.";
     public static final String ADMIN_CREATED_SUCCESS = "Admin created successfully";
     public static final String CREATE_ADMIN = "CreateAdmin";
     public static final String DATE_FORMAT = "dd-MM-yyyy";

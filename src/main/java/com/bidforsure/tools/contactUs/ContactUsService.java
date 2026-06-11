@@ -4,7 +4,13 @@ import com.bidforsure.tools.utils.SearchRequestModel;
 import org.springframework.data.domain.Page;
 
 public interface ContactUsService {
-    void newQuery(ContactUs contactUs);
+
+    /**
+     * Persist enquiry and send the notification email for its {@link ContactUsSource}.
+     *
+     * @return {@code true} if the email was sent successfully
+     */
+    boolean submitEnquiry(ContactUs contactUs);
 
     Page<ContactUs> search(SearchRequestModel searchRequest);
 
