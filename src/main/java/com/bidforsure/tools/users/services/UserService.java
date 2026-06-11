@@ -28,4 +28,10 @@ public interface UserService {
     ProfileDto updateUserProfile(ProfileDto profileDto, Authentication authentication);
 
     void updateUser(User user);
+
+    /** Find or create a renter for phone OTP login (phone + role only; profile fields optional). */
+    User findOrCreateOtpUser(String phoneNumber);
+
+    /** Throws {@link IllegalArgumentException} if email belongs to a different user. */
+    void ensureEmailAvailableForUser(String email, long userId);
 }

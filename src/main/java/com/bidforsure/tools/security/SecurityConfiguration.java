@@ -50,7 +50,6 @@ public class SecurityConfiguration {
                 "*/byCategory/all/*",
                 "/product/**",
                 "/location/**",
-                "/checkout/checkoutProceedDetails/**",
                 "payment/**",
                 "/payment",
                 "/cart/**",

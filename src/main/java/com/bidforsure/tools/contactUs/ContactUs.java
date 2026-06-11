@@ -15,6 +15,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
+@Table(name = "contact_us")
 public class ContactUs {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,6 +33,10 @@ public class ContactUs {
 
     private String emailId;
 
+    /**
+     * Enquiry type: {@code contact_us}, {@code fleet_advisory}, or {@code custom_sourcing}.
+     * See {@link ContactUsSource}.
+     */
     @Column(name = "source_service")
     private String sourceService;
 

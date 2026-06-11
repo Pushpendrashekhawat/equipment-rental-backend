@@ -82,8 +82,8 @@ public class UserServiceImpl implements UserService {
 
         User user = (User) authentication.getPrincipal();
         ProfileDto response = new ProfileDto();
-        response.setEmail(user.getEmail());
-        response.setFullName(user.getFullName());
+        response.setEmail(nullIfBlank(user.getEmail()));
+        response.setFullName(nullIfBlank(user.getFullName()));
         response.setPhoneNumber(user.getPhoneNumber());
         response.setGst(user.getGst());
         response.setCity(user.getCity());
@@ -103,10 +103,17 @@ public class UserServiceImpl implements UserService {
         if (profileDto.getState() != null) user.setState(profileDto.getState());
         if (profileDto.getAddress() != null) user.setAddress1(profileDto.getAddress());
         if (profileDto.getBusinessName() != null) user.setBusinessName(profileDto.getBusinessName());
+        if (profileDto.getEmail() != null) {
+            String email = profileDto.getEmail().isBlank() ? null : profileDto.getEmail().trim();
+            if (email != null) {
+                ensureEmailAvailableForUser(email, user.getUserId());
+            }
+            user.setEmail(email);
+        }
         User savedUser = userRepository.save(user);
         ProfileDto response = new ProfileDto();
-        response.setEmail(savedUser.getEmail());
-        response.setFullName(savedUser.getFullName());
+        response.setEmail(nullIfBlank(savedUser.getEmail()));
+        response.setFullName(nullIfBlank(savedUser.getFullName()));
         response.setPhoneNumber(savedUser.getPhoneNumber());
         response.setGst(savedUser.getGst());
         response.setCity(savedUser.getCity());
@@ -119,6 +126,32 @@ public class UserServiceImpl implements UserService {
     @Override
     public void updateUser(User user) {
         this.userRepository.save(user);
+    }
+
+    @Override
+    public void ensureEmailAvailableForUser(String email, long userId) {
+        if (email == null || email.isBlank()) {
+            return;
+        }
+        User existing = userRepository.findByEmail(email.trim());
+        if (existing != null && existing.getUserId() != userId) {
+            throw new IllegalArgumentException(AppConstant.EMAIL_ALREADY_IN_USE);
+        }
+    }
+
+    @Override
+    public User findOrCreateOtpUser(String phoneNumber) {
+        return userRepository.getUserByPhoneNumber(phoneNumber)
+            .orElseGet(() -> {
+                User newUser = new User();
+                newUser.setPhoneNumber(phoneNumber);
+                newUser.setRole(UserRole.RENTER);
+                return newUser;
+            });
+    }
+
+    private static String nullIfBlank(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
 }
