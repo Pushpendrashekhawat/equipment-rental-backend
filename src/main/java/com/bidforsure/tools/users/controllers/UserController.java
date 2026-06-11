@@ -1,15 +1,14 @@
 package com.bidforsure.tools.users.controllers;
 
-import com.bidforsure.tools.users.models.User;
-import com.bidforsure.tools.users.models.UserRegistrationModel;
-import com.bidforsure.tools.users.models.UserRole;
+import com.bidforsure.tools.constant.AppConstant;
+import com.bidforsure.tools.users.models.*;
 import com.bidforsure.tools.users.services.UserService;
-import com.bidforsure.tools.utils.DateTimeUtils;
 import com.bidforsure.tools.utils.ResponseModel;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -23,10 +22,9 @@ public class UserController {
     // ------------------Admin--------------------------------------
     @PostMapping("admin")
     public ResponseEntity<?> createAdmin(@RequestBody @Valid UserRegistrationModel userRegistrationModel) {
-        log.info("CreateAdmin");
         User user = this.userService.userByEmail(userRegistrationModel.getEmail()); // find the existing user with
         if (user != null) {
-            return ResponseModel.error("Admin already exist with this user");
+            return ResponseModel.error(AppConstant.ADMIN_ALREADY_EXIST);
         } else {
             User newUser = new User();
             newUser.setEmail(userRegistrationModel.getEmail());
@@ -35,8 +33,28 @@ public class UserController {
             newUser.setPassword(userRegistrationModel.getPassword());
             newUser.setRole(UserRole.ADMIN);
             this.userService.createUser(newUser);
-            log.info("CreateAdmin with {}",userRegistrationModel.getEmail());
-            return ResponseModel.created("Admin created successfully");
+            log.info(AppConstant.ADMIN_CREATED_SUCCESS);
+            return ResponseModel.created(AppConstant.ADMIN_CREATED_SUCCESS);
+        }
+    }
+
+    @GetMapping("profile")
+    public ResponseEntity<?> getProfile(Authentication authentication) {
+        ProfileDto response = this.userService.getLoggedInUserProfile(authentication);
+        return ResponseModel.success(AppConstant.USER_FETCH_SUCCESS, response);
+    }
+
+    @PutMapping("profile")
+    public ResponseEntity<?> updateProfile(@RequestBody @Valid ProfileDto profileDto, Authentication authentication) {
+        try {
+            ProfileDto updatedProfile = this.userService.updateUserProfile(profileDto, authentication);
+            return ResponseModel.success(AppConstant.PROFILE_UPDATED_SUCCESS, updatedProfile);
+        } catch (RuntimeException e) {
+            log.error(AppConstant.PROFILE_UPDATE_FAILED, e.getMessage());
+            return ResponseModel.error(e.getMessage());
+        } catch (Exception e) {
+            log.error(AppConstant.PROFILE_UPDATE_REQUEST_LOGS, authentication.getName(), profileDto.getEmail(), e.getMessage(), e);
+            return ResponseModel.error(AppConstant.PROFILE_UPDATE_FAILED);
         }
     }
 

@@ -4,22 +4,20 @@ import com.bidforsure.tools.cartCheckout.models.CheckoutDetails;
 import com.bidforsure.tools.cartCheckout.models.CheckoutDetailsToProceed;
 import com.bidforsure.tools.cartCheckout.services.CartService;
 import com.bidforsure.tools.cartCheckout.services.CheckoutService;
-import com.bidforsure.tools.products.models.ProductEnquiry;
-import com.bidforsure.tools.products.services.ProductServices;
+import com.bidforsure.tools.constant.AppConstant;
+import com.bidforsure.tools.enquiry.models.ProductEnquiryRequest;
 import com.bidforsure.tools.smsGateway.EmailService;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.services.UserService;
 import com.bidforsure.tools.utils.ResponseModel;
+import com.bidforsure.tools.validations.AuthUtil;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-
-import java.security.Principal;
-import java.util.HashMap;
-import java.util.Map;
 
 @RestController
 @CrossOrigin
@@ -33,46 +31,39 @@ public class CheckoutController {
     private UserService userService;
     private EmailService emailService;
 
-    private static final String PAN_REGEX = "^[A-Z]{5}[0-9]{4}[A-Z]$";
-    private static final String GST_REGEX = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$";
-
-
     @PostMapping("create")
-    public ResponseEntity<?> createCheckout(@Valid @RequestBody CheckoutDetails checkoutDetails, Principal principal) {
-
-        String email = principal.getName();
-        User user = (User) userService.userByEmail(email);
-        Long currentUserId = user.getUserId();
+    public ResponseEntity<?> createCheckout(@Valid @RequestBody CheckoutDetails checkoutDetails) {
+        Long userId = AuthUtil.getUserId();
         try {
-            checkoutDetails.setUserId(currentUserId);
+            checkoutDetails.setUserId(userId);
             CheckoutDetails response = checkoutService.saveCheckout(checkoutDetails);
-            return ResponseModel.success("Your order has been placed successfully", response);
+            return ResponseModel.success(AppConstant.ORDER_PLACED_SUCCESS, response);
 
         } catch (IllegalArgumentException e) {
             return ResponseModel.error(e.getMessage());
 
         } catch (Exception e) {
-            log.error("Checkout failed", e);
-            return ResponseModel.error("Something went wrong. Please try again.");
+            log.error(AppConstant.UNABLE_TO_FETCH_CHECKOUT, e);
+            return ResponseModel.error(AppConstant.SOMETHING_WRONG);
         }
     }
 
 
     @PutMapping("update")
     public ResponseEntity<?> updateCheckout(@Valid @RequestBody CheckoutDetails checkoutDetails) {
-        if (checkoutDetails.getCheckoutId() <= 0) return ResponseModel.error("CheckoutId is required for update");
+        if (checkoutDetails.getCheckoutId() <= 0) return ResponseModel.error(AppConstant.CHECKOUT_ID_REQUIRED);
 
         this.checkoutService.updateCheckout(checkoutDetails);
-        return ResponseModel.success("Checkout updated successfully");
+        return ResponseModel.success(AppConstant.CHECKOUT_UPDATE_SUCCESS);
     }
 
     @DeleteMapping("remove/{checkoutId}")
     public ResponseEntity<?> removeCheckout(@PathVariable long checkoutId) {
         try {
             this.checkoutService.deleteCheckout(checkoutId);
-            return ResponseModel.success("Checkout removed successfully");
+            return ResponseModel.success(AppConstant.CHECKOUT_REMOVED);
         } catch (Exception e) {
-            throw new RuntimeException("CheckoutId not found");
+            throw new RuntimeException(AppConstant.CHECKOUT_ID_NOT_FOUND);
         }
     }
 
@@ -81,9 +72,9 @@ public class CheckoutController {
         try {
 
             Page<CheckoutDetails> allCheckouts = this.checkoutService.getAllCheckouts(start, size);
-            return ResponseModel.success("Checkout list fetched", allCheckouts);
+            return ResponseModel.success(AppConstant.CHECKOUT_LIST_FETCHED, allCheckouts);
         } catch (Exception e) {
-            throw new RuntimeException("Unable to fetch checkout list");
+            throw new RuntimeException(AppConstant.UNABLE_TO_FETCH_CHECKOUT);
         }
     }
 
@@ -92,9 +83,9 @@ public class CheckoutController {
         try {
             CheckoutDetails checkout = this.checkoutService.getById(checkoutId);
             checkout.setCartDetails(this.cartService.getByIds(checkout.getCartIds()));
-            return ResponseModel.success("Checkout fetched", checkout);
+            return ResponseModel.success(AppConstant.CHECKOUT_FETCHED, checkout);
         } catch (Exception e) {
-            throw new RuntimeException("CheckoutId not found");
+            throw new RuntimeException(AppConstant.CHECKOUT_ID_NOT_FOUND);
         }
     }
 
@@ -102,42 +93,39 @@ public class CheckoutController {
     public ResponseEntity<?> detailsToProceedForCheckout(@PathVariable String email) {
 
         User user = this.userService.userByEmail(email);
-        if (user == null) return ResponseModel.error("User Not found");
+        if (user == null) return ResponseModel.error(AppConstant.USER_NOT_FOUND);
         CheckoutDetailsToProceed checkoutDetailsToProceed = new CheckoutDetailsToProceed();
         checkoutDetailsToProceed.setFirstName(user.getFullName());
         checkoutDetailsToProceed.setLastName("");
         checkoutDetailsToProceed.setPhoneNumber(user.getPhoneNumber());
         checkoutDetailsToProceed.setEmail(user.getEmail());
-        if (user.getGst() != null && !user.getGst().isEmpty()) checkoutDetailsToProceed.setGstOrPan(user.getGst());
-        else if (user.getPanCard() != null && user.getPanCard().isEmpty())
-            checkoutDetailsToProceed.setGstOrPan(user.getPanCard());
-        else checkoutDetailsToProceed.setGstOrPan("");
+        checkoutDetailsToProceed.setGst(user.getGst() != null ? user.getGst() : "");
 
         checkoutDetailsToProceed.setJobSiteAddress(user.getJobSiteAddress());
         checkoutDetailsToProceed.setTownCityAddress(user.getCity());
         checkoutDetailsToProceed.setState(user.getState());
         checkoutDetailsToProceed.setPin(user.getPinCode());
 
-        return ResponseModel.success("Checkout Detailed for proceed ", checkoutDetailsToProceed);
+        return ResponseModel.success(AppConstant.CHECKOUT_DETAILED, checkoutDetailsToProceed);
     }
+
     @PostMapping("enquiry")
-    public ResponseEntity<?> customerEnquiry(@Valid @RequestBody ProductEnquiry enquiry, Principal principal) {
-        Long currentUserId = null;
-        if (principal != null) {
-            User user = (User) userService.loadUserByUsername(principal.getName());
-            currentUserId = user != null ? user.getUserId() : null;
-        }
+    public ResponseEntity<Object> customerEnquiry(@Valid @RequestBody ProductEnquiryRequest enquiry, Authentication auth) {
         try {
-            CheckoutDetails checkoutDetails = new CheckoutDetails();
-            checkoutDetails.setUserId(currentUserId);
-            CheckoutDetails response = checkoutService.saveEnquiry(checkoutDetails, enquiry);
-            return ResponseModel.success("Your enquiry has been received.");
-        }catch (Exception e) {
-            log.error("Enquiry failed", e);
-            if (e instanceof IllegalArgumentException) {
-                return ResponseModel.error(e.getMessage());
-            }
-            return ResponseModel.error("Something went wrong. Please try again.");
+            checkoutService.saveEnquiry(enquiry, auth);
+            return ResponseModel.success(AppConstant.ENQUIRY_RECEIVED);
+        } catch (IllegalArgumentException e) {
+            return ResponseModel.error(e.getMessage());
+        } catch (Exception e) {
+            log.error(AppConstant.ENQUIRY_FAILED_GENERIC, enquiry, e);
+            return ResponseModel.error(AppConstant.SOMETHING_WRONG);
         }
+    }
+
+
+    @GetMapping("/orders")
+    public ResponseEntity<Object> getOrders(Authentication authentication) {
+        User user = (User) authentication.getPrincipal();
+        return ResponseModel.success(AppConstant.ORDER_FETCH_SUCCESS, checkoutService.getOrdersDetailsByUserId(user.getUserId()));
     }
 }

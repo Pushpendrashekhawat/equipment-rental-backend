@@ -1,6 +1,8 @@
 package com.bidforsure.tools.users.services;
 
 
+import com.bidforsure.tools.constant.AppConstant;
+import com.bidforsure.tools.users.models.ProfileDto;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.repositories.UserRepo;
@@ -11,6 +13,7 @@ import org.modelmapper.TypeToken;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -28,14 +31,13 @@ public class UserServiceImpl implements UserService {
 
     private ModelMapper mapper;
 
+
     @Override
     public UserDetailsService userDetailsService() {
         return phoneNumber -> {
-            Optional<User> user = this.userRepository.findByPhoneNumber(phoneNumber);
-            if (user.isEmpty()) {
-                throw new UsernameNotFoundException("User not found");
-            }
-            return this.mapper.map(user.get(), new TypeToken<UserDetails>() {
+            User user = this.userRepository.getUserByPhoneNumber(phoneNumber)
+                .orElseThrow(() -> new UsernameNotFoundException(AppConstant.USER_NOT_FOUND));
+            return this.mapper.map(user, new TypeToken<UserDetails>() {
             }.getType());
         };
     }
@@ -60,11 +62,11 @@ public class UserServiceImpl implements UserService {
         newUser.setPassword(passwordEncoder.encode(newUser.getPassword()));
         return this.userRepository.save(newUser);
 
-}
+    }
+
     @Override
     public User getUserByPhoneNumber(String phoneNumber) {
-        return userRepository.getUserByPhoneNumber(phoneNumber)
-                .orElseThrow(() -> new RuntimeException("User not found with phone number: " + phoneNumber));
+        return userRepository.getUserByPhoneNumber(phoneNumber).orElseThrow(() -> new RuntimeException(AppConstant.USER_NOT_FOUND + ": " + phoneNumber));
     }
 
     @Override
@@ -77,6 +79,45 @@ public class UserServiceImpl implements UserService {
     public Page<User> getAllUsersByRole(UserRole role, Integer start, Integer size) {
         Pageable pageable = PageRequest.of(start, size);
         return this.userRepository.findAllByRole(role, pageable);
+    }
+
+    @Override
+    public ProfileDto getLoggedInUserProfile(Authentication authentication) {
+
+        User user = (User) authentication.getPrincipal();
+        ProfileDto response = new ProfileDto();
+        response.setEmail(user.getEmail());
+        response.setFullName(user.getFullName());
+        response.setPhoneNumber(user.getPhoneNumber());
+        response.setGst(user.getGst());
+        response.setCity(user.getCity());
+        response.setState(user.getState());
+        response.setAddress(user.getAddress1());
+        response.setBusinessName(user.getBusinessName());
+
+        return response;
+    }
+
+    @Override
+    public ProfileDto updateUserProfile(ProfileDto profileDto, Authentication authentication) {
+        User user = (User) authentication.getPrincipal();
+        if (profileDto.getFullName() != null) user.setFullName(profileDto.getFullName());
+        if (profileDto.getGst() != null) user.setGst(profileDto.getGst());
+        if (profileDto.getCity() != null) user.setCity(profileDto.getCity());
+        if (profileDto.getState() != null) user.setState(profileDto.getState());
+        if (profileDto.getAddress() != null) user.setAddress1(profileDto.getAddress());
+        if (profileDto.getBusinessName() != null) user.setBusinessName(profileDto.getBusinessName());
+        User savedUser = userRepository.save(user);
+        ProfileDto response = new ProfileDto();
+        response.setEmail(savedUser.getEmail());
+        response.setFullName(savedUser.getFullName());
+        response.setPhoneNumber(savedUser.getPhoneNumber());
+        response.setGst(savedUser.getGst());
+        response.setCity(savedUser.getCity());
+        response.setState(savedUser.getState());
+        response.setAddress(savedUser.getAddress1());
+        response.setBusinessName(savedUser.getBusinessName());
+        return response;
     }
 
     @Override
