@@ -2,10 +2,7 @@ package com.bidforsure.tools.lead.dtos;
 
 import com.bidforsure.tools.settings.dtos.AddressRequest;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
 import lombok.*;
 
 import java.util.List;
@@ -21,14 +18,12 @@ public class CreateLeadRequest {
     private String firstName;
     @NotBlank
     private String lastName;
-
     @Email
     private String email;
-
     @NotBlank
     private String mobile;
+    @Pattern(regexp = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$", message = "Invalid GST number")
     private String gstPan;
-
     private String projectName;
     private String projectType;
     private String shiftType;
@@ -39,8 +34,6 @@ public class CreateLeadRequest {
     private boolean fuelIncluded;
     private Integer advanceRentMonths;
     private Integer paymentTermDays;
-    private boolean sameBillAddress;
-
     private Double rentalCharge;
     private Double totalGst;
     private Double subTotal;
@@ -51,6 +44,7 @@ public class CreateLeadRequest {
     @NotNull
     private AddressRequest jobsiteAddress;
     private AddressRequest billingAddress;
+    private boolean sameBillAddress;
     @Valid
     @NotEmpty
     private List<CreateLeadItemRequest> items;

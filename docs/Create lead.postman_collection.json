@@ -1,0 +1,145 @@
+{
+  "info": {
+    "_postman_id": "5c89df2d-0055-4fe1-92ea-7e8e53c4ce98",
+    "name": "Create lead",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "30416507"
+  },
+  "item": [
+    {
+      "name": "Create lead",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9SRU5URVIifV0sInN1YiI6Ijk5OTk5OTk5ODkiLCJpYXQiOjE3ODEzNTM2NzEsImV4cCI6MTc4MTM5Njg3MX0.SnmlbTBkkRk80b95F8FIUeBFDjWht4b7hcgmALqSPR4",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"firstName\": \"test\",\r\n  \"lastName\": \"test\",\r\n  \"email\": \"test@example.com\",\r\n  \"mobile\": \"9876543210\",\r\n  \"gstPan\": \"22AAAAA0000A1Z5\",\r\n  \"projectName\": \"Metro Construction Project\",\r\n  \"projectType\": \"Construction\",\r\n  \"shiftType\": \"SINGLE\", //SINGLE, DOUBLE\r\n  \"contractType\": \"Monthly\",\r\n  \"foodIncluded\": true,\r\n  \"accommodationIncluded\": false,\r\n  \"operatorIncluded\": true,\r\n  \"fuelIncluded\": false,\r\n  \"advanceRentMonths\": 2,\r\n  \"paymentTermDays\": 30,\r\n  \"rentalCharge\": 50000.0,\r\n  \"totalGst\": 9000.0,\r\n  \"subTotal\": 50000.0,\r\n  \"totalAmountPay\": 59000.0,\r\n  \"partialAmount\": 10000.0,\r\n  \"partial\": true,\r\n  \"jobsiteAddress\": {\r\n    \"addressLine\": \"Plot No. 101, Sector 48\",\r\n    \"city\": \"Gurgaon\",\r\n    \"state\": \"Haryana\",\r\n    \"pincode\": \"122018\",\r\n    \"district\": \"Gurugram\"\r\n  },\r\n  \"billingAddress\": {\r\n    \"addressLine\": \"Tower B, Business Park\",\r\n    \"city\": \"Gurgaon\",\r\n    \"state\": \"Haryana\",\r\n    \"pincode\": \"122001\",\r\n    \"district\": \"Gurugram\"\r\n  },\r\n  \"sameBillAddress\": false,\r\n  \"items\": [\r\n    {\r\n      \"productId\": 1,\r\n      \"masterEquipmentId\": null,\r\n      \"quantity\": 2,\r\n      \"rentalStartDate\": \"2026-06-15\",\r\n      \"rentalEndDate\": \"2026-07-15\",\r\n      \"estimatedUnitRate\": 25000.0,\r\n      \"estimatedTotalRate\": 50000.0\r\n    }\r\n  ]\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/v1/lead/create",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "lead",
+            "create"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Create lead",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstName\": \"test\",\r\n  \"lastName\": \"test\",\r\n  \"email\": \"test@example.com\",\r\n  \"mobile\": \"9876543210\",\r\n  \"gstPan\": \"22AAAAA0000A1Z5\",\r\n  \"projectName\": \"Metro Construction Project\",\r\n  \"projectType\": \"Construction\",\r\n  \"shiftType\": \"SINGLE\", //SINGLE, DOUBLE\r\n  \"contractType\": \"Monthly\",\r\n  \"foodIncluded\": true,\r\n  \"accommodationIncluded\": false,\r\n  \"operatorIncluded\": true,\r\n  \"fuelIncluded\": false,\r\n  \"advanceRentMonths\": 2,\r\n  \"paymentTermDays\": 30,\r\n  \"rentalCharge\": 50000.0,\r\n  \"totalGst\": 9000.0,\r\n  \"subTotal\": 50000.0,\r\n  \"totalAmountPay\": 59000.0,\r\n  \"partialAmount\": 10000.0,\r\n  \"partial\": true,\r\n  \"jobsiteAddress\": {\r\n    \"addressLine\": \"Plot No. 101, Sector 48\",\r\n    \"city\": \"Gurgaon\",\r\n    \"state\": \"Haryana\",\r\n    \"pincode\": \"122018\",\r\n    \"district\": \"Gurugram\"\r\n  },\r\n  \"billingAddress\": {\r\n    \"addressLine\": \"Tower B, Business Park\",\r\n    \"city\": \"Gurgaon\",\r\n    \"state\": \"Haryana\",\r\n    \"pincode\": \"122001\",\r\n    \"district\": \"Gurugram\"\r\n  },\r\n  \"sameBillAddress\": false,\r\n  \"items\": [\r\n    {\r\n      \"productId\": 1,\r\n      \"masterEquipmentId\": null,\r\n      \"quantity\": 2,\r\n      \"rentalStartDate\": \"2026-06-15\",\r\n      \"rentalEndDate\": \"2026-07-15\",\r\n      \"estimatedUnitRate\": 25000.0,\r\n      \"estimatedTotalRate\": 50000.0\r\n    }\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/v1/lead/create",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "lead",
+                "create"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Vary",
+              "value": "Origin"
+            },
+            {
+              "key": "Vary",
+              "value": "Access-Control-Request-Method"
+            },
+            {
+              "key": "Vary",
+              "value": "Access-Control-Request-Headers"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "X-XSS-Protection",
+              "value": "0"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, no-store, max-age=0, must-revalidate"
+            },
+            {
+              "key": "Pragma",
+              "value": "no-cache"
+            },
+            {
+              "key": "Expires",
+              "value": "0"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "DENY"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 13 Jun 2026 12:47:17 GMT"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=60"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"leadId\": 4,\n    \"leadNumber\": \"LD-1781354835276\",\n    \"bankReferenceId\": \"plink_T17Y4xXx3GWkaR\",\n    \"bankPaymentLink\": \"https://rzp.io/rzp/kWrePTl\",\n    \"status\": \"NEW\",\n    \"message\": \"Lead created successfully\"\n}"
+        }
+      ]
+    }
+  ]
+}

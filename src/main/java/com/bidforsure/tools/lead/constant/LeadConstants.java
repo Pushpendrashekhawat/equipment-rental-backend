@@ -9,4 +9,6 @@ public class LeadConstants {
     public static final String MINUTE_AGO_1 = "1 minute ago";
     public static final String MINUTES_AGO = "minutes ago";
     public static final String JUST_NOW = "Just now";
+    public static final String LD = "LD-";
+    public static final String LEAD_PAYMENT_ID = "LEAD-PAYMENT-ID-";
 }

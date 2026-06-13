@@ -46,9 +46,21 @@ public class LeadPayment {
     @Column(length = 50)
     private String paymentMode; // UPI, CARD, NETBANKING
 
+    @Column(length = 50)
+    private String bankPaymentLink;
+
     @Column
     private LocalDateTime paymentDate;
 
     @Column
     private LocalDateTime createdDate = LocalDateTime.now();
+
+    @Column
+    private LocalDateTime modifiedDate = LocalDateTime.now();
+
+    @Column
+    private String createdBy;
+
+    @Column
+    private String modifiedBy;
 }

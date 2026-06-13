@@ -2,21 +2,35 @@ package com.bidforsure.tools.lead.mapper;
 
 import com.bidforsure.tools.categories.models.Category;
 import com.bidforsure.tools.categories.models.Subcategory;
+import com.bidforsure.tools.enums.AddressType;
 import com.bidforsure.tools.lead.constant.LeadConstants;
+import com.bidforsure.tools.lead.dtos.CreateLeadItemRequest;
+import com.bidforsure.tools.lead.dtos.CreateLeadRequest;
 import com.bidforsure.tools.lead.dtos.LeadItemDetailsResponseDTO;
 import com.bidforsure.tools.lead.dtos.LeadListingResponseDTO;
+import com.bidforsure.tools.lead.enums.PaymentStatus;
+import com.bidforsure.tools.lead.enums.PaymentType;
 import com.bidforsure.tools.lead.models.Lead;
 import com.bidforsure.tools.lead.models.LeadItem;
+import com.bidforsure.tools.lead.models.LeadPayment;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.products.models.Product;
+import com.bidforsure.tools.settings.dtos.AddressRequest;
 import com.bidforsure.tools.settings.models.Address;
+import com.bidforsure.tools.supplier.enums.ShiftType;
+import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.utils.DateTimeUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+
+import static com.bidforsure.tools.lead.constant.LeadConstants.LD;
 
 public class LeadDataMapper {
     private LeadDataMapper() {
@@ -119,5 +133,78 @@ public class LeadDataMapper {
         leadItemDetailsResponseDTO.setProjectName(lead != null ? lead.getProjectName() : null);
         leadItemDetailsResponseDTO.setProjectType(lead != null ? lead.getProjectType() : null);
         return leadItemDetailsResponseDTO;
+    }
+
+    public static Lead mapCreateLeadRequestToLead(User user, CreateLeadRequest request, Address jobsiteAddress, Address billingAddress) {
+        Lead lead = new Lead();
+        lead.setUser(user);
+        lead.setLeadNumber(LD + System.currentTimeMillis());
+        lead.setGstNumber(request.getGstPan());
+        lead.setProjectName(request.getProjectName());
+        lead.setProjectType(request.getProjectType());
+        lead.setShiftType(StringUtils.isBlank(request.getShiftType()) ? null : ShiftType.valueOf(request.getShiftType()));
+        lead.setContractType(request.getContractType());
+        lead.setFoodIncluded(request.isFoodIncluded());
+        lead.setAccommodationIncluded(request.isAccommodationIncluded());
+        lead.setOperatorIncluded(request.isOperatorIncluded());
+        lead.setFuelIncluded(request.isFuelIncluded());
+        lead.setAdvanceRentMonths(request.getAdvanceRentMonths());
+        lead.setPaymentTermDays(request.getPaymentTermDays());
+        lead.setEstimatedRentalAmount(request.getRentalCharge());
+        lead.setEstimatedTotalGst(request.getTotalGst());
+        lead.setEstimatedSubTotal(request.getSubTotal());
+        lead.setEstimatedTotalAmount(request.getTotalAmountPay());
+        lead.setBookingAmount(request.getPartialAmount());
+        lead.setIsBookingAmountPaid(request.isPartial());
+        lead.setJobsiteAddress(jobsiteAddress);
+        lead.setBillingAddress(billingAddress);
+        lead.setCreatedBy(user.getEmail());
+        lead.setModifiedBy(user.getEmail());
+        return lead;
+    }
+
+    public static Address mapAddressRequestToAddress(AddressRequest request, AddressType addressType) {
+        Address address = new Address();
+        address.setAddressLine(request.getAddressLine());
+        address.setCity(request.getCity());
+        address.setState(request.getState());
+        address.setDistrict(request.getDistrict());
+        address.setPincode(request.getPincode());
+        address.setAddressType(addressType);
+        return address;
+    }
+
+    public static LeadItem mapToLeadItem(Lead lead, CreateLeadItemRequest request, String userEmail, Product product, MasterEquipment masterEquipment) {
+        LeadItem item = new LeadItem();
+        item.setLead(lead);
+        item.setProduct(product);
+        item.setMasterEquipment(masterEquipment);
+        item.setQuantity(request.getQuantity());
+        item.setRentalStartDate(LocalDate.parse(request.getRentalStartDate()));
+        item.setRentalEndDate(LocalDate.parse(request.getRentalEndDate()));
+        item.setRentalDays((int) ChronoUnit.DAYS.between(item.getRentalStartDate(), item.getRentalEndDate()) + 1);
+        item.setEstimatedUnitRate(request.getEstimatedUnitRate());
+        item.setEstimatedTotalRate(request.getEstimatedTotalRate());
+        item.setCreatedBy(userEmail);
+        item.setModifiedBy(userEmail);
+        return item;
+    }
+
+    public static LeadPayment mapToLeadPaymentInitialValues(Lead savedLead, CreateLeadRequest request) {
+        LeadPayment leadPayment = new LeadPayment();
+        leadPayment.setLead(savedLead);
+        double amount = request.isPartial() ? request.getPartialAmount() : request.getTotalAmountPay();
+        leadPayment.setPaymentType(request.isPartial() ? PaymentType.BOOKING : PaymentType.RENTAL);
+        leadPayment.setAmount(amount);
+        leadPayment.setPaymentStatus(PaymentStatus.PENDING);
+        leadPayment.setCreatedBy(savedLead.getUser().getEmail());
+        leadPayment.setModifiedBy(savedLead.getUser().getEmail());
+        return leadPayment;
+    }
+
+    public static void mapToUser(User user, CreateLeadRequest request) {
+        user.setEmail(request.getEmail());
+        user.setGst(request.getGstPan());
+        user.setFullName(request.getFirstName() + (StringUtils.isNotBlank(request.getLastName()) ? " " + request.getLastName() : StringUtils.EMPTY));
     }
 }

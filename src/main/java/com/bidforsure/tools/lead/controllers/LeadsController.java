@@ -1,9 +1,11 @@
 package com.bidforsure.tools.lead.controllers;
 
+import com.bidforsure.tools.lead.dtos.CreateLeadRequest;
 import com.bidforsure.tools.lead.dtos.LeadItemDetailsResponseDTO;
 import com.bidforsure.tools.lead.dtos.LeadListingResponseDTO;
 import com.bidforsure.tools.lead.service.LeadService;
 import com.bidforsure.tools.users.models.User;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -39,5 +41,11 @@ public class LeadsController {
     @GetMapping("/items/{leadItemId}")
     public ResponseEntity<LeadItemDetailsResponseDTO> getLeadItemDetails(@PathVariable Long leadItemId, @RequestParam(defaultValue = "false") boolean myLead) {
         return ResponseEntity.ok(leadService.getLeadItemDetails(leadItemId, myLead));
+    }
+
+    @Secured("ROLE_RENTER")
+    @PostMapping("/create")
+    public ResponseEntity<?> createLead(Authentication authentication,@Valid @RequestBody CreateLeadRequest request) {
+        return ResponseEntity.ok(leadService.createLead((User) authentication.getPrincipal(), request));
     }
 }

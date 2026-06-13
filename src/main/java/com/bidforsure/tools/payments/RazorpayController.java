@@ -2,6 +2,8 @@ package com.bidforsure.tools.payments;
 
 import com.bidforsure.tools.cartCheckout.models.CheckoutDetails;
 import com.bidforsure.tools.cartCheckout.services.CheckoutService;
+import com.bidforsure.tools.lead.enums.PaymentStatus;
+import com.bidforsure.tools.lead.repositories.LeadPaymentRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -9,6 +11,8 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.RequestEntity;
 import org.springframework.web.bind.annotation.*;
+
+import static com.bidforsure.tools.lead.constant.LeadConstants.LEAD_PAYMENT_ID;
 
 @RestController
 @CrossOrigin
@@ -18,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 public class RazorpayController {
 
     private CheckoutService checkoutService;
+    private LeadPaymentRepository leadPaymentRepository;
 
     @PostMapping
     RequestEntity<?> webhookResponse(@RequestBody String webhookResponse) {
@@ -41,14 +46,22 @@ public class RazorpayController {
                     .asText();
 
             log.info("Payment webhook received: order={}, status={}", orderId, orderStatus);
+            if (orderId.startsWith(LEAD_PAYMENT_ID)) {
+                leadPaymentRepository.findById(Long.parseLong(orderId.replace(LEAD_PAYMENT_ID, ""))).ifPresent(leadPayment -> {
+                    leadPayment.setPaymentStatus("paid".equalsIgnoreCase(orderStatus) ? PaymentStatus.PAID : PaymentStatus.FAILED);
+                    leadPaymentRepository.save(leadPayment);
+                });
+                log.info("Payment for lead payment= {} marked as PAID", orderId.replace(LEAD_PAYMENT_ID, ""));
+            } else {
 
-            CheckoutDetails existing = this.checkoutService.getById(Long.parseLong(orderId.replace("OrderId", "")));
-            if (existing != null) {
-                existing.setCheckoutStatus("PAID");
-                existing.setBankReferenceStaus("PAID");
-                existing.setBankReferenceMessage("Paid Successfully");
-                this.checkoutService.saveCheckout(existing);
-                log.info("Payment confirmed: order={} marked as PAID", orderId);
+                CheckoutDetails existing = this.checkoutService.getById(Long.parseLong(orderId.replace("OrderId", "")));
+                if (existing != null) {
+                    existing.setCheckoutStatus("PAID");
+                    existing.setBankReferenceStaus("PAID");
+                    existing.setBankReferenceMessage("Paid Successfully");
+                    this.checkoutService.saveCheckout(existing);
+                    log.info("Payment confirmed: order={} marked as PAID", orderId);
+                }
             }
 
         } catch (JsonProcessingException e) {
