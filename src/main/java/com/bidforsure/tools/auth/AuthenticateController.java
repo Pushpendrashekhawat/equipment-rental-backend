@@ -8,7 +8,7 @@ import com.bidforsure.tools.auth.response.LoginResponse;
 import com.bidforsure.tools.constant.AppConstant;
 import com.bidforsure.tools.security.JwtService;
 import com.bidforsure.tools.users.models.User;
-import com.bidforsure.tools.users.models.UserRole;
+import com.bidforsure.tools.smsGateway.WhatsAppService;
 import com.bidforsure.tools.users.repositories.UserRepo;
 import com.bidforsure.tools.users.services.UserService;
 import com.bidforsure.tools.utils.OtpUtils;
@@ -25,29 +25,24 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.time.LocalDateTime;
 import java.util.Map;
 
-
 @RestController
 @CrossOrigin
-
 public class AuthenticateController {
-
     private AuthenticationManager authenticationManager;
     private JwtService jwtService;
     private UserService userService;
     private UserRepo userRepo;
-
-    public AuthenticateController(AuthenticationManager authenticationManager, JwtService jwtService, UserService userService, UserRepo userRepo) {
+    private final WhatsAppService whatsAppService;
+    public AuthenticateController(AuthenticationManager authenticationManager, JwtService jwtService, UserService userService, UserRepo userRepo, WhatsAppService whatsAppService) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.userService = userService;
         this.userRepo = userRepo;
+        this.whatsAppService = whatsAppService;
     }
-
-
     /**
      * Generate token and user details
      *
@@ -63,7 +58,6 @@ public class AuthenticateController {
         final User user = this.userService.userByEmail(loginRequest.getUserName());
         return ResponseEntity.ok(LoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(user.getRole()).token(token).build());
     }
-
     @PostMapping("refreshToken")
     public ResponseEntity<?> refreshTokenValue(@RequestBody Map<String, String> refreshToken) {
         String jwt = refreshToken.get(AppConstant.TOKEN);
@@ -84,7 +78,6 @@ public class AuthenticateController {
 
         return ResponseEntity.ok(LoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(user.getRole()).token(token).build());
     }
-
     @PostMapping("login")
     public ResponseEntity<Object> userLogin(@RequestBody @Valid GuestUserRequest request) {
         String phoneNumber = request.getPhoneNumber();
@@ -95,11 +88,11 @@ public class AuthenticateController {
         user.setOtpExpiry(expiry);
         userRepo.save(user);
 
-        // TODO: Send OTP via SMS/WhatsApp once integration is ready
-//        msgService.sendOtp(phoneNumber, otp, AppConstant.TEMPLATE_ID);
-        return ResponseEntity.ok(new GuestResponse(phoneNumber, otp, AppConstant.OTP_SENT_SUCCESS));
+        // Sends OTP via WhatsApp in background thread — endpoint responds instantly
+        whatsAppService.sendOtp(phoneNumber, otp);
+        // OTP removed from response — user receives it on WhatsApp
+        return ResponseEntity.ok(new GuestResponse(phoneNumber, AppConstant.OTP_SENT_SUCCESS));
     }
-
     // in progress
     @PostMapping("verify-otp")
     public ResponseEntity<Object> verifyOtp(@RequestBody @Valid VerifyOtpRequest request) {
@@ -118,23 +111,19 @@ public class AuthenticateController {
         userRepo.save(guestUser);
         return ResponseEntity.ok(new LoginResponse(guestUser.getUserId(), guestUser.getEmail(), guestUser.getPhoneNumber(), guestUser.getFullName(), guestUser.getRole(), token));
     }
-
     @PostMapping("resend-otp")
     public ResponseEntity<Object> resendOtp(@RequestBody @Valid GuestUserRequest request) {
         String phoneNumber = request.getPhoneNumber();
         User user = userRepo.getUserByPhoneNumber(phoneNumber).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, AppConstant.USER_NOT_FOUND));
-        user.setOtp(null);
-        user.setOtpExpiry(null);
         String otp = OtpUtils.generateOtp(4);
         user.setOtp(otp);
         user.setOtpExpiry(OtpUtils.getOtpExpiry(10));
         userRepo.save(user);
-        // TODO: Send OTP via SMS/WhatsApp once integration is ready
-//        msgService.sendOtp(phoneNumber, otp, AppConstant.TEMPLATE_ID);
-        return ResponseEntity.ok(new GuestResponse(user.getPhoneNumber(), otp, AppConstant.OTP_GENERATED_SUCCESS));
+        // Sends OTP via WhatsApp in background thread — endpoint responds instantly
+        whatsAppService.sendOtp(phoneNumber, otp);
+        // OTP removed from response — user receives it on WhatsApp
+        return ResponseEntity.ok(new GuestResponse(user.getPhoneNumber(), AppConstant.OTP_GENERATED_SUCCESS));
     }
-
-
     private ResponseEntity<?> authenticateUser(String userName, String password) {
         try {
             authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(userName, password));
