@@ -2,6 +2,7 @@ package com.bidforsure.tools.users.services;
 
 
 import com.bidforsure.tools.constant.AppConstant;
+import com.bidforsure.tools.smsGateway.WhatsAppService;
 import com.bidforsure.tools.users.models.ProfileDto;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.models.UserRole;
@@ -30,6 +31,7 @@ public class UserServiceImpl implements UserService {
     private UserRepo userRepository;
 
     private ModelMapper mapper;
+    private final WhatsAppService whatsAppService;
 
 
     @Override
@@ -160,10 +162,6 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User createOrUpdateUserWithOtp(final String mobile, UserRole role) {
-//        final String otp = OtpUtils.generateOtp(4);
-        final String otp = "1234"; // test otp will replace later with above line
-        final LocalDateTime expiry = OtpUtils.getOtpExpiry(10);
-        PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         User user = userRepository.getUserByPhoneNumber(mobile)
             .orElseGet(() -> {
                 User newUser = new User();
@@ -171,9 +169,12 @@ public class UserServiceImpl implements UserService {
                 newUser.setRole(role);
                 return newUser;
             });
+        String otp = OtpUtils.generateOtp(4);
+        final LocalDateTime expiry = OtpUtils.getOtpExpiry(10);
         user.setOtp(otp);
         user.setOtpExpiry(expiry);
         userRepository.save(user);
+        whatsAppService.sendOtp(mobile, otp);
         return user;
     }
 
