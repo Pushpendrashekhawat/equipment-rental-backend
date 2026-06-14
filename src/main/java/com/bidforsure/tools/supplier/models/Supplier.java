@@ -14,6 +14,11 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedBy;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -26,6 +31,7 @@ import java.util.List;
 @Entity
 @Table(name = "supplier")
 @JsonIgnoreProperties({"bankDetails", "equipment"})
+@EntityListeners(AuditingEntityListener.class)
 public class Supplier implements Serializable {
     public static final long serialVersionUID = 1L;
 
@@ -77,12 +83,6 @@ public class Supplier implements Serializable {
     private Integer profileCompletionPercentage = 0; // 0-100
 
     @Column
-    private LocalDateTime createdDate = LocalDateTime.now();
-
-    @Column
-    private LocalDateTime modifiedDate = LocalDateTime.now();
-
-    @Column
     private Boolean isDeleted = false;
 
     @Column
@@ -94,4 +94,18 @@ public class Supplier implements Serializable {
 
     @OneToMany(mappedBy = "supplier", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<SupplierEquipment> equipment;
+
+    @CreatedDate
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdDate;
+
+    @LastModifiedDate
+    private LocalDateTime modifiedDate;
+
+    @CreatedBy
+    @Column(nullable = false, updatable = false)
+    private String createdBy;
+
+    @LastModifiedBy
+    private String modifiedBy;
 }

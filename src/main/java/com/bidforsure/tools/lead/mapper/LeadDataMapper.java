@@ -158,8 +158,6 @@ public class LeadDataMapper {
         lead.setIsBookingAmountPaid(request.isPartial());
         lead.setJobsiteAddress(jobsiteAddress);
         lead.setBillingAddress(billingAddress);
-        lead.setCreatedBy(user.getEmail());
-        lead.setModifiedBy(user.getEmail());
         return lead;
     }
 
@@ -185,8 +183,6 @@ public class LeadDataMapper {
         item.setRentalDays((int) ChronoUnit.DAYS.between(item.getRentalStartDate(), item.getRentalEndDate()) + 1);
         item.setEstimatedUnitRate(request.getEstimatedUnitRate());
         item.setEstimatedTotalRate(request.getEstimatedTotalRate());
-        item.setCreatedBy(userEmail);
-        item.setModifiedBy(userEmail);
         return item;
     }
 
@@ -197,8 +193,6 @@ public class LeadDataMapper {
         leadPayment.setPaymentType(request.isPartial() ? PaymentType.BOOKING : PaymentType.RENTAL);
         leadPayment.setAmount(amount);
         leadPayment.setPaymentStatus(PaymentStatus.PENDING);
-        leadPayment.setCreatedBy(savedLead.getUser().getEmail());
-        leadPayment.setModifiedBy(savedLead.getUser().getEmail());
         return leadPayment;
     }
 

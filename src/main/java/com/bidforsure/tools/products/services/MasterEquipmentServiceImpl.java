@@ -45,10 +45,6 @@ public class MasterEquipmentServiceImpl implements MasterEquipmentService {
         if (!matches.isEmpty()) {
             created.setProduct(matches.get(0));
         }
-
-        LocalDateTime now = LocalDateTime.now();
-        created.setCreatedDate(now);
-        created.setModifiedDate(now);
         return masterEquipmentRepository.save(created);
     }
 

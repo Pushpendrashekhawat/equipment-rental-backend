@@ -6,6 +6,11 @@ import com.bidforsure.tools.supplier.models.Supplier;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedBy;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -20,6 +25,7 @@ import java.time.LocalDateTime;
 @Builder
 @Entity
 @Table(name = "supplier_quote_item")
+@EntityListeners(AuditingEntityListener.class)
 public class SupplierQuoteItem implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -104,11 +110,17 @@ public class SupplierQuoteItem implements Serializable {
     @Builder.Default
     private LocalDateTime submittedDate = LocalDateTime.now();
 
-    @Column
-    @Builder.Default
-    private LocalDateTime createdDate = LocalDateTime.now();
+    @CreatedDate
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdDate;
 
-    @Column
-    @Builder.Default
-    private LocalDateTime modifiedDate = LocalDateTime.now();
+    @LastModifiedDate
+    private LocalDateTime modifiedDate;
+
+    @CreatedBy
+    @Column(nullable = false, updatable = false)
+    private String createdBy;
+
+    @LastModifiedBy
+    private String modifiedBy;
 }

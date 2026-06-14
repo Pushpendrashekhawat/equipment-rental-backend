@@ -71,8 +71,6 @@ public class SupplierServiceImpl implements SupplierService {
         supplier.setCurrentStep(RegistrationStep.GST_VERIFICATION);
         supplier.setProfileCompletionPercentage(10);
         supplier.setVerificationStatus(VerificationStatus.PENDING);
-        supplier.setCreatedDate(LocalDateTime.now());
-        supplier.setModifiedDate(LocalDateTime.now());
         return supplierRepository.save(supplier);
     }
 
@@ -96,7 +94,6 @@ public class SupplierServiceImpl implements SupplierService {
         supplier.setGstVerified(true);
         supplier.setCurrentStep(RegistrationStep.CATEGORY_SELECTION);
         supplier.setProfileCompletionPercentage(20);
-        supplier.setModifiedDate(LocalDateTime.now());
 
         Supplier savedSupplier = supplierRepository.save(supplier);
         log.info("GST verified for supplier: {}", supplierId);
@@ -117,7 +114,6 @@ public class SupplierServiceImpl implements SupplierService {
         List<Subcategory> subcategories = subcategoryRepo.findSubCategoryBySubcategoryIds(subcategoryIds);
         supplier.setCurrentStep(RegistrationStep.REGISTERED);
         supplier.setProfileCompletionPercentage(40);
-        supplier.setModifiedDate(LocalDateTime.now());
         supplier.setSubcategories(subcategories);
         Supplier savedSupplier = supplierRepository.save(supplier);
         log.info("Equipment categories selected for supplier: {}", supplierId);
@@ -150,7 +146,6 @@ public class SupplierServiceImpl implements SupplierService {
 
         supplier.setBusinessName(requestDTO.getBusinessName());
         supplier.setPanNumber(requestDTO.getPanNumber());
-        supplier.setModifiedDate(LocalDateTime.now());
 
         Supplier updatedSupplier = supplierRepository.save(supplier);
         log.info("Supplier updated: {}", supplierId);
@@ -179,7 +174,6 @@ public class SupplierServiceImpl implements SupplierService {
             .orElseThrow(() -> new RuntimeException("Supplier not found"));
 
         supplier.setVerificationStatus(VerificationStatus.VERIFIED);
-        supplier.setModifiedDate(LocalDateTime.now());
 
         return supplierRepository.save(supplier);
     }
@@ -195,7 +189,6 @@ public class SupplierServiceImpl implements SupplierService {
         supplier.setVerificationStatus(VerificationStatus.REJECTED);
         supplier.setVerificationNotes(notes);
         supplier.setIsActive(false);
-        supplier.setModifiedDate(LocalDateTime.now());
 
         return supplierRepository.save(supplier);
     }

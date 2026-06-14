@@ -41,8 +41,6 @@ public class SupplierDataMapper {
         if (supplierEquipmentDTO.getEquipmentStatus() != null) {
             equipment.setEquipmentStatus(EquipmentStatus.valueOf(supplierEquipmentDTO.getEquipmentStatus()));
         }
-        equipment.setCreatedDate(LocalDateTime.now());
-        equipment.setModifiedDate(LocalDateTime.now());
         return equipment;
     }
 

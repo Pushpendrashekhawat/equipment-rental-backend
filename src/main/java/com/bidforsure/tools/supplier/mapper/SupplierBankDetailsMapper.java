@@ -20,8 +20,6 @@ public class SupplierBankDetailsMapper {
         bankDetails.setBranchName(bankDetailsDTO.getBranchName());
         bankDetails.setAccountType(AccountType.valueOf(bankDetailsDTO.getAccountType()));
         bankDetails.setIsVerified(false);
-        bankDetails.setCreatedDate(LocalDateTime.now());
-        bankDetails.setModifiedDate(LocalDateTime.now());
         return bankDetails;
     }
 

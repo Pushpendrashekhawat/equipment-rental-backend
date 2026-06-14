@@ -157,7 +157,6 @@ public class SupplierEquipmentServiceImpl implements SupplierEquipmentService {
         if (equipmentDTO.getEquipmentStatus() != null) {
             equipment.setEquipmentStatus(EquipmentStatus.valueOf(equipmentDTO.getEquipmentStatus()));
         }
-        equipment.setModifiedDate(LocalDateTime.now());
         SupplierEquipment updated = equipmentRepository.save(equipment);
         log.info("Equipment updated: {}", equipmentId);
         return SupplierDataMapper.mapToSupplierEquipmentDTO(updated);

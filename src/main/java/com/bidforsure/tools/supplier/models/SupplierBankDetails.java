@@ -4,6 +4,11 @@ import com.bidforsure.tools.supplier.enums.AccountType;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedBy;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -14,6 +19,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @Entity
 @Table(name = "supplier_bank_details")
+@EntityListeners(AuditingEntityListener.class)
 public class SupplierBankDetails implements Serializable {
     public static final long serialVersionUID = 1L;
     @Id
@@ -53,9 +59,17 @@ public class SupplierBankDetails implements Serializable {
     @Column
     private LocalDateTime verificationDate;
 
-    @Column
-    private LocalDateTime createdDate = LocalDateTime.now();
+    @CreatedDate
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdDate;
 
-    @Column
-    private LocalDateTime modifiedDate = LocalDateTime.now();
+    @LastModifiedDate
+    private LocalDateTime modifiedDate;
+
+    @CreatedBy
+    @Column(nullable = false, updatable = false)
+    private String createdBy;
+
+    @LastModifiedBy
+    private String modifiedBy;
 }

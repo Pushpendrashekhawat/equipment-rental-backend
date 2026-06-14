@@ -11,6 +11,11 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedBy;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.io.Serializable;
 import java.time.LocalDate;
@@ -23,6 +28,7 @@ import java.util.List;
 @NoArgsConstructor
 @Entity
 @Table(name = "lead_item")
+@EntityListeners(AuditingEntityListener.class)
 public class LeadItem implements Serializable {
     public static final long serialVersionUID = 1L;
     @Id
@@ -93,16 +99,18 @@ public class LeadItem implements Serializable {
     @NotNull(message = "product is required for range-based demand mapping")
     private Product product;
 
-    @Column
-    private LocalDateTime createdDate = LocalDateTime.now();
+    @CreatedDate
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdDate;
 
-    @Column
-    private LocalDateTime modifiedDate = LocalDateTime.now();
+    @LastModifiedDate
+    private LocalDateTime modifiedDate;
 
-    @Column
+    @CreatedBy
+    @Column(nullable = false, updatable = false)
     private String createdBy;
 
-    @Column
+    @LastModifiedBy
     private String modifiedBy;
 
 //    @AssertTrue(message = "Lead item must include product; masterEquipment is optional")

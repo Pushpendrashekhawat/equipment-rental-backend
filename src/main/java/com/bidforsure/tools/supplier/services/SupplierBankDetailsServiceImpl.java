@@ -63,7 +63,6 @@ public class SupplierBankDetailsServiceImpl implements SupplierBankDetailsServic
         bankDetails.setBankName(bankDetailsDTO.getBankName());
         bankDetails.setBranchName(bankDetailsDTO.getBranchName());
         bankDetails.setAccountType(AccountType.valueOf(bankDetailsDTO.getAccountType()));
-        bankDetails.setModifiedDate(LocalDateTime.now());
         SupplierBankDetails updated = bankDetailsRepository.save(bankDetails);
         log.info("Bank details updated: {}", bankDetails.getBankDetailId());
         return SupplierBankDetailsMapper.mapSupplierBankDetailsToResponseDTO(updated);
