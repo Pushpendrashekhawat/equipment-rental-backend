@@ -1,7 +1,7 @@
 package com.bidforsure.tools.supplier.controllers;
 
 
-import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageRequestDTO;
+import com.bidforsure.tools.exceptions.BadRequestException;
 import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageResponseDTO;
 import com.bidforsure.tools.supplier.enums.ImageType;
 import com.bidforsure.tools.supplier.mapper.SupplierDataMapper;
@@ -11,10 +11,12 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 @CrossOrigin
 @RestController
@@ -26,11 +28,14 @@ public class SupplierEquipmentImageController {
 
     @Secured("ROLE_SUPPLIER")
     @PostMapping(value = "/documents", consumes = "multipart/form-data")
-    public ResponseEntity<?> uploadDocuments(@RequestParam long equipmentId, @RequestParam("rcDocument") List<MultipartFile> rcDocument,
-                                             @RequestParam("insuranceDocument") List<MultipartFile> insuranceDocument, @RequestParam("otherDocument") List<MultipartFile> otherDocument) {
+    public ResponseEntity<?> uploadDocuments(@RequestParam long equipmentId, @RequestParam(value = "rcDocument", required = false) List<MultipartFile> rcDocument,
+                                             @RequestParam(value = "insuranceDocument", required = false) List<MultipartFile> insuranceDocument, @RequestParam(value = "otherDocument", required = false) List<MultipartFile> otherDocument) throws BadRequestException {
+        if (Stream.of(rcDocument, insuranceDocument, otherDocument).allMatch(CollectionUtils::isEmpty)) {
+            throw new BadRequestException("At least one document must be uploaded");
+        }
         try {
             supplierEquipmentImageService.uploadDocuments(equipmentId, rcDocument, insuranceDocument, otherDocument);
-            return ResponseModel.success("RC and insurance documents uploaded successfully");
+            return ResponseModel.success("Documents uploaded successfully");
         } catch (Exception e) {
             log.error("Document upload failed: {}", e.getMessage());
             return ResponseModel.error(e.getMessage());

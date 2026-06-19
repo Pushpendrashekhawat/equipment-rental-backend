@@ -1,5 +1,6 @@
 package com.bidforsure.tools.users.services;
 
+import com.bidforsure.tools.exceptions.BadRequestException;
 import com.bidforsure.tools.users.models.ProfileDto;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.models.UserRole;
@@ -28,14 +29,11 @@ public interface UserService {
 
     ProfileDto updateUserProfile(ProfileDto profileDto, Authentication authentication);
 
-    User createOrUpdateUserWithOtp(String phoneNumber, UserRole role);
+    User createOrUpdateUserWithOtp(String phoneNumber, UserRole role) throws BadRequestException;
 
     void updateUser(User user);
 
     boolean isvalidOtp(User user, @NotBlank(message = "OTP is required") String otp);
-
-    /** Find or create a renter for phone OTP login (phone + role only; profile fields optional). */
-    User findOrCreateOtpUser(String phoneNumber);
 
     /** Throws {@link IllegalArgumentException} if email belongs to a different user. */
     void ensureEmailAvailableForUser(String email, long userId);

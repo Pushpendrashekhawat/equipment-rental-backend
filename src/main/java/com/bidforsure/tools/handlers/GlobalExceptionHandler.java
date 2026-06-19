@@ -1,5 +1,6 @@
 package com.bidforsure.tools.handlers;
 
+import com.bidforsure.tools.exceptions.BadRequestException;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
@@ -124,6 +125,14 @@ public class GlobalExceptionHandler {
         response.put("status", "fail");
         response.put("message", "ITEM NOT FOUND");
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<Object> handleNoSuchElementException(BadRequestException exception) {
+        Map<String, Object> response = new HashMap<>();
+        response.put("status", "BAD REQUEST");
+        response.put("message", exception.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 }
 

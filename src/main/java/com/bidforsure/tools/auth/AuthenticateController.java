@@ -6,9 +6,11 @@ import com.bidforsure.tools.auth.request.VerifyOtpRequest;
 import com.bidforsure.tools.auth.response.GuestResponse;
 import com.bidforsure.tools.auth.response.LoginResponse;
 import com.bidforsure.tools.constant.AppConstant;
+import com.bidforsure.tools.exceptions.BadRequestException;
 import com.bidforsure.tools.security.JwtService;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.smsGateway.WhatsAppService;
+import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.repositories.UserRepo;
 import com.bidforsure.tools.users.services.UserService;
 import com.bidforsure.tools.utils.OtpUtils;
@@ -79,19 +81,9 @@ public class AuthenticateController {
         return ResponseEntity.ok(LoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(user.getRole()).token(token).build());
     }
     @PostMapping("login")
-    public ResponseEntity<Object> userLogin(@RequestBody @Valid GuestUserRequest request) {
-        String phoneNumber = request.getPhoneNumber();
-        String otp = OtpUtils.generateOtp(4);
-        LocalDateTime expiry = OtpUtils.getOtpExpiry(10);
-        User user = userService.findOrCreateOtpUser(phoneNumber);
-        user.setOtp(otp);
-        user.setOtpExpiry(expiry);
-        userRepo.save(user);
-
-        // Sends OTP via WhatsApp in background thread — endpoint responds instantly
-        whatsAppService.sendOtp(phoneNumber, otp);
-        // OTP removed from response — user receives it on WhatsApp
-        return ResponseEntity.ok(new GuestResponse(phoneNumber, AppConstant.OTP_SENT_SUCCESS));
+    public ResponseEntity<Object> userLogin(@RequestBody @Valid GuestUserRequest request) throws BadRequestException {
+        userService.createOrUpdateUserWithOtp(request.getPhoneNumber(), UserRole.RENTER);
+        return ResponseEntity.ok(new GuestResponse(request.getPhoneNumber(), AppConstant.OTP_SENT_SUCCESS));
     }
     // in progress
     @PostMapping("verify-otp")
