@@ -30,9 +30,9 @@ public class SupplierEquipmentController {
      */
     @Secured("ROLE_SUPPLIER")
     @PostMapping
-    public ResponseEntity<?> addEquipment(Authentication authentication, @Valid @RequestBody SupplierEquipmentDTO equipmentDTO) {
+    public ResponseEntity<?> addOrUpdateEquipment(Authentication authentication, @Valid @RequestBody SupplierEquipmentDTO equipmentDTO) {
         try {
-            SupplierEquipmentDTO savedEquipment = supplierEquipmentService.addEquipment((User) authentication.getPrincipal(), equipmentDTO);
+            SupplierEquipmentDTO savedEquipment = supplierEquipmentService.addOrUpdateEquipment((User) authentication.getPrincipal(), equipmentDTO);
             return ResponseModel.success("Equipment added successfully", savedEquipment);
         } catch (Exception e) {
             log.error("Equipment add failed: {}", e.getMessage());
@@ -72,34 +72,15 @@ public class SupplierEquipmentController {
     }
 
     /**
-     * Update Equipment
-     * PUT /api/v1/supplier-equipment/1
-     */
-    @Secured("ROLE_SUPPLIER")
-    @PutMapping("/{equipmentId}")
-    public ResponseEntity<?> updateEquipment(
-        @PathVariable long equipmentId,
-        @Valid @RequestBody SupplierEquipmentDTO equipmentDTO) {
-        log.info("Updating equipment: {}", equipmentId);
-        try {
-            SupplierEquipmentDTO updatedEquipment = supplierEquipmentService.updateEquipment(equipmentId, equipmentDTO);
-            return ResponseModel.success("Equipment updated successfully", updatedEquipment);
-        } catch (Exception e) {
-            log.error("Equipment update failed: {}", e.getMessage());
-            return ResponseModel.error(e.getMessage());
-        }
-    }
-
-    /**
      * Delete Equipment (Soft Delete)
      * DELETE /api/v1/supplier-equipment/1
      */
     @Secured("ROLE_SUPPLIER")
     @DeleteMapping("/{equipmentId}")
-    public ResponseEntity<?> deleteEquipment(@PathVariable long equipmentId) {
+    public ResponseEntity<?> deleteEquipment(Authentication authentication, @PathVariable long equipmentId) {
         log.info("Deleting equipment: {}", equipmentId);
         try {
-            supplierEquipmentService.deleteEquipment(equipmentId);
+            supplierEquipmentService.deleteEquipment((User) authentication.getPrincipal(), equipmentId);
             return ResponseModel.success("Equipment deleted successfully");
         } catch (Exception e) {
             log.error("Equipment deletion failed: {}", e.getMessage());

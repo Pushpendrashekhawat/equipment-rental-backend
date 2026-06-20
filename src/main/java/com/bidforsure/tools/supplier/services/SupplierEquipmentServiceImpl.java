@@ -39,15 +39,18 @@ public class SupplierEquipmentServiceImpl implements SupplierEquipmentService {
 
     @Override
     @Transactional
-    public SupplierEquipmentDTO addEquipment(User user, SupplierEquipmentDTO equipmentDTO) {
+    public SupplierEquipmentDTO addOrUpdateEquipment(User user, SupplierEquipmentDTO equipmentDTO) {
         log.info("Adding equipment for supplier: {}", user);
         validateRequiredCreateFields(equipmentDTO);
         Supplier supplier = supplierRepository.findByUser(user)
             .orElseThrow(() -> new RuntimeException("Supplier not found"));
-        SupplierEquipment equipment = SupplierDataMapper.mapToSupplierEquipment(supplier, equipmentDTO);
+        SupplierEquipment equipment = equipmentDTO.getEquipmentId() != null ?
+            equipmentRepository.findByEquipmentIdAndSupplier(equipmentDTO.getEquipmentId(), supplier).orElseThrow(() -> new RuntimeException("Equipment not found"))
+            : new SupplierEquipment();
+        SupplierDataMapper.mapToSupplierEquipment(supplier, equipmentDTO, equipment);
         equipment.setMasterEquipment(resolveMasterEquipment(equipmentDTO));
         SupplierEquipment saved = equipmentRepository.save(equipment);
-        if (!CollectionUtils.isEmpty(supplier.getEquipment()) && supplier.getEquipment().size() == 1) {
+        if (!CollectionUtils.isEmpty(supplier.getEquipment()) && supplier.getEquipment().size() == 1 && equipmentDTO.getEquipmentId() == null) {
             SupplierUtil.setProfileCompletion(supplier);
             supplierRepository.save(supplier);
         }
@@ -127,48 +130,11 @@ public class SupplierEquipmentServiceImpl implements SupplierEquipmentService {
 
     @Override
     @Transactional
-    public SupplierEquipmentDTO updateEquipment(long equipmentId, SupplierEquipmentDTO equipmentDTO) {
-        log.info("Updating equipment: {}", equipmentId);
-        SupplierEquipment equipment = equipmentRepository.findById(equipmentId)
-            .orElseThrow(() -> new RuntimeException("Equipment not found"));
-        if (equipmentDTO.getMasterEquipmentId() != null
-            || equipmentDTO.getSubcategoryId() != null
-            || StringUtils.hasText(equipmentDTO.getBrand())
-            || StringUtils.hasText(equipmentDTO.getModelNumber())
-            || equipmentDTO.getCapacity() != null
-            || StringUtils.hasText(equipmentDTO.getCapacityUnit())) {
-            equipment.setMasterEquipment(resolveMasterEquipment(equipmentDTO));
-        }
-        if (equipmentDTO.getManufacturingYear() != null) {
-            equipment.setManufacturingYear(equipmentDTO.getManufacturingYear());
-        }
-        if (equipmentDTO.getQuantity() != null) {
-            equipment.setQuantity(equipmentDTO.getQuantity());
-        }
-        if (equipmentDTO.getBaseDailyRate() != null) {
-            equipment.setBaseDailyRate(equipmentDTO.getBaseDailyRate());
-        }
-        if (equipmentDTO.getIsAvailable() != null) {
-            equipment.setIsAvailable(equipmentDTO.getIsAvailable());
-        }
-        if (equipmentDTO.getConditionStatus() != null) {
-            equipment.setConditionStatus(ConditionStatus.valueOf(equipmentDTO.getConditionStatus()));
-        }
-        if (equipmentDTO.getEquipmentStatus() != null) {
-            equipment.setEquipmentStatus(EquipmentStatus.valueOf(equipmentDTO.getEquipmentStatus()));
-        }
-        SupplierEquipment updated = equipmentRepository.save(equipment);
-        log.info("Equipment updated: {}", equipmentId);
-        return SupplierDataMapper.mapToSupplierEquipmentDTO(updated);
-    }
-
-    @Override
-    @Transactional
-    public void deleteEquipment(long equipmentId) {
+    public void deleteEquipment(User user, long equipmentId) {
         log.info("Deleting equipment: {}", equipmentId);
-        SupplierEquipment equipment = equipmentRepository.findById(equipmentId).orElseThrow(() -> new RuntimeException("Equipment not found"));
-        equipment.setIsDeleted(true);
-        equipmentRepository.save(equipment);
-        log.info("Equipment deleted (soft): {}", equipmentId);
+        Supplier supplier = supplierRepository.findByUser(user).orElseThrow(() -> new RuntimeException("Supplier not found"));
+        SupplierEquipment equipment = equipmentRepository.findByEquipmentIdAndSupplier(equipmentId, supplier).orElseThrow(() -> new RuntimeException("Equipment not found"));
+        equipmentRepository.delete(equipment);
+        log.info("Equipment deleted : {}", equipmentId);
     }
 }

@@ -20,14 +20,13 @@ public class SupplierDataMapper {
     private SupplierDataMapper () {
         // Private constructor to prevent instantiation
     }
-    public static SupplierEquipment mapToSupplierEquipment(Supplier supplier, SupplierEquipmentDTO supplierEquipmentDTO) {
-        SupplierEquipment equipment = new SupplierEquipment();
+    public static void mapToSupplierEquipment(Supplier supplier, SupplierEquipmentDTO supplierEquipmentDTO, SupplierEquipment equipment) {
         equipment.setSupplier(supplier);
         equipment.setManufacturingYear(supplierEquipmentDTO.getManufacturingYear());
         equipment.setQuantity(supplierEquipmentDTO.getQuantity());
         equipment.setBaseDailyRate(supplierEquipmentDTO.getBaseDailyRate());
         equipment.setIsAvailable(supplierEquipmentDTO.getIsAvailable());
-        Address currentLocation = new Address();
+        Address currentLocation = Optional.ofNullable(equipment.getCurrentLocationAddress()).orElseGet(Address::new);
         currentLocation.setAddressLine(supplierEquipmentDTO.getAddressLine1());
         currentLocation.setAddressType(AddressType.EQUIPMENT_LOCATION);
         currentLocation.setDistrict(supplierEquipmentDTO.getDistrict());
@@ -41,7 +40,6 @@ public class SupplierDataMapper {
         if (supplierEquipmentDTO.getEquipmentStatus() != null) {
             equipment.setEquipmentStatus(EquipmentStatus.valueOf(supplierEquipmentDTO.getEquipmentStatus()));
         }
-        return equipment;
     }
 
     public static SupplierEquipmentDTO mapToSupplierEquipmentDTO(SupplierEquipment equipment) {

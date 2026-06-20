@@ -6,11 +6,13 @@ import com.bidforsure.tools.supplier.dtos.SupplierEquipmentImageResponseDTO;
 import com.bidforsure.tools.supplier.enums.ImageType;
 import com.bidforsure.tools.supplier.mapper.SupplierDataMapper;
 import com.bidforsure.tools.supplier.services.SupplierEquipmentImageService;
+import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.utils.ResponseModel;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.core.Authentication;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -28,13 +30,13 @@ public class SupplierEquipmentImageController {
 
     @Secured("ROLE_SUPPLIER")
     @PostMapping(value = "/documents", consumes = "multipart/form-data")
-    public ResponseEntity<?> uploadDocuments(@RequestParam long equipmentId, @RequestParam(value = "rcDocument", required = false) List<MultipartFile> rcDocument,
+    public ResponseEntity<?> uploadDocuments(Authentication authentication, @RequestParam long equipmentId, @RequestParam(value = "rcDocument", required = false) List<MultipartFile> rcDocument,
                                              @RequestParam(value = "insuranceDocument", required = false) List<MultipartFile> insuranceDocument, @RequestParam(value = "otherDocument", required = false) List<MultipartFile> otherDocument) throws BadRequestException {
         if (Stream.of(rcDocument, insuranceDocument, otherDocument).allMatch(CollectionUtils::isEmpty)) {
             throw new BadRequestException("At least one document must be uploaded");
         }
         try {
-            supplierEquipmentImageService.uploadDocuments(equipmentId, rcDocument, insuranceDocument, otherDocument);
+            supplierEquipmentImageService.uploadDocuments((User) authentication.getPrincipal(), equipmentId, rcDocument, insuranceDocument, otherDocument);
             return ResponseModel.success("Documents uploaded successfully");
         } catch (Exception e) {
             log.error("Document upload failed: {}", e.getMessage());
@@ -44,9 +46,9 @@ public class SupplierEquipmentImageController {
 
     @Secured("ROLE_SUPPLIER")
     @PostMapping(value = "/product/images", consumes = "multipart/form-data")
-    public ResponseEntity<?> uploadProductImages(@RequestParam long equipmentId, @RequestParam("images") List<MultipartFile> images) {
+    public ResponseEntity<?> uploadProductImages(Authentication authentication, @RequestParam long equipmentId, @RequestParam("images") List<MultipartFile> images) {
         try {
-            supplierEquipmentImageService.uploadProductImages(equipmentId, images);
+            supplierEquipmentImageService.uploadProductImages((User) authentication.getPrincipal(), equipmentId, images);
             return ResponseModel.success("Product images uploaded successfully");
         } catch (Exception e) {
             log.error("Product image upload failed: {}", e.getMessage());
@@ -68,9 +70,9 @@ public class SupplierEquipmentImageController {
 
     @Secured("ROLE_SUPPLIER")
     @DeleteMapping("/{imageId}")
-    public ResponseEntity<?> deleteImage(@PathVariable long imageId) {
+    public ResponseEntity<?> deleteImage(Authentication authentication, @PathVariable long imageId) {
         try {
-            supplierEquipmentImageService.deleteImage(imageId);
+            supplierEquipmentImageService.deleteImage((User) authentication.getPrincipal(), imageId);
             return ResponseModel.success("Image deleted successfully");
         } catch (Exception e) {
             log.error("Image deletion failed: {}", e.getMessage());

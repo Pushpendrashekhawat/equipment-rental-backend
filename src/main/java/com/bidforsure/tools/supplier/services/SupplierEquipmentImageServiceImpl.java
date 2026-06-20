@@ -11,6 +11,7 @@ import com.bidforsure.tools.supplier.repositories.SupplierEquipmentImagesReposit
 import com.bidforsure.tools.supplier.repositories.SupplierEquipmentRepository;
 import com.bidforsure.tools.supplier.repositories.SupplierRepository;
 import com.bidforsure.tools.supplier.util.SupplierUtil;
+import com.bidforsure.tools.users.models.User;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -33,8 +34,9 @@ public class SupplierEquipmentImageServiceImpl implements SupplierEquipmentImage
 
     @Override
     @Transactional
-    public void uploadDocuments(long equipmentId, List<MultipartFile> rcDocuments, List<MultipartFile> insuranceDocuments, List<MultipartFile> others) throws IOException {
-        SupplierEquipment equipment = equipmentRepository.findById(equipmentId).orElseThrow(() ->
+    public void uploadDocuments(User user, long equipmentId, List<MultipartFile> rcDocuments, List<MultipartFile> insuranceDocuments, List<MultipartFile> others) throws IOException {
+        Supplier supplier = supplierRepository.findByUser(user).orElseThrow(() -> new RuntimeException("Supplier not found"));
+        SupplierEquipment equipment = equipmentRepository.findByEquipmentIdAndSupplier(equipmentId, supplier).orElseThrow(() ->
             new RuntimeException("Equipment not found"));
         List<SupplierEquipmentImages> existingDocuments = imageRepository.findByEquipmentAndImageTypeInAndIsDeletedFalse(equipment, List.of(ImageType.RC, ImageType.INSURANCE));
         boolean rcExists = existingDocuments.stream().anyMatch(image -> ImageType.RC.equals(image.getImageType()));
@@ -50,11 +52,11 @@ public class SupplierEquipmentImageServiceImpl implements SupplierEquipmentImage
 
     @Override
     @Transactional
-    public void uploadProductImages(long equipmentId, List<MultipartFile> images) throws IOException {
-        SupplierEquipment equipment = equipmentRepository.findById(equipmentId).orElseThrow(() ->
+    public void uploadProductImages(User user, long equipmentId, List<MultipartFile> images) throws IOException {
+        Supplier supplier = supplierRepository.findByUser(user).orElseThrow(() -> new RuntimeException("Supplier not found"));
+        SupplierEquipment equipment = equipmentRepository.findByEquipmentIdAndSupplier(equipmentId, supplier).orElseThrow(() ->
             new RuntimeException("Equipment not found"));
         saveImage(equipment, images, ImageType.PRODUCT);
-        Supplier supplier = equipment.getSupplier();
         if (supplier.getEquipment().size() == 1) {
             SupplierUtil.setProfileCompletion(equipment.getSupplier());
             supplierRepository.save(supplier);
@@ -72,13 +74,10 @@ public class SupplierEquipmentImageServiceImpl implements SupplierEquipmentImage
 
     @Transactional
     @Override
-    public void deleteImage(long imageId) {
-        SupplierEquipmentImages image = imageRepository.findById(imageId).orElseThrow(() -> new RuntimeException("Image not found"));
-        if (Boolean.TRUE.equals(image.getIsDeleted())) {
-            throw new RuntimeException("Image already deleted");
-        }
-        image.setIsDeleted(true);
-        imageRepository.save(image);
+    public void deleteImage(User user, long imageId) {
+        Supplier supplier = supplierRepository.findByUser(user).orElseThrow(() -> new RuntimeException("Supplier not found"));
+        SupplierEquipmentImages image = imageRepository.findByImageIdAndEquipmentSupplier(imageId, supplier).orElseThrow(() -> new RuntimeException("Image not found for supplier"));
+        imageRepository.delete(image);
     }
 
     private void saveImage(SupplierEquipment equipment, List<MultipartFile> files, ImageType imageType) throws IOException {
