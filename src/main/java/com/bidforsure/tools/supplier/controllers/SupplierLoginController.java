@@ -1,7 +1,6 @@
 package com.bidforsure.tools.supplier.controllers;
 
 import com.bidforsure.tools.auth.request.VerifyOtpRequest;
-import com.bidforsure.tools.exceptions.BadRequestException;
 import com.bidforsure.tools.supplier.dtos.SupplierResponseDTO;
 import com.bidforsure.tools.supplier.services.SupplierService;
 import com.bidforsure.tools.users.models.UserRole;
@@ -25,12 +24,10 @@ public class SupplierLoginController {
     private final UserService userService;
 
     @PostMapping("/login/send/otp")
-    public ResponseEntity<?> sendLoginOtp(@RequestParam @Pattern(regexp = "^[0-9]{10}$", message = "Invalid phone number") String mobileNumber) throws BadRequestException {
+    public ResponseEntity<?> sendLoginOtp(@RequestParam @Pattern(regexp = "^[0-9]{10}$", message = "Invalid phone number") String mobileNumber) {
         try {
             userService.createOrUpdateUserWithOtp(mobileNumber, UserRole.SUPPLIER);
             return ResponseModel.success("OTP sent successfully to " + mobileNumber);
-        } catch(BadRequestException ex) {
-            throw ex;
         } catch(Exception e) {
             log.error("Error sending OTP to {}: {}", mobileNumber, e.getMessage());
             return ResponseModel.error("Failed to send OTP. Please try again.");

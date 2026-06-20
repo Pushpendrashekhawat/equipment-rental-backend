@@ -149,7 +149,7 @@ public class CheckoutServiceImpl implements CheckoutService {
             fullName += " " + checkoutDetails.getLastName();
         }
         user.setFullName(fullName);
-        user.setRole(UserRole.RENTER);
+        user.getRoles().add(UserRole.RENTER);
         if (StringUtils.isNotBlank(checkoutDetails.getEmail())) {
             String checkoutEmail = checkoutDetails.getEmail().trim();
             userService.ensureEmailAvailableForUser(checkoutEmail, user.getUserId());

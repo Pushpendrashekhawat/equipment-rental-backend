@@ -1,6 +1,5 @@
 package com.bidforsure.tools.users.services;
 
-import com.bidforsure.tools.exceptions.BadRequestException;
 import com.bidforsure.tools.users.models.ProfileDto;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.models.UserRole;
@@ -29,7 +28,7 @@ public interface UserService {
 
     ProfileDto updateUserProfile(ProfileDto profileDto, Authentication authentication);
 
-    User createOrUpdateUserWithOtp(String phoneNumber, UserRole role) throws BadRequestException;
+    User createOrUpdateUserWithOtp(String phoneNumber, UserRole role);
 
     void updateUser(User user);
 

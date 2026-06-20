@@ -6,13 +6,13 @@ import com.bidforsure.tools.settings.models.Address;
 import com.bidforsure.tools.supplier.dtos.*;
 import com.bidforsure.tools.supplier.enums.*;
 import com.bidforsure.tools.supplier.models.Supplier;
-import com.bidforsure.tools.supplier.models.SupplierBankDetails;
 import com.bidforsure.tools.supplier.models.SupplierEquipment;
 import com.bidforsure.tools.supplier.models.SupplierEquipmentImages;
 import org.springframework.util.CollectionUtils;
 
-import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -75,6 +75,9 @@ public class SupplierDataMapper {
         if (equipment.getEquipmentStatus() != null) {
             dto.setEquipmentStatus(equipment.getEquipmentStatus().toString());
         }
+        Set<ImageType> imageTypes = Optional.ofNullable(equipment.getImages()).orElse(Collections.emptyList()).stream().map(SupplierEquipmentImages::getImageType).collect(Collectors.toSet());
+        dto.setIsEquipmentDocumentsAdded(imageTypes.contains(ImageType.RC) || imageTypes.contains(ImageType.INSURANCE) || imageTypes.contains(ImageType.OTHER));
+        dto.setIsEquipmentImagesAdded(imageTypes.contains(ImageType.PRODUCT));
         return dto;
     }
 
@@ -106,8 +109,8 @@ public class SupplierDataMapper {
             .verificationStatus(supplier.getVerificationStatus())
             .fullName(supplier.getUser().getFullName())
             .isBusinessDetailsAdded(true)
-            .isRegistered(RegistrationStep.REGISTERED.equals(supplier.getCurrentStep()) ? true : false)
-            .isBankDetailsAdded(supplier.getBankDetails() != null ? true : false)
+            .isRegistered(RegistrationStep.REGISTERED.equals(supplier.getCurrentStep()))
+            .isBankDetailsAdded(supplier.getBankDetails() != null)
             .build();
         if (!CollectionUtils.isEmpty(supplier.getEquipment())) {
             supplierResponseDTO.setIsEquipmentAdded(true);

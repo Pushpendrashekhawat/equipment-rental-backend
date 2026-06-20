@@ -31,7 +31,7 @@ public class UserController {
             newUser.setPhoneNumber(userRegistrationModel.getPhoneNumber());
             newUser.setFullName(userRegistrationModel.getFullName());
             newUser.setPassword(userRegistrationModel.getPassword());
-            newUser.setRole(UserRole.ADMIN);
+            newUser.getRoles().add(UserRole.ADMIN);
             this.userService.createUser(newUser);
             log.info(AppConstant.ADMIN_CREATED_SUCCESS);
             return ResponseModel.created(AppConstant.ADMIN_CREATED_SUCCESS);

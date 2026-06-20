@@ -2,7 +2,6 @@ package com.bidforsure.tools.users.services;
 
 
 import com.bidforsure.tools.constant.AppConstant;
-import com.bidforsure.tools.exceptions.BadRequestException;
 import com.bidforsure.tools.smsGateway.WhatsAppService;
 import com.bidforsure.tools.users.models.ProfileDto;
 import com.bidforsure.tools.users.models.User;
@@ -81,7 +80,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Page<User> getAllUsersByRole(UserRole role, Integer start, Integer size) {
         Pageable pageable = PageRequest.of(start, size);
-        return this.userRepository.findAllByRole(role, pageable);
+        return this.userRepository.findAllByRolesContaining(role, pageable);
     }
 
     @Override
@@ -151,17 +150,15 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User createOrUpdateUserWithOtp(final String mobile, UserRole role) throws BadRequestException {
+    public User createOrUpdateUserWithOtp(final String mobile, UserRole role) {
         User user = userRepository.getUserByPhoneNumber(mobile)
             .orElseGet(() -> {
                 User newUser = new User();
                 newUser.setPhoneNumber(mobile);
-                newUser.setRole(role);
+                newUser.getRoles().add(role);
                 return newUser;
             });
-        if (user.getRole() != role) {
-            throw new BadRequestException("User already registered as " + user.getRole().name().toLowerCase());
-        }
+        user.getRoles().add(role);
         String otp = OtpUtils.generateOtp(4);
         final LocalDateTime expiry = OtpUtils.getOtpExpiry(10);
         user.setOtp(otp);

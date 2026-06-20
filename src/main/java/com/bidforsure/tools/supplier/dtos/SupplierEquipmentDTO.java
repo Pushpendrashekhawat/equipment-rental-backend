@@ -42,4 +42,6 @@ public class SupplierEquipmentDTO {
     private String conditionStatus;
     private String equipmentStatus;
     private Boolean isVerified;
+    private Boolean isEquipmentDocumentsAdded;
+    private Boolean isEquipmentImagesAdded;
 }

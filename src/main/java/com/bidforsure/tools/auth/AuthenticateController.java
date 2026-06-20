@@ -58,7 +58,7 @@ public class AuthenticateController {
         UserDetails userDetails = this.userService.loadUserByUsername(loginRequest.getUserName());
         String token = this.jwtService.generateToken(userDetails);
         final User user = this.userService.userByEmail(loginRequest.getUserName());
-        return ResponseEntity.ok(LoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(user.getRole()).token(token).build());
+        return ResponseEntity.ok(LoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(user.getRoles()).token(token).build());
     }
     @PostMapping("refreshToken")
     public ResponseEntity<?> refreshTokenValue(@RequestBody Map<String, String> refreshToken) {
@@ -72,16 +72,16 @@ public class AuthenticateController {
             String token = this.jwtService.generateToken(userDetails);
             final User user = this.userService.getUserByPhoneNumber(username);
 
-            return ResponseEntity.ok(LoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(user.getRole()).token(token).build());
+            return ResponseEntity.ok(LoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(user.getRoles()).token(token).build());
         }
         UserDetails userDetails = userService.userDetailsService().loadUserByUsername(phoneNumber);
         String token = this.jwtService.generateToken(userDetails);
         final User user = this.userService.getUserByPhoneNumber(phoneNumber);
 
-        return ResponseEntity.ok(LoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(user.getRole()).token(token).build());
+        return ResponseEntity.ok(LoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(user.getRoles()).token(token).build());
     }
     @PostMapping("login")
-    public ResponseEntity<Object> userLogin(@RequestBody @Valid GuestUserRequest request) throws BadRequestException {
+    public ResponseEntity<Object> userLogin(@RequestBody @Valid GuestUserRequest request) {
         userService.createOrUpdateUserWithOtp(request.getPhoneNumber(), UserRole.RENTER);
         return ResponseEntity.ok(new GuestResponse(request.getPhoneNumber(), AppConstant.OTP_SENT_SUCCESS));
     }
@@ -101,7 +101,7 @@ public class AuthenticateController {
         guestUser.setOtp(null);
         guestUser.setOtpExpiry(null);
         userRepo.save(guestUser);
-        return ResponseEntity.ok(new LoginResponse(guestUser.getUserId(), guestUser.getEmail(), guestUser.getPhoneNumber(), guestUser.getFullName(), guestUser.getRole(), token));
+        return ResponseEntity.ok(new LoginResponse(guestUser.getUserId(), guestUser.getEmail(), guestUser.getPhoneNumber(), guestUser.getFullName(), guestUser.getRoles(), token));
     }
     @PostMapping("resend-otp")
     public ResponseEntity<Object> resendOtp(@RequestBody @Valid GuestUserRequest request) {
