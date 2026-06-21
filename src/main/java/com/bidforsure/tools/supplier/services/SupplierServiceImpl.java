@@ -3,7 +3,6 @@ package com.bidforsure.tools.supplier.services;
 import com.bidforsure.tools.auth.request.VerifyOtpRequest;
 import com.bidforsure.tools.categories.models.Subcategory;
 import com.bidforsure.tools.categories.repositories.SubcategoryRepo;
-import com.bidforsure.tools.constant.AppConstant;
 import com.bidforsure.tools.enums.AddressType;
 import com.bidforsure.tools.security.JwtService;
 import com.bidforsure.tools.settings.models.Address;
@@ -13,24 +12,21 @@ import com.bidforsure.tools.supplier.enums.RegistrationStep;
 import com.bidforsure.tools.supplier.enums.VerificationStatus;
 import com.bidforsure.tools.supplier.mapper.SupplierDataMapper;
 import com.bidforsure.tools.supplier.models.Supplier;
-import com.bidforsure.tools.supplier.models.SupplierBankDetails;
 import com.bidforsure.tools.supplier.repositories.SupplierRepository;
 import com.bidforsure.tools.users.models.User;
-import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.repositories.UserRepo;
 import com.bidforsure.tools.users.services.UserService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import com.bidforsure.tools.supplier.dtos.GstApiResponse;
+import com.bidforsure.tools.supplier.dtos.GstData;
+import com.bidforsure.tools.supplier.dtos.AddressDetail;
 
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 
 @Service
 @AllArgsConstructor
@@ -42,6 +38,7 @@ public class SupplierServiceImpl implements SupplierService {
     private final UserService userService;
     private final JwtService jwtService;
     private final SubcategoryRepo subcategoryRepo;
+    private final GstVerificationService gstVerificationService;
 
     @Override
     @Transactional
@@ -78,25 +75,47 @@ public class SupplierServiceImpl implements SupplierService {
     @Transactional
     public SupplierResponseDTO verifyAndSaveGST(long supplierId, String gstNumber) {
         log.info("Verifying GST for supplier: {}", supplierId);
-
         Supplier supplier = supplierRepository.findById(supplierId)
             .orElseThrow(() -> new RuntimeException("Supplier not found"));
-
         if (!RegistrationStep.GST_VERIFICATION.equals(supplier.getCurrentStep())) {
             throw new RuntimeException("Invalid Onboarding Step.");
         }
-        // Check if GST already exists
         if (supplierRepository.findByGstNumber(gstNumber).isPresent()) {
             throw new RuntimeException("GST number already registered");
         }
-
+        // Call GSTINCheck API
+        GstApiResponse gstResponse = gstVerificationService.verifyGst(gstNumber);
+        GstData data = gstResponse.getData();
         supplier.setGstNumber(gstNumber);
         supplier.setGstVerified(true);
+        // Auto-populate business name
+        String businessName = (data.getTradeName() != null && !data.getTradeName().isBlank())
+            ? data.getTradeName()
+            : data.getLegalName();
+        supplier.setBusinessName(businessName);
+        // Auto-populate PAN from GSTIN (characters 3–12)
+        supplier.setPanNumber(gstNumber.substring(2, 12));
+        // Auto-populate business type
+        if (data.getConstitutionOfBusiness() != null) {
+            supplier.setBusinessType(mapToBusinessType(data.getConstitutionOfBusiness()));
+        }
+        // Auto-populate registered address
+        if (data.getPrincipalAddress() != null) {
+            Address registeredAddress = new Address();
+            registeredAddress.setAddressLine(data.getPrincipalAddress().getFullAddress());
+            if (data.getPrincipalAddress().getAddr() != null) {
+                AddressDetail addr = data.getPrincipalAddress().getAddr();
+                registeredAddress.setCity(addr.getDistrict());
+                registeredAddress.setState(addr.getState());
+                registeredAddress.setPincode(addr.getPincode());
+            }
+            registeredAddress.setAddressType(AddressType.REGISTERED);
+            supplier.setRegisteredAddress(registeredAddress);
+        }
         supplier.setCurrentStep(RegistrationStep.CATEGORY_SELECTION);
         supplier.setProfileCompletionPercentage(20);
-
         Supplier savedSupplier = supplierRepository.save(supplier);
-        log.info("GST verified for supplier: {}", supplierId);
+        log.info("GST verified and details auto-populated for supplier: {}", supplierId);
         return SupplierDataMapper.mapPartialSupplierToResponseDTO(savedSupplier);
     }
 
@@ -220,6 +239,16 @@ public class SupplierServiceImpl implements SupplierService {
     public SupplierResponseDTO getSupplierDetails(User user) {
         Supplier supplier = supplierRepository.findByUser(user).orElseThrow(() -> new RuntimeException("Supplier not found"));
         return SupplierDataMapper.mapSupplierDashboardDetailsToResponseDTO(supplier);
+    }
+    private BusinessType mapToBusinessType(String ctb) {
+        String upper = ctb.toUpperCase();
+        if (upper.contains("PUBLIC"))
+            return BusinessType.PUBLIC_LIMITED;
+        if (upper.contains("PRIVATE") || upper.contains("LLP") || upper.contains("LIMITED"))
+            return BusinessType.PRIVATE_LIMITED;
+        if (upper.contains("PARTNER"))
+            return BusinessType.PARTNERSHIP;
+        return BusinessType.INDIVIDUAL;
     }
 }
 
