@@ -2,6 +2,8 @@ package com.bidforsure.tools.supplier.services;
 
 import com.bidforsure.tools.categories.models.Subcategory;
 import com.bidforsure.tools.categories.repositories.SubcategoryRepo;
+import com.bidforsure.tools.lead.models.LeadItemMapping;
+import com.bidforsure.tools.lead.repositories.LeadItemMappingRepository;
 import com.bidforsure.tools.products.enums.CapacityUnit;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.products.repositories.MasterEquipmentRepository;
@@ -36,6 +38,7 @@ public class SupplierEquipmentServiceImpl implements SupplierEquipmentService {
     private final SubcategoryRepo subcategoryRepo;
     private final MasterEquipmentRepository masterEquipmentRepository;
     private final MasterEquipmentService masterEquipmentService;
+    private final LeadItemMappingRepository leadItemMappingRepository;
 
     @Override
     @Transactional
@@ -47,6 +50,9 @@ public class SupplierEquipmentServiceImpl implements SupplierEquipmentService {
         SupplierEquipment equipment = equipmentDTO.getEquipmentId() != null ?
             equipmentRepository.findByEquipmentIdAndSupplier(equipmentDTO.getEquipmentId(), supplier).orElseThrow(() -> new RuntimeException("Equipment not found"))
             : new SupplierEquipment();
+        if (equipmentDTO.getEquipmentId() != null) {
+            leadItemMappingRepository.findBySupplierEquipment(equipment).forEach(leadItemMappingRepository::delete);
+        }
         SupplierDataMapper.mapToSupplierEquipment(supplier, equipmentDTO, equipment);
         equipment.setMasterEquipment(resolveMasterEquipment(equipmentDTO));
         SupplierEquipment saved = equipmentRepository.save(equipment);
@@ -134,6 +140,7 @@ public class SupplierEquipmentServiceImpl implements SupplierEquipmentService {
         log.info("Deleting equipment: {}", equipmentId);
         Supplier supplier = supplierRepository.findByUser(user).orElseThrow(() -> new RuntimeException("Supplier not found"));
         SupplierEquipment equipment = equipmentRepository.findByEquipmentIdAndSupplier(equipmentId, supplier).orElseThrow(() -> new RuntimeException("Equipment not found"));
+        leadItemMappingRepository.findBySupplierEquipment(equipment).forEach(leadItemMappingRepository::delete);
         equipmentRepository.delete(equipment);
         log.info("Equipment deleted : {}", equipmentId);
     }

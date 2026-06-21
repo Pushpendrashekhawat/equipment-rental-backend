@@ -45,6 +45,7 @@ public class LeadServiceImpl implements LeadService {
     private final RazorpayService razorpayService;
     private final UserRepo userRepo;
     private final AddressRepository addressRepository;
+    private final LeadSupplierMatchingService leadSupplierMatchingService;
 
     @Override
     @Transactional(readOnly = true)
@@ -88,6 +89,12 @@ public class LeadServiceImpl implements LeadService {
         Lead savedLead = leadRepository.save(lead);
         LeadPayment leadPayment = leadPaymentRepository.save(LeadDataMapper.mapToLeadPaymentInitialValues(savedLead, request));
         razorpayService.createPaymentLink(savedLead, leadPayment);
+
+        // Asynchronously match lead items with suppliers (runs in background)
+        for (LeadItem leadItem : leadItems) {
+            leadSupplierMatchingService.matchLeadItemWithSuppliers(leadItem);
+        }
+
         return CreateLeadResponse.builder().leadId(savedLead.getLeadId())
             .leadNumber(savedLead.getLeadNumber())
             .bankReferenceId(leadPayment.getTransactionId())

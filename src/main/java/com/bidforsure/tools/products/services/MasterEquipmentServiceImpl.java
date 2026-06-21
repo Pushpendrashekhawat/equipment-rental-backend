@@ -40,8 +40,8 @@ public class MasterEquipmentServiceImpl implements MasterEquipmentService {
             .normalizedKey(key)
             .build();
 
-        var matches = productRepo.findMatchingRangeForSubcategoryAndCapacity(
-            subcategory.getId(), capacity, PageRequest.of(0, 1));
+        var matches = productRepo.findMatchingRangeForSubcategoryAndCapacityAndCapacityUnit(
+            subcategory.getId(), capacity, unit, PageRequest.of(0, 1));
         if (!matches.isEmpty()) {
             created.setProduct(matches.get(0));
         }
