@@ -52,6 +52,30 @@ public class SupplierEquipmentImageServiceImpl implements SupplierEquipmentImage
 
     @Override
     @Transactional
+    public void updateDocuments(User user, long equipmentId, List<MultipartFile> rcDocuments, List<MultipartFile> insuranceDocuments, List<MultipartFile> others) throws IOException {
+        Supplier supplier = supplierRepository.findByUser(user).orElseThrow(() -> new RuntimeException("Supplier not found"));
+        SupplierEquipment equipment = equipmentRepository.findByEquipmentIdAndSupplier(equipmentId, supplier).orElseThrow(() ->
+                new RuntimeException("Equipment not found"));
+        List<SupplierEquipmentImages> existingDocuments = imageRepository.findByEquipmentAndImageTypeInAndIsDeletedFalse(equipment, List.of(ImageType.RC, ImageType.INSURANCE));
+        boolean rcExists = existingDocuments.stream().anyMatch(image -> ImageType.RC.equals(image.getImageType()));
+        boolean insuranceExists = existingDocuments.stream().anyMatch(image -> ImageType.INSURANCE.equals(image.getImageType()));
+        boolean otherExists = existingDocuments.stream().anyMatch(image -> ImageType.OTHER.equals(image.getImageType()));
+        if (rcExists && !CollectionUtils.isEmpty(rcDocuments)) {
+            imageRepository.deleteAll(existingDocuments.stream().filter(image -> ImageType.RC.equals(image.getImageType())).toList());
+        }
+        if (insuranceExists && !CollectionUtils.isEmpty(insuranceDocuments)) {
+            imageRepository.deleteAll(existingDocuments.stream().filter(image -> ImageType.INSURANCE.equals(image.getImageType())).toList());
+        }
+        if (otherExists && !CollectionUtils.isEmpty(others)) {
+            imageRepository.deleteAll(existingDocuments.stream().filter(image -> ImageType.OTHER.equals(image.getImageType())).toList());
+        }
+        saveImage(equipment, rcDocuments, ImageType.RC);
+        saveImage(equipment, insuranceDocuments, ImageType.INSURANCE);
+        saveImage(equipment, others, ImageType.OTHER);
+    }
+
+    @Override
+    @Transactional
     public void uploadProductImages(User user, long equipmentId, List<MultipartFile> images) throws IOException {
         Supplier supplier = supplierRepository.findByUser(user).orElseThrow(() -> new RuntimeException("Supplier not found"));
         SupplierEquipment equipment = equipmentRepository.findByEquipmentIdAndSupplier(equipmentId, supplier).orElseThrow(() ->

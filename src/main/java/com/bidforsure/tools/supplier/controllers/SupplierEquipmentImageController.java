@@ -31,12 +31,16 @@ public class SupplierEquipmentImageController {
     @Secured("ROLE_SUPPLIER")
     @PostMapping(value = "/documents", consumes = "multipart/form-data")
     public ResponseEntity<?> uploadDocuments(Authentication authentication, @RequestParam long equipmentId, @RequestParam(value = "rcDocument", required = false) List<MultipartFile> rcDocument,
-                                             @RequestParam(value = "insuranceDocument", required = false) List<MultipartFile> insuranceDocument, @RequestParam(value = "otherDocument", required = false) List<MultipartFile> otherDocument) throws BadRequestException {
+                                             @RequestParam(value = "insuranceDocument", required = false) List<MultipartFile> insuranceDocument, @RequestParam(value = "otherDocument", required = false) List<MultipartFile> otherDocument, @RequestParam(defaultValue = "false") boolean update) throws BadRequestException {
         if (Stream.of(rcDocument, insuranceDocument, otherDocument).allMatch(CollectionUtils::isEmpty)) {
             throw new BadRequestException("At least one document must be uploaded");
         }
         try {
-            supplierEquipmentImageService.uploadDocuments((User) authentication.getPrincipal(), equipmentId, rcDocument, insuranceDocument, otherDocument);
+            if(!update) {
+                supplierEquipmentImageService.uploadDocuments((User) authentication.getPrincipal(), equipmentId, rcDocument, insuranceDocument, otherDocument);
+            } else {
+                supplierEquipmentImageService.updateDocuments((User) authentication.getPrincipal(), equipmentId, rcDocument, insuranceDocument, otherDocument);
+            }
             return ResponseModel.success("Documents uploaded successfully");
         } catch (Exception e) {
             log.error("Document upload failed: {}", e.getMessage());

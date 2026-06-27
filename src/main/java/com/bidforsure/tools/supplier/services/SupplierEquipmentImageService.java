@@ -13,5 +13,7 @@ public interface SupplierEquipmentImageService {
     void uploadProductImages(User principal, long equipmentId, List<MultipartFile> images) throws IOException;
     List<SupplierEquipmentImageResponseDTO> getEquipmentImagesByTypes(SupplierEquipmentImageRequestDTO requestDTO);
     void deleteImage(User principal, long imageId);
+
+    void updateDocuments(User principal, long equipmentId, List<MultipartFile> rcDocument, List<MultipartFile> insuranceDocument, List<MultipartFile> otherDocument) throws IOException;
 }
 
