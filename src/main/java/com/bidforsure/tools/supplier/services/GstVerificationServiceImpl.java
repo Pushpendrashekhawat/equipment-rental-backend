@@ -29,7 +29,7 @@ public class GstVerificationServiceImpl implements GstVerificationService {
             HttpEntity<Void> requestEntity = new HttpEntity<>(headers);
             ResponseEntity<GstApiResponse> response = restTemplate.exchange(
                 url, HttpMethod.GET, requestEntity, GstApiResponse.class);
-            log.info("GST API HTTP status: {}", response.getStatusCode());
+            log.info("GST API HTTP status: {} with response body {}", response.getStatusCode(), response.getBody());
             if (response.getStatusCode() != HttpStatus.OK || response.getBody() == null) {
                 log.error("GST API error: {}", response.getStatusCode());
                 throw new RuntimeException("GST verification failed. Please try again.");
@@ -40,6 +40,7 @@ public class GstVerificationServiceImpl implements GstVerificationService {
                 if (errorMsg != null && errorMsg.toLowerCase().contains(GST_SYSTEM_ERROR_KEYWORD)) {
                     throw new RuntimeException("GST server is temporarily unavailable. Please try again in a few minutes.");
                 }
+                log.error("Invalid GST number: {} Error Message: {}", gstNumber, errorMsg);
                 throw new RuntimeException("Invalid GST number: " + gstNumber);
             }
             if (gstResponse.getData() == null) {

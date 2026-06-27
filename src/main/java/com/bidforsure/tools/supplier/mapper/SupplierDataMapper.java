@@ -3,6 +3,7 @@ package com.bidforsure.tools.supplier.mapper;
 import com.bidforsure.tools.enums.AddressType;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.settings.models.Address;
+import com.bidforsure.tools.settings.repositories.AppConfigRepo;
 import com.bidforsure.tools.supplier.dtos.*;
 import com.bidforsure.tools.supplier.enums.*;
 import com.bidforsure.tools.supplier.models.Supplier;
@@ -136,7 +137,7 @@ public class SupplierDataMapper {
             .businessType(supplier.getBusinessType())
             .gstNumber(supplier.getGstNumber())
             .gstVerified(supplier.getGstVerified())
-            .isRegistered(RegistrationStep.REGISTERED.equals(supplier.getCurrentStep()) ? true : false)
+            .isRegistered(RegistrationStep.REGISTERED.equals(supplier.getCurrentStep()))
             .panNumber(supplier.getPanNumber())
             .registeredAddress(supplier.getRegisteredAddress() != null ? supplier.getRegisteredAddress().getAddressLine() : "")
             .verificationStatus(supplier.getVerificationStatus())

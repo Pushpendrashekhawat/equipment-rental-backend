@@ -17,5 +17,7 @@ public interface SupplierRepository extends JpaRepository<Supplier, Long> {
     Optional<Supplier> findByUser(User user);
     List<Supplier> findByVerificationStatus(VerificationStatus status);
     List<Supplier> findByCurrentStep(RegistrationStep step);
+
+    Optional<Supplier> findByUserAndSupplierId(User user, long supplierId);
 }
 

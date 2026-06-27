@@ -3,6 +3,7 @@ package com.bidforsure.tools.supplier.controllers;
 import com.bidforsure.tools.supplier.dtos.*;
 import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.supplier.services.SupplierService;
+import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.utils.ResponseModel;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
@@ -10,6 +11,7 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.core.Authentication;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,9 +34,9 @@ public class SupplierOnboardingController {
      */
     @Secured("ROLE_SUPPLIER")
     @PostMapping("/{supplierId}/register/gst")
-    public ResponseEntity<?> verifyGST(@PathVariable long supplierId, @RequestParam @Pattern(regexp = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][A-Z0-9]Z[A-Z0-9]$", message = "Invalid GST number") String gstNumber) {
+    public ResponseEntity<?> verifyGST(Authentication authentication, @PathVariable long supplierId, @RequestParam @Pattern(regexp = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][A-Z0-9]Z[A-Z0-9]$", message = "Invalid GST number") String gstNumber) {
         try {
-            SupplierResponseDTO supplier = supplierService.verifyAndSaveGST(supplierId, gstNumber);
+            SupplierResponseDTO supplier = supplierService.verifyAndSaveGST((User) authentication.getPrincipal(), gstNumber);
             return ResponseModel.success("GST verified successfully. Proceed to business details.", supplier);
         } catch (Exception e) {
             log.error("GST verification failed: {}", e.getMessage());
@@ -49,10 +51,10 @@ public class SupplierOnboardingController {
      */
     @Secured("ROLE_SUPPLIER")
     @PostMapping("/{supplierId}/register/categories")
-    public ResponseEntity<?> selectEquipmentCategories(@PathVariable long supplierId, @RequestBody List<Long> subcategoryIds) {
+    public ResponseEntity<?> selectEquipmentCategories(Authentication authentication, @PathVariable long supplierId, @RequestBody List<Long> subcategoryIds) {
         log.info("Equipment categories selection for supplier: {}", supplierId);
         try {
-            SupplierResponseDTO supplier = supplierService.selectEquipmentCategories(supplierId, subcategoryIds);
+            SupplierResponseDTO supplier = supplierService.selectEquipmentCategories((User) authentication.getPrincipal(), subcategoryIds);
             return ResponseModel.success("Equipment categories selected. Proceed to dashboard to add equipment and bank details.", supplier);
         } catch (Exception e) {
             log.error("Category selection failed: {}", e.getMessage());
@@ -82,9 +84,9 @@ public class SupplierOnboardingController {
      */
     @Secured("ROLE_SUPPLIER")
     @GetMapping("/{supplierId}")
-    public ResponseEntity<?> getSupplierDetails(@PathVariable long supplierId) {
+    public ResponseEntity<?> getSupplierDetails(Authentication authentication, @PathVariable long supplierId) {
         try {
-            SupplierResponseDTO supplier = supplierService.getSupplierById(supplierId);
+            SupplierResponseDTO supplier = supplierService.getSupplierById((User) authentication.getPrincipal(), supplierId);
             return ResponseModel.success("Supplier details retrieved", supplier);
         } catch (Exception e) {
             log.error("Supplier fetch failed: {}", e.getMessage());

@@ -3,9 +3,12 @@ package com.bidforsure.tools.supplier.services;
 import com.bidforsure.tools.auth.request.VerifyOtpRequest;
 import com.bidforsure.tools.categories.models.Subcategory;
 import com.bidforsure.tools.categories.repositories.SubcategoryRepo;
+import com.bidforsure.tools.constant.AppConstant;
 import com.bidforsure.tools.enums.AddressType;
 import com.bidforsure.tools.security.JwtService;
 import com.bidforsure.tools.settings.models.Address;
+import com.bidforsure.tools.settings.models.AppConfig;
+import com.bidforsure.tools.settings.repositories.AppConfigRepo;
 import com.bidforsure.tools.supplier.dtos.*;
 import com.bidforsure.tools.supplier.enums.BusinessType;
 import com.bidforsure.tools.supplier.enums.RegistrationStep;
@@ -27,6 +30,7 @@ import com.bidforsure.tools.supplier.dtos.GstData;
 import com.bidforsure.tools.supplier.dtos.AddressDetail;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @AllArgsConstructor
@@ -39,6 +43,7 @@ public class SupplierServiceImpl implements SupplierService {
     private final JwtService jwtService;
     private final SubcategoryRepo subcategoryRepo;
     private final GstVerificationService gstVerificationService;
+    private final AppConfigRepo appConfigRepo;
 
     @Override
     @Transactional
@@ -73,58 +78,72 @@ public class SupplierServiceImpl implements SupplierService {
 
     @Override
     @Transactional
-    public SupplierResponseDTO verifyAndSaveGST(long supplierId, String gstNumber) {
-        log.info("Verifying GST for supplier: {}", supplierId);
-        Supplier supplier = supplierRepository.findById(supplierId)
+    public SupplierResponseDTO verifyAndSaveGST(User user, String gstNumber) {
+        Supplier supplier = supplierRepository.findByUser(user)
             .orElseThrow(() -> new RuntimeException("Supplier not found"));
-        if (!RegistrationStep.GST_VERIFICATION.equals(supplier.getCurrentStep())) {
-            throw new RuntimeException("Invalid Onboarding Step.");
+        if (gstNumber.equalsIgnoreCase(supplier.getGstNumber())) {
+            log.info("GST number already verified for supplier: {}", supplier.getSupplierId());
+            return SupplierDataMapper.mapPartialSupplierToResponseDTO(supplier);
         }
         if (supplierRepository.findByGstNumber(gstNumber).isPresent()) {
             throw new RuntimeException("GST number already registered");
         }
-        // Call GSTINCheck API
-        GstApiResponse gstResponse = gstVerificationService.verifyGst(gstNumber);
-        GstData data = gstResponse.getData();
-        supplier.setGstNumber(gstNumber);
-        supplier.setGstVerified(true);
-        // Auto-populate business name
-        String businessName = (data.getTradeName() != null && !data.getTradeName().isBlank())
-            ? data.getTradeName()
-            : data.getLegalName();
-        supplier.setBusinessName(businessName);
-        // Auto-populate PAN from GSTIN (characters 3–12)
-        supplier.setPanNumber(gstNumber.substring(2, 12));
-        // Auto-populate business type
-        if (data.getConstitutionOfBusiness() != null) {
-            supplier.setBusinessType(mapToBusinessType(data.getConstitutionOfBusiness()));
-        }
-        // Auto-populate registered address
-        if (data.getPrincipalAddress() != null) {
-            Address registeredAddress = new Address();
-            registeredAddress.setAddressLine(data.getPrincipalAddress().getFullAddress());
-            if (data.getPrincipalAddress().getAddr() != null) {
-                AddressDetail addr = data.getPrincipalAddress().getAddr();
-                registeredAddress.setCity(addr.getDistrict());
-                registeredAddress.setState(addr.getState());
-                registeredAddress.setPincode(addr.getPincode());
+        Optional<AppConfig> gstVerificationConfigDisabled = appConfigRepo.findByKey(AppConstant.GST_VERIFICATION_DISABLED);
+        boolean gstVerificationDisabled = gstVerificationConfigDisabled.isPresent() && gstVerificationConfigDisabled.get().getValue().equalsIgnoreCase("true");
+        if (gstVerificationDisabled) {
+            log.info("Verifying GST for supplier is disabled: {}", supplier.getSupplierId());
+            supplier.setGstNumber(gstNumber);
+            supplier.setGstVerified(true);
+            supplier.setCurrentStep(RegistrationStep.CATEGORY_SELECTION);
+            supplier.setProfileCompletionPercentage(20);
+            Supplier savedSupplier = supplierRepository.save(supplier);
+            SupplierResponseDTO supplierResponseDTO = SupplierDataMapper.mapPartialSupplierToResponseDTO(savedSupplier);
+            supplierResponseDTO.setBusinessName("Test Business Name");
+            supplierResponseDTO.setRegisteredAddress("Test Registered Address");
+            return supplierResponseDTO;
+        } else {
+            // Call GSTINCheck API
+            log.info("Verifying GST for supplier: {}", supplier.getSupplierId());
+            GstApiResponse gstResponse = gstVerificationService.verifyGst(gstNumber);
+            GstData data = gstResponse.getData();
+            supplier.setGstNumber(gstNumber);
+            supplier.setGstVerified(true);
+            // Auto-populate business name
+            String businessName = (data.getTradeName() != null && !data.getTradeName().isBlank())
+                ? data.getTradeName()
+                : data.getLegalName();
+            supplier.setBusinessName(businessName);
+            // Auto-populate PAN from GSTIN (characters 3–12)
+            supplier.setPanNumber(gstNumber.substring(2, 12));
+            // Auto-populate business type
+            if (data.getConstitutionOfBusiness() != null) {
+                supplier.setBusinessType(mapToBusinessType(data.getConstitutionOfBusiness()));
             }
-            registeredAddress.setAddressType(AddressType.REGISTERED);
-            supplier.setRegisteredAddress(registeredAddress);
+            // Auto-populate registered address
+            if (data.getPrincipalAddress() != null) {
+                Address registeredAddress = new Address();
+                registeredAddress.setAddressLine(data.getPrincipalAddress().getFullAddress());
+                if (data.getPrincipalAddress().getAddr() != null) {
+                    AddressDetail addr = data.getPrincipalAddress().getAddr();
+                    registeredAddress.setCity(addr.getDistrict());
+                    registeredAddress.setState(addr.getState());
+                    registeredAddress.setPincode(addr.getPincode());
+                }
+                registeredAddress.setAddressType(AddressType.REGISTERED);
+                supplier.setRegisteredAddress(registeredAddress);
+            }
         }
         supplier.setCurrentStep(RegistrationStep.CATEGORY_SELECTION);
         supplier.setProfileCompletionPercentage(20);
         Supplier savedSupplier = supplierRepository.save(supplier);
-        log.info("GST verified and details auto-populated for supplier: {}", supplierId);
+        log.info("GST verified and details auto-populated for supplier: {}", supplier.getSupplierId());
         return SupplierDataMapper.mapPartialSupplierToResponseDTO(savedSupplier);
     }
 
     @Override
     @Transactional
-    public SupplierResponseDTO selectEquipmentCategories(long supplierId, List<Long> subcategoryIds) {
-        log.info("Selecting equipment categories for supplier: {}", supplierId);
-
-        Supplier supplier = supplierRepository.findById(supplierId)
+    public SupplierResponseDTO selectEquipmentCategories(User user, List<Long> subcategoryIds) {
+        Supplier supplier = supplierRepository.findByUser(user)
             .orElseThrow(() -> new RuntimeException("Supplier not found"));
 
         if (!RegistrationStep.CATEGORY_SELECTION.equals(supplier.getCurrentStep())) {
@@ -135,14 +154,12 @@ public class SupplierServiceImpl implements SupplierService {
         supplier.setProfileCompletionPercentage(40);
         supplier.setSubcategories(subcategories);
         Supplier savedSupplier = supplierRepository.save(supplier);
-        log.info("Equipment categories selected for supplier: {}", supplierId);
         return SupplierDataMapper.mapPartialSupplierToResponseDTO(savedSupplier);
     }
 
     @Override
-    public SupplierResponseDTO getSupplierById(long supplierId) {
-        log.info("Fetching supplier with ID: {}", supplierId);
-        Supplier supplier = supplierRepository.findById(supplierId).orElseThrow(() -> new RuntimeException("Supplier not found"));
+    public SupplierResponseDTO getSupplierById(User user, long supplierId) {
+        Supplier supplier = supplierRepository.findByUserAndSupplierId(user, supplierId).orElseThrow(() -> new RuntimeException("Supplier not found"));
         return SupplierDataMapper.mapPartialSupplierToResponseDTO(supplier);
     }
 

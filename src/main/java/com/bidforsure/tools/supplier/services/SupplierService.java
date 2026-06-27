@@ -6,18 +6,17 @@ import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.users.models.User;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface SupplierService {
 
     // Onboarding Steps
     SupplierResponseDTO validateOtpAndCreateOrUpdateSupplier(VerifyOtpRequest request);
 
-    SupplierResponseDTO verifyAndSaveGST(long supplierId, String gstNumber);
+    SupplierResponseDTO verifyAndSaveGST(User user, String gstNumber);
 
-    SupplierResponseDTO selectEquipmentCategories(long supplierId, List<Long> subcategoryIds);
+    SupplierResponseDTO selectEquipmentCategories(User user, List<Long> subcategoryIds);
     // CRUD Operations
-    SupplierResponseDTO getSupplierById(long supplierId);
+    SupplierResponseDTO getSupplierById(User user, long supplierId);
 
     List<SupplierResponseDTO> getAllSuppliers();
 

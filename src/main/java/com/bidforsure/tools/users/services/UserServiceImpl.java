@@ -2,6 +2,8 @@ package com.bidforsure.tools.users.services;
 
 
 import com.bidforsure.tools.constant.AppConstant;
+import com.bidforsure.tools.settings.models.AppConfig;
+import com.bidforsure.tools.settings.repositories.AppConfigRepo;
 import com.bidforsure.tools.smsGateway.WhatsAppService;
 import com.bidforsure.tools.users.models.ProfileDto;
 import com.bidforsure.tools.users.models.User;
@@ -9,6 +11,7 @@ import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.repositories.UserRepo;
 import com.bidforsure.tools.utils.OtpUtils;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
 import org.springframework.data.domain.Page;
@@ -27,11 +30,14 @@ import java.util.Optional;
 
 @Service
 @AllArgsConstructor
+@Slf4j
 public class UserServiceImpl implements UserService {
+
     private UserRepo userRepository;
 
     private ModelMapper mapper;
     private final WhatsAppService whatsAppService;
+    private final AppConfigRepo appConfigRepo;
 
 
     @Override
@@ -161,10 +167,19 @@ public class UserServiceImpl implements UserService {
         user.getRoles().add(role);
         String otp = OtpUtils.generateOtp(4);
         final LocalDateTime expiry = OtpUtils.getOtpExpiry(10);
+        Optional<AppConfig> sendOtpConfigDisabled = appConfigRepo.findByKey(AppConstant.SEND_OTP_DISABLED);
+        boolean sendOtpDisabled = sendOtpConfigDisabled.isPresent() && sendOtpConfigDisabled.get().getValue().equalsIgnoreCase("true");
+        if (sendOtpDisabled) {
+            otp = "1234"; // For testing purposes, if sending OTP is disabled, use a default OTP
+        }
         user.setOtp(otp);
         user.setOtpExpiry(expiry);
         userRepository.save(user);
-        whatsAppService.sendOtp(mobile, otp);
+        if (sendOtpDisabled) {
+            log.info("OTP sending is disabled");
+        } else {
+            whatsAppService.sendOtp(mobile, otp);
+        }
         return user;
     }
 
