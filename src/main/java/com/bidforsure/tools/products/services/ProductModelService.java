@@ -5,7 +5,7 @@ import com.bidforsure.tools.products.DTO.ProductModelsResponse;
 import java.util.List;
 
 public interface ProductModelService {
-    List<String> getAllBrandNames();
+    List<String> getAllBrandNames(Long subCategoryId);
 
-    List<ProductModelsResponse> getModelsByBrandNames(String brandName);
+    List<ProductModelsResponse> getModelsByBrandNames(Long subCategoryId, String brandName);
 }

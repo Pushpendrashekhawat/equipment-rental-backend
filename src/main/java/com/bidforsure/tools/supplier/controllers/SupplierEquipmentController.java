@@ -9,6 +9,7 @@ import com.bidforsure.tools.utils.ResponseModel;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.core.Authentication;
@@ -94,9 +95,12 @@ public class SupplierEquipmentController {
      */
     @Secured("ROLE_SUPPLIER")
     @GetMapping("/brands")
-    public ResponseEntity<?> getAllBrandNames() {
+    public ResponseEntity<?> getAllBrandNames(@RequestParam Long subCategoryId) {
         try {
-            List<String> modelsResponses = productModelService.getAllBrandNames();
+            if (subCategoryId == null) {
+                return ResponseModel.error("Subcategory ID is required");
+            }
+            List<String> modelsResponses = productModelService.getAllBrandNames(subCategoryId);
             return ResponseModel.success("Brands retrieved", modelsResponses);
         } catch (Exception e) {
             log.error("Brands fetch failed: {}", e.getMessage());
@@ -110,9 +114,12 @@ public class SupplierEquipmentController {
      */
     @Secured("ROLE_SUPPLIER")
     @GetMapping("/models")
-    public ResponseEntity<?> getModelsByBrandNames(@RequestParam String brandName) {
+    public ResponseEntity<?> getModelsByBrandNames(@RequestParam Long subCategoryId, @RequestParam String brandName) {
         try {
-            List<ProductModelsResponse> modelsResponses = productModelService.getModelsByBrandNames(brandName);
+            if (subCategoryId == null || StringUtils.isEmpty(brandName)) {
+                return ResponseModel.error("Subcategory ID and Brand Name is required");
+            }
+            List<ProductModelsResponse> modelsResponses = productModelService.getModelsByBrandNames(subCategoryId, brandName);
             return ResponseModel.success("Models retrieved", modelsResponses);
         } catch (Exception e) {
             log.error("Models fetch failed: {}", e.getMessage());

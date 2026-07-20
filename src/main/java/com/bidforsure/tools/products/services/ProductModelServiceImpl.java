@@ -15,8 +15,8 @@ public class ProductModelServiceImpl implements ProductModelService{
     private ProductModelsRepo productModelsRepo;
 
     @Override
-    public List<String> getAllBrandNames() {
-        List<ProductModels> productModelsList = productModelsRepo.findAll();
+    public List<String> getAllBrandNames(Long subCategoryId) {
+        List<ProductModels> productModelsList = productModelsRepo.findBySubcategoryId(subCategoryId);
         if(productModelsList.isEmpty()) {
             return Collections.emptyList();
         }
@@ -24,8 +24,8 @@ public class ProductModelServiceImpl implements ProductModelService{
     }
 
     @Override
-    public List<ProductModelsResponse> getModelsByBrandNames(String brandName) {
-        List<ProductModels> productModelsList = productModelsRepo.findByBrandName(brandName);
+    public List<ProductModelsResponse> getModelsByBrandNames(Long subCategoryId, String brandName) {
+        List<ProductModels> productModelsList = productModelsRepo.findBySubcategoryIdAndBrandName(subCategoryId, brandName);
         if(productModelsList.isEmpty()) {
             return Collections.emptyList();
         }

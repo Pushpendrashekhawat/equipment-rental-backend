@@ -1,5 +1,6 @@
 package com.bidforsure.tools.products.models;
 
+import com.bidforsure.tools.categories.models.Subcategory;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -21,4 +22,8 @@ public class ProductModels {
 
     @Column(name = "model_number")
     private String modelNumber;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "subcategory_id")
+    private Subcategory subcategory;
 }
