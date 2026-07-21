@@ -14,6 +14,7 @@ public class AppConstant {
     public static final String UNAUTHORIZED = "Unauthorized access";
     public static final String IN_CODE = "+91";
     public static final String ACCOUNT_LOCKED = "Your account has been locked, please contact the administrator";
+    public static final String ADMIN_ACCESS_DENIED = "Admin Access denied.";
     public static final String ACCOUNT_EXPIRED = "Your account has been suspended, please contact the administrator";
     public static final String CREDENTIALS_EXPIRED = "Your credentials have expired, please contact the administrator";
     public static final String ACCOUNT_DISABLED = "Your account has been disabled, please contact the administrator";

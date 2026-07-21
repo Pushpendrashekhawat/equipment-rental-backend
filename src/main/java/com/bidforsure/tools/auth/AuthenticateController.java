@@ -3,6 +3,7 @@ package com.bidforsure.tools.auth;
 import com.bidforsure.tools.auth.request.GuestUserRequest;
 import com.bidforsure.tools.auth.request.LoginRequest;
 import com.bidforsure.tools.auth.request.VerifyOtpRequest;
+import com.bidforsure.tools.auth.response.AdminLoginResponse;
 import com.bidforsure.tools.auth.response.GuestResponse;
 import com.bidforsure.tools.auth.response.LoginResponse;
 import com.bidforsure.tools.constant.AppConstant;
@@ -22,6 +23,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -38,12 +40,14 @@ public class AuthenticateController {
     private UserService userService;
     private UserRepo userRepo;
     private final WhatsAppService whatsAppService;
-    public AuthenticateController(AuthenticationManager authenticationManager, JwtService jwtService, UserService userService, UserRepo userRepo, WhatsAppService whatsAppService) {
+    private final PasswordEncoder passwordEncoder;
+    public AuthenticateController(AuthenticationManager authenticationManager, JwtService jwtService, UserService userService, UserRepo userRepo, WhatsAppService whatsAppService, PasswordEncoder passwordEncoder) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.userService = userService;
         this.userRepo = userRepo;
         this.whatsAppService = whatsAppService;
+        this.passwordEncoder = passwordEncoder;
     }
     /**
      * Generate token and user details
@@ -55,10 +59,9 @@ public class AuthenticateController {
     public ResponseEntity<?> generateTokenValue(@RequestBody @Valid LoginRequest loginRequest) {
         ResponseEntity<?> auth = authenticateUser(loginRequest.getUserName(), loginRequest.getPassword());
         if (auth != null) return auth;
-        UserDetails userDetails = this.userService.loadUserByUsername(loginRequest.getUserName());
-        String token = this.jwtService.generateToken(userDetails);
-        final User user = this.userService.userByEmail(loginRequest.getUserName());
-        return ResponseEntity.ok(LoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(user.getRoles()).token(token).build());
+        User user = userRepo.findByEmail(loginRequest.getUserName());
+        String token = this.jwtService.generateToken(user);
+        return ResponseEntity.ok(AdminLoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(UserRole.ADMIN).token(token).build());
     }
     @PostMapping("refreshToken")
     public ResponseEntity<?> refreshTokenValue(@RequestBody Map<String, String> refreshToken) {
@@ -117,20 +120,27 @@ public class AuthenticateController {
         return ResponseEntity.ok(new GuestResponse(user.getPhoneNumber(), AppConstant.OTP_GENERATED_SUCCESS));
     }
     private ResponseEntity<?> authenticateUser(String userName, String password) {
-        try {
-            authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(userName, password));
-        } catch (UsernameNotFoundException e) {
+        User user = userRepo.findByEmail(userName);
+        if (user == null) {
             return ResponseModel.error(AppConstant.USER_NOT_FOUND);
-        } catch (LockedException e) {
-            return ResponseModel.error(AppConstant.ACCOUNT_LOCKED);
-        } catch (AccountExpiredException e) {
-            return ResponseModel.error(AppConstant.ACCOUNT_EXPIRED);
-        } catch (CredentialsExpiredException e) {
-            return ResponseModel.error(AppConstant.CREDENTIALS_EXPIRED);
-        } catch (DisabledException e) {
-            return ResponseModel.error(AppConstant.ACCOUNT_DISABLED);
-        } catch (BadCredentialsException e) {
+        }
+        if (!passwordEncoder.matches(password, user.getPassword())) {
             return ResponseModel.error(AppConstant.INVALID_CREDENTIALS);
+        }
+        if (!user.getRoles().contains(UserRole.ADMIN)) {
+            return ResponseModel.error(AppConstant.ADMIN_ACCESS_DENIED);
+        }
+        if (!user.isAccountNonLocked()) {
+            return ResponseModel.error(AppConstant.ACCOUNT_LOCKED);
+        }
+        if (!user.isEnabled()) {
+            return ResponseModel.error(AppConstant.ACCOUNT_DISABLED);
+        }
+        if (!user.isAccountNonExpired()) {
+            return ResponseModel.error(AppConstant.ACCOUNT_EXPIRED);
+        }
+        if (!user.isCredentialsNonExpired()) {
+            return ResponseModel.error(AppConstant.CREDENTIALS_EXPIRED);
         }
         return null;
     }
