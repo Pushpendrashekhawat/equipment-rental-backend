@@ -12,6 +12,7 @@ import java.time.format.DateTimeFormatter;
 public class DateTimeUtils {
     private static final Logger LOG = LoggerFactory.getLogger(DateTimeUtils.class);
     public static String DATE_FORMAT_1 = "dd MMM yyyy";
+    public static String DATE_FORMAT_2 = "yyyy-MM-dd";
     public static String dateToken() {
         DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd-hh:mm:ss:SSS");
         LocalDateTime now = LocalDateTime.now();

@@ -21,8 +21,10 @@ import com.bidforsure.tools.settings.repositories.AddressRepository;
 import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.supplier.repositories.SupplierRepository;
 import com.bidforsure.tools.users.models.User;
+import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.repositories.UserRepo;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -30,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -78,13 +81,13 @@ public class LeadServiceImpl implements LeadService {
         Address jobsiteAddress = LeadDataMapper.mapAddressRequestToAddress(request.getJobsiteAddress(), AddressType.JOBSITE);
         Address billingAddress;
         if (request.isSameBillAddress()) {
-            billingAddress = LeadDataMapper.mapAddressRequestToAddress(request.getJobsiteAddress(), AddressType.BILLING);;
+            billingAddress = LeadDataMapper.mapAddressRequestToAddress(request.getJobsiteAddress(), AddressType.BILLING);
         } else {
             billingAddress = LeadDataMapper.mapAddressRequestToAddress(request.getBillingAddress(), AddressType.BILLING);
         }
         addressRepository.saveAll(List.of(jobsiteAddress, billingAddress));
         Lead lead = LeadDataMapper.mapCreateLeadRequestToLead(user, request, jobsiteAddress, billingAddress);
-        List<LeadItem> leadItems = request.getItems().stream().map(itemRequest -> createLeadItem(lead, itemRequest, user.getEmail())).toList();
+        List<LeadItem> leadItems = request.getItems().stream().map(itemRequest -> createLeadItem(lead, itemRequest)).toList();
         lead.setItems(leadItems);
         Lead savedLead = leadRepository.save(lead);
         LeadPayment leadPayment = leadPaymentRepository.save(LeadDataMapper.mapToLeadPaymentInitialValues(savedLead, request));
@@ -104,12 +107,54 @@ public class LeadServiceImpl implements LeadService {
             .build();
     }
 
-    private LeadItem createLeadItem(Lead lead, CreateLeadItemRequest request, String userEmail) {
+    @Transactional
+    @Override
+    public CreateLeadResponse createLeadByAdmin(User adminUser, CreateLeadRequest request) {
+        User renterUser = createUserIfNotExists(request);
+        Address jobsiteAddress = LeadDataMapper.mapAddressRequestToAddress(request.getJobsiteAddress(), AddressType.JOBSITE);
+        Address billingAddress;
+        if (request.isSameBillAddress()) {
+            billingAddress = LeadDataMapper.mapAddressRequestToAddress(request.getJobsiteAddress(), AddressType.BILLING);
+        } else {
+            billingAddress = LeadDataMapper.mapAddressRequestToAddress(request.getBillingAddress(), AddressType.BILLING);
+        }
+        addressRepository.saveAll(List.of(jobsiteAddress, billingAddress));
+        Lead lead = LeadDataMapper.mapCreateLeadRequestToLead(renterUser, request, jobsiteAddress, billingAddress);
+        lead.setAdminCreated(true);
+        lead.setVerified(true);
+        List<LeadItem> leadItems = request.getItems().stream().map(itemRequest -> createLeadItem(lead, itemRequest)).toList();
+        lead.setItems(leadItems);
+        Lead savedLead = leadRepository.save(lead);
+        return CreateLeadResponse.builder().leadId(savedLead.getLeadId())
+            .leadNumber(savedLead.getLeadNumber())
+            .status(savedLead.getLeadStatus().name())
+            .message("Lead created successfully")
+            .build();
+    }
+
+    @Override
+    @Transactional
+    public Page<AdminLeadDetailsResponse> getAllAdminCreatedLeads(Pageable pageable) {
+        return leadRepository.findByAdminCreatedTrueAndVerifiedTrueAndIsDeletedFalse(pageable).map(LeadDataMapper::mapAdminLeadToResponseDTO);
+    }
+
+    private User createUserIfNotExists(CreateLeadRequest request) {
+        return userRepo.getUserByPhoneNumber(request.getMobile()).orElseGet(() -> {
+            User user = new User();
+            user.setPhoneNumber(request.getMobile());
+            user.setEmail(request.getEmail());
+            user.setFullName(request.getFirstName() + (StringUtils.isNotBlank(request.getLastName()) ? " " + request.getLastName() : StringUtils.EMPTY));
+            user.setRoles(Set.of(UserRole.RENTER));
+            return userRepo.save(user);
+        });
+    }
+
+    private LeadItem createLeadItem(Lead lead, CreateLeadItemRequest request) {
         Product product = productRepo.findById(request.getProductId()).orElseThrow(() -> new NoSuchElementException("Product not found"));
         MasterEquipment masterEquipment = null;
         if (request.getMasterEquipmentId() != null) {
             masterEquipment = masterEquipmentRepository.findById(request.getMasterEquipmentId()).orElseThrow(() -> new NoSuchElementException("Master equipment not found"));
         }
-        return LeadDataMapper.mapToLeadItem(lead, request, userEmail, product, masterEquipment);
+        return LeadDataMapper.mapToLeadItem(lead, request, product, masterEquipment);
     }
 }

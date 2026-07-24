@@ -104,6 +104,12 @@ public class Lead implements Serializable {
     private boolean fuelIncluded;
 
     @Column
+    private boolean adminCreated = false;
+
+    @Column
+    private boolean verified = false;
+
+    @Column
     private Integer advanceRentMonths = 1;
 
     @Column

@@ -1,5 +1,6 @@
 package com.bidforsure.tools.lead.controllers;
 
+import com.bidforsure.tools.lead.dtos.AdminLeadDetailsResponse;
 import com.bidforsure.tools.lead.dtos.CreateLeadRequest;
 import com.bidforsure.tools.lead.dtos.LeadItemDetailsResponseDTO;
 import com.bidforsure.tools.lead.dtos.LeadListingResponseDTO;
@@ -47,5 +48,17 @@ public class LeadsController {
     @PostMapping("/create")
     public ResponseEntity<?> createLead(Authentication authentication,@Valid @RequestBody CreateLeadRequest request) {
         return ResponseEntity.ok(leadService.createLead((User) authentication.getPrincipal(), request));
+    }
+
+    @Secured("ROLE_ADMIN")
+    @PostMapping("/admin/create")
+    public ResponseEntity<?> createLeadAdmin(Authentication authentication, @Valid @RequestBody CreateLeadRequest request) {
+        return ResponseEntity.ok(leadService.createLeadByAdmin((User) authentication.getPrincipal(), request));
+    }
+
+    @Secured("ROLE_ADMIN")
+    @GetMapping("/admin/all")
+    public ResponseEntity<Page<AdminLeadDetailsResponse>> getAllLeadsAdmin(@PageableDefault(size = 10) Pageable pageable) {
+        return ResponseEntity.ok(leadService.getAllAdminCreatedLeads(pageable));
     }
 }

@@ -4,10 +4,7 @@ import com.bidforsure.tools.categories.models.Category;
 import com.bidforsure.tools.categories.models.Subcategory;
 import com.bidforsure.tools.enums.AddressType;
 import com.bidforsure.tools.lead.constant.LeadConstants;
-import com.bidforsure.tools.lead.dtos.CreateLeadItemRequest;
-import com.bidforsure.tools.lead.dtos.CreateLeadRequest;
-import com.bidforsure.tools.lead.dtos.LeadItemDetailsResponseDTO;
-import com.bidforsure.tools.lead.dtos.LeadListingResponseDTO;
+import com.bidforsure.tools.lead.dtos.*;
 import com.bidforsure.tools.lead.enums.PaymentStatus;
 import com.bidforsure.tools.lead.enums.PaymentType;
 import com.bidforsure.tools.lead.models.Lead;
@@ -16,11 +13,13 @@ import com.bidforsure.tools.lead.models.LeadPayment;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.products.models.Product;
 import com.bidforsure.tools.settings.dtos.AddressRequest;
+import com.bidforsure.tools.settings.dtos.AddressResponse;
 import com.bidforsure.tools.settings.models.Address;
 import com.bidforsure.tools.supplier.enums.ShiftType;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.utils.DateTimeUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.util.CollectionUtils;
 
 import java.time.Duration;
 import java.time.LocalDate;
@@ -172,7 +171,7 @@ public class LeadDataMapper {
         return address;
     }
 
-    public static LeadItem mapToLeadItem(Lead lead, CreateLeadItemRequest request, String userEmail, Product product, MasterEquipment masterEquipment) {
+    public static LeadItem mapToLeadItem(Lead lead, CreateLeadItemRequest request, Product product, MasterEquipment masterEquipment) {
         LeadItem item = new LeadItem();
         item.setLead(lead);
         item.setProduct(product);
@@ -200,5 +199,48 @@ public class LeadDataMapper {
         user.setEmail(request.getEmail());
         user.setGst(request.getGstPan());
         user.setFullName(request.getFirstName() + (StringUtils.isNotBlank(request.getLastName()) ? " " + request.getLastName() : StringUtils.EMPTY));
+    }
+
+    public static AdminLeadDetailsResponse mapAdminLeadToResponseDTO(Lead lead) {
+        User user = lead.getUser();
+        Address billingAddress = lead.getBillingAddress();
+        Address jobsiteAddress = lead.getJobsiteAddress();
+        AddressResponse billingAddressResponse = billingAddress != null ? AddressResponse.builder()
+            .addressLine(billingAddress.getAddressLine())
+            .city(billingAddress.getCity())
+            .state(billingAddress.getState())
+            .district(billingAddress.getDistrict())
+            .pincode(billingAddress.getPincode())
+            .build() : null;
+        AddressResponse jobsiteAddressResponse = jobsiteAddress != null ? AddressResponse.builder()
+            .addressLine(jobsiteAddress.getAddressLine())
+            .city(jobsiteAddress.getCity())
+            .state(jobsiteAddress.getState())
+            .district(jobsiteAddress.getDistrict())
+            .pincode(jobsiteAddress.getPincode())
+            .build() : null;
+        LeadItem leadItem = !CollectionUtils.isEmpty(lead.getItems()) ? lead.getItems().get(0) : null;
+        return AdminLeadDetailsResponse.builder()
+            .email(user != null ? user.getEmail() : null)
+            .fullName(user != null ? user.getFullName() : null)
+            .mobile(user != null ? user.getPhoneNumber() : null)
+            .leadNumber(lead.getLeadNumber())
+            .projectName(lead.getProjectName())
+            .projectType(lead.getProjectType())
+            .shiftType(lead.getShiftType() != null ? lead.getShiftType().toString() : null)
+            .contractType(lead.getContractType())
+            .foodIncluded(lead.isFoodIncluded())
+            .accommodationIncluded(lead.isAccommodationIncluded())
+            .operatorIncluded(lead.isOperatorIncluded())
+            .fuelIncluded(lead.isFuelIncluded())
+            .sameBillAddress(lead.getBillingAddress() != null && lead.getJobsiteAddress() != null && lead.getBillingAddress().equals(lead.getJobsiteAddress()))
+            .gstPan(lead.getGstNumber())
+            .billingAddress(billingAddressResponse)
+            .jobsiteAddress(jobsiteAddressResponse)
+            .productName(leadItem != null ? leadItem.getProduct().getName() : null)
+            .quantity(leadItem != null ? leadItem.getQuantity() : null)
+            .jobStartDate(leadItem != null ? DateTimeUtils.formatDate(leadItem.getRentalStartDate(), DateTimeUtils.DATE_FORMAT_2) : null)
+            .jobEndDate(leadItem != null ? DateTimeUtils.formatDate(leadItem.getRentalEndDate(), DateTimeUtils.DATE_FORMAT_2) : null)
+            .build();
     }
 }

@@ -5,9 +5,10 @@ import com.bidforsure.tools.lead.dtos.CreateLeadResponse;
 import com.bidforsure.tools.lead.dtos.LeadItemDetailsResponseDTO;
 import com.bidforsure.tools.lead.dtos.LeadListingResponseDTO;
 import com.bidforsure.tools.users.models.User;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.transaction.annotation.Transactional;
+import com.bidforsure.tools.lead.dtos.AdminLeadDetailsResponse;
 
 public interface LeadService {
     Page<LeadListingResponseDTO> getAllLeads(Pageable pageable);
@@ -17,4 +18,8 @@ public interface LeadService {
     Page<LeadListingResponseDTO> getSupplierLeads(User user, Pageable pageable);
 
     CreateLeadResponse createLead(User user, CreateLeadRequest request);
+
+    CreateLeadResponse createLeadByAdmin(User principal, @Valid CreateLeadRequest request);
+
+    Page<AdminLeadDetailsResponse> getAllAdminCreatedLeads(Pageable pageable);
 }
