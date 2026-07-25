@@ -15,6 +15,7 @@ import com.bidforsure.tools.products.models.Product;
 import com.bidforsure.tools.settings.dtos.AddressRequest;
 import com.bidforsure.tools.settings.dtos.AddressResponse;
 import com.bidforsure.tools.settings.models.Address;
+import com.bidforsure.tools.supplier.enums.RentalUnit;
 import com.bidforsure.tools.supplier.enums.ShiftType;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.utils.DateTimeUtils;
@@ -152,6 +153,8 @@ public class LeadDataMapper {
         lead.setEstimatedRentalAmount(request.getRentalCharge());
         lead.setEstimatedTotalGst(request.getTotalGst());
         lead.setEstimatedSubTotal(request.getSubTotal());
+        lead.setLeadTitle(request.getLeadTitle());
+        lead.setLeadSource(request.getLeadSource());
         lead.setEstimatedTotalAmount(request.getTotalAmountPay());
         lead.setBookingAmount(request.getPartialAmount());
         lead.setIsBookingAmountPaid(request.isPartial());
@@ -171,7 +174,7 @@ public class LeadDataMapper {
         return address;
     }
 
-    public static LeadItem mapToLeadItem(Lead lead, CreateLeadItemRequest request, Product product, MasterEquipment masterEquipment) {
+    public static LeadItem mapToLeadItem(Lead lead, CreateLeadItemRequest request, Product product, MasterEquipment masterEquipment, CreateLeadRequest createLeadRequest) {
         LeadItem item = new LeadItem();
         item.setLead(lead);
         item.setProduct(product);
@@ -180,8 +183,23 @@ public class LeadDataMapper {
         item.setRentalStartDate(LocalDate.parse(request.getRentalStartDate()));
         item.setRentalEndDate(LocalDate.parse(request.getRentalEndDate()));
         item.setRentalDays((int) ChronoUnit.DAYS.between(item.getRentalStartDate(), item.getRentalEndDate()) + 1);
-        item.setEstimatedUnitRate(request.getEstimatedUnitRate());
-        item.setEstimatedTotalRate(request.getEstimatedTotalRate());
+        item.setRentalUnit(createLeadRequest.getRentalUnit() != null ? RentalUnit.valueOf(createLeadRequest.getRentalUnit()) : null);
+        item.setRentalUnitRate(createLeadRequest.getRentalCharge());
+        if (request.getEstimatedUnitRate() != null && request.getEstimatedTotalRate() != null) {
+            item.setEstimatedUnitRate(request.getEstimatedUnitRate());
+            item.setEstimatedTotalRate(request.getEstimatedTotalRate());
+        } else if (item.getQuantity() != null && item.getRentalUnitRate() != null) {
+            double rentalAmount = item.getRentalUnitRate() * item.getQuantity();
+            if (RentalUnit.MONTH.toString().equalsIgnoreCase(createLeadRequest.getRentalUnit())) {
+                rentalAmount = rentalAmount / 30;
+            } else if (RentalUnit.WEEK.toString().equalsIgnoreCase(createLeadRequest.getRentalUnit())) {
+                rentalAmount = rentalAmount / 7;
+            } else if (RentalUnit.HOUR.toString().equalsIgnoreCase(createLeadRequest.getRentalUnit())) {
+                rentalAmount = rentalAmount * 8;
+            }
+            item.setEstimatedUnitRate(rentalAmount * item.getRentalDays() / item.getQuantity());
+            item.setEstimatedTotalRate(rentalAmount * item.getRentalDays());
+        }
         return item;
     }
 
@@ -241,6 +259,10 @@ public class LeadDataMapper {
             .quantity(leadItem != null ? leadItem.getQuantity() : null)
             .jobStartDate(leadItem != null ? DateTimeUtils.formatDate(leadItem.getRentalStartDate(), DateTimeUtils.DATE_FORMAT_2) : null)
             .jobEndDate(leadItem != null ? DateTimeUtils.formatDate(leadItem.getRentalEndDate(), DateTimeUtils.DATE_FORMAT_2) : null)
+            .leadTitle(lead.getLeadTitle())
+            .leadSource(lead.getLeadSource())
+            .rentalCharge(leadItem != null ? leadItem.getRentalUnitRate() : null)
+            .rentalUnit(leadItem != null && leadItem.getRentalUnit() != null ? leadItem.getRentalUnit().toString() : null)
             .build();
     }
 }

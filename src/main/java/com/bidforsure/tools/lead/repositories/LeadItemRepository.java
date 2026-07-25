@@ -1,5 +1,6 @@
 package com.bidforsure.tools.lead.repositories;
 
+import com.bidforsure.tools.lead.enums.LeadStatus;
 import com.bidforsure.tools.lead.models.LeadItem;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -11,7 +12,7 @@ import java.util.Optional;
 @Repository
 public interface LeadItemRepository extends JpaRepository<LeadItem, Long> {
 
-    Page<LeadItem> findByIsDeletedFalseOrderByCreatedDateDesc(Pageable pageable);
+    Page<LeadItem> findByIsDeletedFalseAndLeadLeadStatusAndLeadIsDeletedFalseOrderByCreatedDateDesc(LeadStatus leadStatus, Pageable pageable);
     Optional<LeadItem> findByLeadItemIdAndIsDeletedFalse(Long leadItemId);
 }
 

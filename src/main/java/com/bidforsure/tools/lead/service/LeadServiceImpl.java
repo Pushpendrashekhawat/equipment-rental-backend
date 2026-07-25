@@ -2,6 +2,7 @@ package com.bidforsure.tools.lead.service;
 
 import com.bidforsure.tools.enums.AddressType;
 import com.bidforsure.tools.lead.dtos.*;
+import com.bidforsure.tools.lead.enums.LeadStatus;
 import com.bidforsure.tools.lead.mapper.LeadDataMapper;
 import com.bidforsure.tools.lead.models.Lead;
 import com.bidforsure.tools.lead.models.LeadItem;
@@ -18,6 +19,7 @@ import com.bidforsure.tools.products.repositories.MasterEquipmentRepository;
 import com.bidforsure.tools.products.repositories.ProductRepo;
 import com.bidforsure.tools.settings.models.Address;
 import com.bidforsure.tools.settings.repositories.AddressRepository;
+import com.bidforsure.tools.supplier.enums.RentalUnit;
 import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.supplier.repositories.SupplierRepository;
 import com.bidforsure.tools.users.models.User;
@@ -53,7 +55,7 @@ public class LeadServiceImpl implements LeadService {
     @Override
     @Transactional(readOnly = true)
     public Page<LeadListingResponseDTO> getAllLeads(Pageable pageable) {
-        return leadItemRepository.findByIsDeletedFalseOrderByCreatedDateDesc(pageable)
+        return leadItemRepository.findByIsDeletedFalseAndLeadLeadStatusAndLeadIsDeletedFalseOrderByCreatedDateDesc(LeadStatus.QUALIFIED, pageable)
             .map(LeadDataMapper::mapLeadItemToResponseDTO);
     }
 
@@ -87,7 +89,7 @@ public class LeadServiceImpl implements LeadService {
         }
         addressRepository.saveAll(List.of(jobsiteAddress, billingAddress));
         Lead lead = LeadDataMapper.mapCreateLeadRequestToLead(user, request, jobsiteAddress, billingAddress);
-        List<LeadItem> leadItems = request.getItems().stream().map(itemRequest -> createLeadItem(lead, itemRequest)).toList();
+        List<LeadItem> leadItems = request.getItems().stream().map(itemRequest -> createLeadItem(lead, itemRequest, request)).toList();
         lead.setItems(leadItems);
         Lead savedLead = leadRepository.save(lead);
         LeadPayment leadPayment = leadPaymentRepository.save(LeadDataMapper.mapToLeadPaymentInitialValues(savedLead, request));
@@ -121,9 +123,43 @@ public class LeadServiceImpl implements LeadService {
         addressRepository.saveAll(List.of(jobsiteAddress, billingAddress));
         Lead lead = LeadDataMapper.mapCreateLeadRequestToLead(renterUser, request, jobsiteAddress, billingAddress);
         lead.setAdminCreated(true);
+        lead.setLeadStatus(LeadStatus.QUALIFIED);
         lead.setVerified(true);
-        List<LeadItem> leadItems = request.getItems().stream().map(itemRequest -> createLeadItem(lead, itemRequest)).toList();
+        List<LeadItem> leadItems = request.getItems().stream().map(itemRequest -> createLeadItem(lead, itemRequest, request)).toList();
         lead.setItems(leadItems);
+        double totalRentalAmount = leadItems.stream().mapToDouble(leadItem -> {
+            if (leadItem.getRentalUnitRate() == null) {
+                return 0.0;
+            }
+            double rentalAmount = leadItem.getRentalUnitRate() * leadItem.getQuantity();
+            if (RentalUnit.MONTH.toString().equalsIgnoreCase(request.getRentalUnit())) {
+                rentalAmount = rentalAmount / 30;
+            } else if (RentalUnit.WEEK.toString().equalsIgnoreCase(request.getRentalUnit())) {
+                rentalAmount = rentalAmount / 7;
+            } else if (RentalUnit.HOUR.toString().equalsIgnoreCase(request.getRentalUnit())) {
+                rentalAmount = rentalAmount * 8;
+            }
+            return rentalAmount * leadItem.getRentalDays();
+        }).sum();
+        if (totalRentalAmount > 0) {
+            if (request.isGstIncluded()) {
+                // Total amount already includes GST
+                double subTotal = totalRentalAmount / (1 + 0.18);
+                double gstAmount = totalRentalAmount - subTotal;
+                lead.setEstimatedSubTotal(subTotal);
+                lead.setEstimatedRentalAmount(subTotal);
+                lead.setEstimatedTotalGst(gstAmount);
+                lead.setEstimatedTotalAmount(totalRentalAmount);
+            } else {
+                // GST is not included, so add it
+                double gstAmount = totalRentalAmount * 0.18;
+                double totalAmount = totalRentalAmount + gstAmount;
+                lead.setEstimatedSubTotal(totalRentalAmount);
+                lead.setEstimatedRentalAmount(totalRentalAmount);
+                lead.setEstimatedTotalGst(gstAmount);
+                lead.setEstimatedTotalAmount(totalAmount);
+            }
+        }
         Lead savedLead = leadRepository.save(lead);
         return CreateLeadResponse.builder().leadId(savedLead.getLeadId())
             .leadNumber(savedLead.getLeadNumber())
@@ -149,12 +185,12 @@ public class LeadServiceImpl implements LeadService {
         });
     }
 
-    private LeadItem createLeadItem(Lead lead, CreateLeadItemRequest request) {
+    private LeadItem createLeadItem(Lead lead, CreateLeadItemRequest request, CreateLeadRequest createLeadRequest) {
         Product product = productRepo.findById(request.getProductId()).orElseThrow(() -> new NoSuchElementException("Product not found"));
         MasterEquipment masterEquipment = null;
         if (request.getMasterEquipmentId() != null) {
             masterEquipment = masterEquipmentRepository.findById(request.getMasterEquipmentId()).orElseThrow(() -> new NoSuchElementException("Master equipment not found"));
         }
-        return LeadDataMapper.mapToLeadItem(lead, request, product, masterEquipment);
+        return LeadDataMapper.mapToLeadItem(lead, request, product, masterEquipment, createLeadRequest);
     }
 }

@@ -1,5 +1,6 @@
 package com.bidforsure.tools.lead.service;
 
+import com.bidforsure.tools.lead.enums.LeadStatus;
 import com.bidforsure.tools.lead.models.LeadItem;
 import com.bidforsure.tools.lead.repositories.LeadItemRepository;
 import lombok.RequiredArgsConstructor;
@@ -44,7 +45,7 @@ public class SupplierMatchingSchedulerService {
                     break;
                 }
                 Pageable pageable = PageRequest.of(currentPage, PAGE_SIZE);
-                Page<LeadItem> leadItemsPage = leadItemRepository.findByIsDeletedFalseOrderByCreatedDateDesc(pageable);
+                Page<LeadItem> leadItemsPage = leadItemRepository.findByIsDeletedFalseAndLeadLeadStatusAndLeadIsDeletedFalseOrderByCreatedDateDesc(LeadStatus.QUALIFIED, pageable);
                 if (!leadItemsPage.hasContent()) {
                     log.info("All lead items processed. Total pages: {}", currentPage);
                     break;

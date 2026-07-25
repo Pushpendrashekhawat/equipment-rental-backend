@@ -31,4 +31,8 @@ public class AdminLeadDetailsResponse {
     private Integer quantity;
     private String jobStartDate;
     private String jobEndDate;
+    private Double rentalCharge;
+    private String rentalUnit;
+    private String leadTitle;
+    private String leadSource;
 }

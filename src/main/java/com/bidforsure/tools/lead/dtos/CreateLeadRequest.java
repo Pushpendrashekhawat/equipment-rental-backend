@@ -35,6 +35,10 @@ public class CreateLeadRequest {
     private Integer advanceRentMonths;
     private Integer paymentTermDays;
     private Double rentalCharge;
+    private String rentalUnit;
+    private String leadTitle;
+    private boolean gstIncluded;
+    private String leadSource;
     private Double totalGst;
     private Double subTotal;
     private Double totalAmountPay;

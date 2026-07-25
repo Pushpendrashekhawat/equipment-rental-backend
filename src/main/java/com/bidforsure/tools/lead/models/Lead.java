@@ -42,6 +42,15 @@ public class Lead implements Serializable {
     @NotBlank
     private String leadNumber; // e.g., LD-20260418-001
 
+    @Column(length = 100)
+    private String leadTitle;
+
+    @Column(length = 100)
+    private String leadDescription;
+
+    @Column(length = 100)
+    private String leadSource; // e.g., Website, Referral, Advertisement
+
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private LeadStatus leadStatus = LeadStatus.NEW;
