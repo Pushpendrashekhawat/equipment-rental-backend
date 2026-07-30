@@ -127,6 +127,14 @@ public class SupplierDataMapper {
             supplierResponseDTO.setIsEquipmentAdded(false);
             supplierResponseDTO.setIsEquipmentDocumentsAdded(false);
         }
+        if (supplier.getSubcategories() != null && !supplier.getSubcategories().isEmpty()) {
+            supplierResponseDTO.setSubcategoryList(supplier.getSubcategories().stream()
+                .map(subcategory -> SupplierSubCategoryDTO.builder()
+                    .id(subcategory.getId())
+                    .name(subcategory.getName())
+                    .build())
+                .collect(Collectors.toList()));
+        }
         return supplierResponseDTO;
     }
 
