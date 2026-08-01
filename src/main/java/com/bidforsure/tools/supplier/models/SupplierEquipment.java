@@ -43,6 +43,8 @@ public class SupplierEquipment implements Serializable {
     @Column
     private Integer manufacturingYear;
 
+    @Column(name = "attachments", length = 2000)
+    private String attachments;
 
     @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "currentLocationAddressId")

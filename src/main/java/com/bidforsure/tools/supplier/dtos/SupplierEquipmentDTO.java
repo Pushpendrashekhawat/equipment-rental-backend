@@ -26,6 +26,7 @@ public class SupplierEquipmentDTO {
     private String modelNumber;
     private Double capacity;
     private String capacityUnit;
+    private String attachments;
 
     @NotBlank(message = "Address line 1 is required")
     @Size(max = 255, message = "Address line 1 cannot exceed 255 characters")

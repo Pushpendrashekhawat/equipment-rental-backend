@@ -2,15 +2,12 @@ package com.bidforsure.tools.supplier.services;
 
 import com.bidforsure.tools.categories.models.Subcategory;
 import com.bidforsure.tools.categories.repositories.SubcategoryRepo;
-import com.bidforsure.tools.lead.models.LeadItemMapping;
 import com.bidforsure.tools.lead.repositories.LeadItemMappingRepository;
 import com.bidforsure.tools.products.enums.CapacityUnit;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.products.repositories.MasterEquipmentRepository;
 import com.bidforsure.tools.products.services.MasterEquipmentService;
 import com.bidforsure.tools.supplier.dtos.SupplierEquipmentDTO;
-import com.bidforsure.tools.supplier.enums.ConditionStatus;
-import com.bidforsure.tools.supplier.enums.EquipmentStatus;
 import com.bidforsure.tools.supplier.mapper.SupplierDataMapper;
 import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.supplier.models.SupplierEquipment;
@@ -25,7 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -44,6 +40,7 @@ public class SupplierEquipmentServiceImpl implements SupplierEquipmentService {
     @Transactional
     public SupplierEquipmentDTO addOrUpdateEquipment(User user, SupplierEquipmentDTO equipmentDTO) {
         log.info("Adding equipment for supplier: {}", user);
+        equipmentDTO.setQuantity(equipmentDTO.getQuantity() != null ? equipmentDTO.getQuantity() : 1); // Default quantity to 1 if not provided
         validateRequiredCreateFields(equipmentDTO);
         Supplier supplier = supplierRepository.findByUser(user)
             .orElseThrow(() -> new RuntimeException("Supplier not found"));
@@ -67,12 +64,6 @@ public class SupplierEquipmentServiceImpl implements SupplierEquipmentService {
     private void validateRequiredCreateFields(SupplierEquipmentDTO dto) {
         if (!StringUtils.hasText(dto.getAddressLine1())) {
             throw new RuntimeException("Location address is required");
-        }
-        if (dto.getQuantity() == null || dto.getQuantity() <= 0) {
-            throw new RuntimeException("Quantity must be greater than 0");
-        }
-        if (dto.getBaseDailyRate() == null || dto.getBaseDailyRate() <= 0) {
-            throw new RuntimeException("Daily rate must be greater than 0");
         }
         if (dto.getIsAvailable() == null) {
             throw new RuntimeException("Availability status is required");
@@ -108,8 +99,8 @@ public class SupplierEquipmentServiceImpl implements SupplierEquipmentService {
         CapacityUnit unit = CapacityUnit.valueOf(dto.getCapacityUnit().trim().toUpperCase());
         return masterEquipmentService.resolveOrCreate(
             subcategory,
-            dto.getBrand().trim(),
-            dto.getModelNumber().trim(),
+            dto.getBrand().trim().toUpperCase(),
+            dto.getModelNumber().trim().toUpperCase(),
             dto.getCapacity(),
             unit
         );

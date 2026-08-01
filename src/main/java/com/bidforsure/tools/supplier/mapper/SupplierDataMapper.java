@@ -27,6 +27,7 @@ public class SupplierDataMapper {
         equipment.setQuantity(supplierEquipmentDTO.getQuantity());
         equipment.setBaseDailyRate(supplierEquipmentDTO.getBaseDailyRate());
         equipment.setIsAvailable(supplierEquipmentDTO.getIsAvailable());
+        equipment.setAttachments(supplierEquipmentDTO.getAttachments());
         Address currentLocation = Optional.ofNullable(equipment.getCurrentLocationAddress()).orElseGet(Address::new);
         currentLocation.setAddressLine(supplierEquipmentDTO.getAddressLine1());
         currentLocation.setAddressType(AddressType.EQUIPMENT_LOCATION);
@@ -68,6 +69,7 @@ public class SupplierDataMapper {
         dto.setQuantity(equipment.getQuantity());
         dto.setBaseDailyRate(equipment.getBaseDailyRate());
         dto.setIsAvailable(equipment.getIsAvailable());
+        dto.setAttachments(equipment.getAttachments());
         if (equipment.getConditionStatus() != null) {
             dto.setConditionStatus(equipment.getConditionStatus().toString());
         }

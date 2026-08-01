@@ -1,8 +1,9 @@
 package com.bidforsure.tools.products.services;
 
 import com.bidforsure.tools.products.DTO.ProductModelsResponse;
-import com.bidforsure.tools.products.models.ProductModels;
-import com.bidforsure.tools.products.repositories.ProductModelsRepo;
+import com.bidforsure.tools.products.enums.MasterEquipmentStatus;
+import com.bidforsure.tools.products.models.MasterEquipment;
+import com.bidforsure.tools.products.repositories.MasterEquipmentRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -12,23 +13,23 @@ import java.util.List;
 @Service
 @AllArgsConstructor
 public class ProductModelServiceImpl implements ProductModelService{
-    private ProductModelsRepo productModelsRepo;
+    private MasterEquipmentRepository masterEquipmentRepository;
 
     @Override
     public List<String> getAllBrandNames(Long subCategoryId) {
-        List<ProductModels> productModelsList = productModelsRepo.findBySubcategoryId(subCategoryId);
-        if(productModelsList.isEmpty()) {
+        List<MasterEquipment> productList = masterEquipmentRepository.findBySubcategoryIdAndStatus(subCategoryId, MasterEquipmentStatus.VERIFIED);
+        if(productList.isEmpty()) {
             return Collections.emptyList();
         }
-        return productModelsList.stream().map(model -> model.getBrandName()).distinct().toList();
+        return productList.stream().map(MasterEquipment::getBrand).distinct().toList();
     }
 
     @Override
     public List<ProductModelsResponse> getModelsByBrandNames(Long subCategoryId, String brandName) {
-        List<ProductModels> productModelsList = productModelsRepo.findBySubcategoryIdAndBrandName(subCategoryId, brandName);
-        if(productModelsList.isEmpty()) {
+        List<MasterEquipment> productList = masterEquipmentRepository.findBySubcategoryIdAndBrandAndStatus(subCategoryId, brandName, MasterEquipmentStatus.VERIFIED);
+        if(productList.isEmpty()) {
             return Collections.emptyList();
         }
-        return productModelsList.stream().map(model -> ProductModelsResponse.builder().modelNumber(model.getModelNumber()).id(model.getId()).brandName(model.getBrandName()).build()).distinct().toList();
+        return productList.stream().map(model -> ProductModelsResponse.builder().modelNumber(model.getModel()).id(model.getId()).brandName(model.getBrand()).build()).distinct().toList();
     }
 }
