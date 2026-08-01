@@ -1,0 +1,139 @@
+{
+  "info": {
+    "_postman_id": "433b7050-5039-44cb-8fee-77bbc3681a18",
+    "name": "Supplier Quote",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "30416507"
+  },
+  "item": [
+    {
+      "name": "Submit Quote",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{bearer token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"leadItemId\": 4, // mandatory\r\n    \"quantity\": 1,\r\n    \"unitRate\": 15000, //mandatory\r\n    \"discountOffered\": 1000,\r\n    \"discountPercentage\": 3.33,\r\n    \"deliveryDays\": 5,\r\n    \"paymentTerms\": \"ADVANCE\",\r\n    \"advancePercentage\": 20,\r\n    \"advanceAmount\": 5800,\r\n    \"insuranceIncluded\": true,\r\n    \"maintenanceIncluded\": true,\r\n    \"driverIncluded\": false,\r\n    \"additionalNotes\": \"Machine is available immediately. Transportation charges extra.\",\r\n    \"expiryDate\": \"2026-08-15T23:59:59\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{endpoint}}/api/v1/supplier-quotation",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "supplier-quotation"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Submit Quote",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"leadItemId\": 4, // mandatory\r\n    \"quantity\": 1,\r\n    \"unitRate\": 15000, //mandatory\r\n    \"discountOffered\": 1000,\r\n    \"discountPercentage\": 3.33,\r\n    \"deliveryDays\": 5,\r\n    \"paymentTerms\": \"ADVANCE\",\r\n    \"advancePercentage\": 20,\r\n    \"advanceAmount\": 5800,\r\n    \"insuranceIncluded\": true,\r\n    \"maintenanceIncluded\": true,\r\n    \"driverIncluded\": false,\r\n    \"additionalNotes\": \"Machine is available immediately. Transportation charges extra.\",\r\n    \"expiryDate\": \"2026-08-15T23:59:59\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{endpoint}}/api/v1/supplier-quotation",
+              "host": [
+                "{{endpoint}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "supplier-quotation"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Vary",
+              "value": "Origin"
+            },
+            {
+              "key": "Vary",
+              "value": "Access-Control-Request-Method"
+            },
+            {
+              "key": "Vary",
+              "value": "Access-Control-Request-Headers"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "X-XSS-Protection",
+              "value": "0"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, no-store, max-age=0, must-revalidate"
+            },
+            {
+              "key": "Pragma",
+              "value": "no-cache"
+            },
+            {
+              "key": "Expires",
+              "value": "0"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "DENY"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 01 Aug 2026 10:50:06 GMT"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=60"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"message\": \"Quote submitted successfully\",\n    \"status\": \"success\"\n}"
+        }
+      ]
+    }
+  ]
+}
