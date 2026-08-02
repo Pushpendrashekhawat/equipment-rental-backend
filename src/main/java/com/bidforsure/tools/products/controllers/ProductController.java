@@ -3,6 +3,7 @@ package com.bidforsure.tools.products.controllers;
 import com.bidforsure.tools.categories.models.Category;
 import com.bidforsure.tools.categories.models.Subcategory;
 import com.bidforsure.tools.enums.ProductsImageType;
+import com.bidforsure.tools.products.enums.CapacityUnit;
 import com.bidforsure.tools.products.models.*;
 import com.bidforsure.tools.products.services.ProductServices;
 import com.bidforsure.tools.utils.FileUtils;
@@ -84,6 +85,9 @@ public class ProductController {
             product.setShortDescription(request.getShortDescription());
             product.setAdditionalDescription(request.getAdditionalDescription());
             product.setEnquiry(request.isEnquiry());
+            product.setMinCapacity(request.getMinCapacity());
+            product.setMaxCapacity(request.getMaxCapacity());
+            product.setCapacityUnit(request.getCapacityUnit() != null ? CapacityUnit.valueOf(request.getCapacityUnit().trim().toUpperCase()) : null);
             if (!request.isEnquiry() && (request.getPrices() == null || request.getPrices().isBlank())) {
                 return ResponseEntity.badRequest().body("Prices are required for rental products");
             }
@@ -97,14 +101,16 @@ public class ProductController {
                 mainImg.setProduct(product);
                 productImages.add(mainImg);
             }
+            if (request.getOthersImg() != null) {
                 for (MultipartFile item : request.getOthersImg()) {
-                        ProductImages secImg = new ProductImages();
-                        secImg.setProductsImageType(ProductsImageType.SECONDARY);
-                        secImg.setImageName(item.getOriginalFilename());
-                        secImg.setImageContentType(item.getContentType());
-                        secImg.setImage(FileUtils.compressFile(item.getBytes()));
-                        secImg.setProduct(product);
-                        productImages.add(secImg);
+                    ProductImages secImg = new ProductImages();
+                    secImg.setProductsImageType(ProductsImageType.SECONDARY);
+                    secImg.setImageName(item.getOriginalFilename());
+                    secImg.setImageContentType(item.getContentType());
+                    secImg.setImage(FileUtils.compressFile(item.getBytes()));
+                    secImg.setProduct(product);
+                    productImages.add(secImg);
+                }
             }
             product.setImages(productImages);
             List<Category> categoryList = new ArrayList<>();
