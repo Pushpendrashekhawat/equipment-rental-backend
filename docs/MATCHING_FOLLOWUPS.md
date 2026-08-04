@@ -11,14 +11,10 @@ Track deferred work from the matching rewrite review. Address these after the co
 - **Next step:** Enforce mapping-scoped access on supplier list/detail endpoints (or redact address fields for unmapped leads).
 
 ### 2. Outbound match notifications (WhatsApp + Email)
-- **Status:** Next implementation candidate (confirm requirements first)
-- **Audience to confirm:** suppliers on new match, and/or ops/admin on match/expand?
-- **Channels requested:** WhatsApp + email
-- **Current state:** Mappings set `notifiedAt` as visibility timestamp only — no send happens. Matcher must not depend on notification success.
-- **Blockers / needs:**
-  - WhatsApp: today only OTP template integration exists; need approved Meta template(s) for lead-match body params, template name in config, recipient phone (supplier user).
-  - Email: `EmailService` + Thymeleaf already work; need template + recipient list (supplier email and/or `app.mail.adminMail` / sales).
-- **Decide:** notify once per supplier per lead item vs every new mapping; set `notifiedAt` only after successful delivery?
+- **Status:** Partially started
+- **Done:** Admin email on supplier quote submit → `MAIL_ADMIN_EMAIL` / `app.mail.adminMail`, template `admin-supplier-quote-notification`.
+- **Still open:** Supplier (or admin) notify on **match** via WhatsApp + email; admin deep-link to supplier page.
+- **WhatsApp blockers:** OTP-only Meta template today; need approved lead/match template + recipient rules.
 
 ### 3. Exact model preference field model
 - **Status:** Remind later
