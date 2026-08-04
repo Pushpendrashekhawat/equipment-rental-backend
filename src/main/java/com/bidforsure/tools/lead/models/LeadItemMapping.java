@@ -1,5 +1,6 @@
 package com.bidforsure.tools.lead.models;
 
+import com.bidforsure.tools.lead.enums.GeoRing;
 import com.bidforsure.tools.supplier.models.SupplierEquipment;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -37,16 +38,29 @@ public class LeadItemMapping implements Serializable {
     private SupplierEquipment supplierEquipment;
 
     @Column
-    private Integer matchScore; // 0-100
+    private Integer matchScore; // ranking score for debugging (higher = closer / better preference)
 
     @Column
-    private Integer distanceKm; // from job site to supplier location
+    private Integer distanceKm; // from job site to supplier location (unused in v1; reserved for geo)
 
     @Column
     private Boolean isMatched = false;
 
     @Column
     private LocalDateTime matchedDate;
+
+    /** Match/expand round in which this mapping was created (1-based). */
+    @Column
+    private Integer matchRound;
+
+    /** Geographic ring used when this supplier was matched. */
+    @Column(length = 32)
+    @Enumerated(EnumType.STRING)
+    private GeoRing geoRing;
+
+    /** When the supplier was notified / mapping became visible (set on create). */
+    @Column
+    private LocalDateTime notifiedAt;
 
     @CreatedDate
     @Column(nullable = false, updatable = false)

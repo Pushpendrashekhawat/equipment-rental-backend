@@ -180,6 +180,15 @@ public class LeadDataMapper {
         item.setProduct(product);
         item.setMasterEquipment(masterEquipment);
         item.setQuantity(request.getQuantity());
+        // Exact model preference for matching (Hyundai 210 → prefer first, then capacity range from round 2)
+        if (masterEquipment != null) {
+            String brand = masterEquipment.getBrand() != null ? masterEquipment.getBrand().trim() : "";
+            String model = masterEquipment.getModel() != null ? masterEquipment.getModel().trim() : "";
+            String preferred = (brand + " " + model).trim();
+            if (!preferred.isEmpty()) {
+                item.setPreferredModelBrand(preferred);
+            }
+        }
         item.setRentalStartDate(LocalDate.parse(request.getRentalStartDate()));
         item.setRentalEndDate(LocalDate.parse(request.getRentalEndDate()));
         item.setRentalDays((int) ChronoUnit.DAYS.between(item.getRentalStartDate(), item.getRentalEndDate()) + 1);

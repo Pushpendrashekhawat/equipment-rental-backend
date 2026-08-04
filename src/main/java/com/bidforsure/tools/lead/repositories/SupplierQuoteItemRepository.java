@@ -1,9 +1,29 @@
 package com.bidforsure.tools.lead.repositories;
 
+import com.bidforsure.tools.lead.enums.BidStatus;
 import com.bidforsure.tools.lead.models.SupplierQuoteItem;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
 import java.util.Optional;
 
 public interface SupplierQuoteItemRepository extends JpaRepository<SupplierQuoteItem, Long> {
+
     Optional<SupplierQuoteItem> findByLeadItemLeadItemIdAndSupplierSupplierId(Long leadItemId, Long supplierId);
+
+    /**
+     * Counts portal/ops quotes that count as a supplier "response" for expansion SLA.
+     */
+    @Query("SELECT COUNT(q) FROM SupplierQuoteItem q " +
+           "WHERE q.leadItem.leadItemId = :leadItemId " +
+           "AND q.bidStatus IN :statuses")
+    long countByLeadItemIdAndBidStatusIn(@Param("leadItemId") Long leadItemId,
+                                         @Param("statuses") java.util.Collection<BidStatus> statuses);
+
+    default long countResponsesByLeadItemId(Long leadItemId) {
+        return countByLeadItemIdAndBidStatusIn(
+            leadItemId,
+            java.util.EnumSet.of(BidStatus.QUOTED, BidStatus.ACCEPTED));
+    }
 }

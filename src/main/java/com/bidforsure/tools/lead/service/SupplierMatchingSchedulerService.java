@@ -1,5 +1,6 @@
 package com.bidforsure.tools.lead.service;
 
+import com.bidforsure.tools.lead.config.MatchingProperties;
 import com.bidforsure.tools.lead.enums.LeadStatus;
 import com.bidforsure.tools.lead.models.LeadItem;
 import com.bidforsure.tools.lead.repositories.LeadItemRepository;
@@ -12,7 +13,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 /**
- * scheduler service for lead-supplier matching.
+ * SLA-driven auto-expansion for supplier matching (hybrid with ops rematch).
  */
 @Service
 @RequiredArgsConstructor
@@ -21,55 +22,67 @@ public class SupplierMatchingSchedulerService {
 
     private final LeadItemRepository leadItemRepository;
     private final LeadSupplierMatchingService leadSupplierMatchingService;
+    private final MatchingProperties matchingProperties;
 
     private static final int PAGE_SIZE = 50;
-    private static final long MAX_EXECUTION_TIME_MS = 20 * 60 * 1000; // 20 minutes safety timeout
+    private static final long MAX_EXECUTION_TIME_MS = 20 * 60 * 1000;
 
     /**
-     * Fixed rate: 3,600,000 ms = 1 hr (runs every hour)
-     * Initial delay: 60000 ms = 1 minute (waits before first execution)
+     * Runs every 15 minutes: expands matches that passed responseTimeout without enough quotes.
+     * Also runs an initial match for QUALIFIED items that were never matched.
      */
-    @Scheduled(fixedRate = 3600000, initialDelay = 60000)
-    public void scheduleLeadSupplierMatching() {
+    @Scheduled(fixedRate = 900000, initialDelay = 60000)
+    public void scheduleLeadSupplierMatchingExpand() {
         long executionStart = System.currentTimeMillis();
-        log.info("Scheduled lead-supplier matching task started");
+        log.info("Scheduled lead-supplier matching expand started (timeoutHours={})",
+            matchingProperties.getResponseTimeoutHours());
 
-        int totalProcessed = 0;
+        int totalExpanded = 0;
+        int totalSkipped = 0;
         int totalErrors = 0;
         int currentPage = 0;
 
         try {
             for (currentPage = 0; currentPage < Integer.MAX_VALUE; currentPage++) {
                 if (System.currentTimeMillis() - executionStart > MAX_EXECUTION_TIME_MS) {
-                    log.warn("Execution timeout reached at page {}. Stopping to prevent overrun.", currentPage);
+                    log.warn("Expand scheduler timeout at page {}", currentPage);
                     break;
                 }
                 Pageable pageable = PageRequest.of(currentPage, PAGE_SIZE);
-                Page<LeadItem> leadItemsPage = leadItemRepository.findByIsDeletedFalseAndLeadLeadStatusAndLeadIsDeletedFalseOrderByCreatedDateDesc(LeadStatus.QUALIFIED, pageable);
+                Page<LeadItem> leadItemsPage = leadItemRepository
+                    .findMatchEligibleItems(
+                        java.util.EnumSet.of(LeadStatus.QUALIFIED, LeadStatus.UNDER_NEGOTIATION),
+                        pageable);
                 if (!leadItemsPage.hasContent()) {
-                    log.info("All lead items processed. Total pages: {}", currentPage);
                     break;
                 }
                 for (LeadItem leadItem : leadItemsPage.getContent()) {
                     try {
-                        // Trigger async matching for this lead item
-                        leadSupplierMatchingService.matchLeadItemWithSuppliers(leadItem);
-                        totalProcessed++;
+                        if (!leadSupplierMatchingService.shouldAutoExpand(leadItem)) {
+                            totalSkipped++;
+                            continue;
+                        }
+                        boolean neverMatched = leadItem.getLastMatchedAt() == null
+                            && (leadItem.getMatchRound() == null || leadItem.getMatchRound() == 0);
+                        if (neverMatched) {
+                            leadSupplierMatchingService.matchLeadItemWithSuppliers(leadItem);
+                        } else {
+                            leadSupplierMatchingService.expandMatchForLeadItem(leadItem.getLeadItemId());
+                        }
+                        totalExpanded++;
                     } catch (Exception e) {
                         totalErrors++;
-                        log.error("Error processing lead item {}", leadItem.getLeadItemId(), e);
+                        log.error("Error expanding match for lead item {}", leadItem.getLeadItemId(), e);
                     }
                 }
-                log.debug("Processed page {}: {} items", currentPage, leadItemsPage.getNumberOfElements());
                 if (!leadItemsPage.hasNext()) {
                     break;
                 }
             }
-            long executionTime = System.currentTimeMillis() - executionStart;
-            log.info("Matching task completed: processed={}, errors={}, duration={}ms", totalProcessed, totalErrors, executionTime);
-
+            log.info("Expand scheduler done: expanded={}, skipped={}, errors={}, duration={}ms",
+                totalExpanded, totalSkipped, totalErrors, System.currentTimeMillis() - executionStart);
         } catch (Exception e) {
-            log.error("Unexpected error in scheduled matching task at page {}", currentPage, e);
+            log.error("Unexpected error in expand scheduler at page {}", currentPage, e);
         }
     }
 }

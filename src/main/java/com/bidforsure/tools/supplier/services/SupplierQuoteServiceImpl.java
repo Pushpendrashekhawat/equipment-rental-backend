@@ -6,6 +6,7 @@ import com.bidforsure.tools.lead.models.LeadItem;
 import com.bidforsure.tools.lead.models.SupplierQuoteItem;
 import com.bidforsure.tools.lead.repositories.LeadItemRepository;
 import com.bidforsure.tools.lead.repositories.SupplierQuoteItemRepository;
+import com.bidforsure.tools.lead.service.LeadService;
 import com.bidforsure.tools.supplier.dtos.SupplierQuoteRequest;
 import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.supplier.repositories.SupplierRepository;
@@ -22,7 +23,7 @@ public class SupplierQuoteServiceImpl implements SupplierQuoteService {
     private final SupplierQuoteItemRepository supplierQuoteItemRepository;
     private final LeadItemRepository leadItemRepository;
     private final SupplierRepository supplierRepository;
-
+    private final LeadService leadService;
 
     @Transactional
     public void submitQuote(User user, SupplierQuoteRequest request) {
@@ -33,7 +34,7 @@ public class SupplierQuoteServiceImpl implements SupplierQuoteService {
         LeadItem leadItem = leadItemRepository.findById(request.getLeadItemId()).orElseThrow(() -> new BadRequestException("Lead item not found"));
         double subtotal = request.getQuantity() * request.getUnitRate();
         double discount = request.getDiscountOffered() != null ? request.getDiscountOffered() : 0;
-        double gst = 0; // Calculate if applicable
+        double gst = 0;
         double total = subtotal - discount + gst;
         SupplierQuoteItem quote = SupplierQuoteItem.builder()
             .leadItem(leadItem)
@@ -55,8 +56,9 @@ public class SupplierQuoteServiceImpl implements SupplierQuoteService {
             .additionalNotes(request.getAdditionalNotes())
             .expiryDate(request.getExpiryDate())
             .submittedDate(LocalDateTime.now())
-            .bidStatus(BidStatus.PENDING)
+            .bidStatus(BidStatus.QUOTED)
             .build();
         supplierQuoteItemRepository.save(quote);
+        leadService.onSupplierQuoteSubmitted(leadItem.getLeadItemId());
     }
 }

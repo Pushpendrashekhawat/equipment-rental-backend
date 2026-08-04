@@ -5,14 +5,26 @@ import com.bidforsure.tools.lead.models.LeadItem;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.Optional;
 
 @Repository
 public interface LeadItemRepository extends JpaRepository<LeadItem, Long> {
 
     Page<LeadItem> findByIsDeletedFalseAndLeadLeadStatusAndLeadIsDeletedFalseOrderByCreatedDateDesc(LeadStatus leadStatus, Pageable pageable);
-    Optional<LeadItem> findByLeadItemIdAndIsDeletedFalse(Long leadItemId);
-}
 
+    Page<LeadItem> findByIsDeletedFalseOrderByCreatedDateDesc(Pageable pageable);
+
+    Optional<LeadItem> findByLeadItemIdAndIsDeletedFalse(Long leadItemId);
+
+    @Query("SELECT li FROM LeadItem li JOIN li.lead l " +
+           "WHERE li.isDeleted = false " +
+           "AND (li.matchingStopped = false OR li.matchingStopped IS NULL) " +
+           "AND l.leadStatus IN :statuses " +
+           "ORDER BY li.createdDate DESC")
+    Page<LeadItem> findMatchEligibleItems(@Param("statuses") Collection<LeadStatus> statuses, Pageable pageable);
+}

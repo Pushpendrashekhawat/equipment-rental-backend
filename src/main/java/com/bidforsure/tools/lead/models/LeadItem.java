@@ -1,5 +1,6 @@
 package com.bidforsure.tools.lead.models;
 
+import com.bidforsure.tools.lead.enums.GeoRing;
 import com.bidforsure.tools.lead.enums.ItemStatus;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.products.models.Product;
@@ -83,6 +84,27 @@ public class LeadItem implements Serializable {
 
     @Column
     private Boolean isDeleted = false;
+
+    /** Number of completed match/expand rounds (0 = never matched). */
+    @Column
+    private Integer matchRound = 0;
+
+    /** Farthest geographic ring opened for this lead item so far. */
+    @Column(length = 32)
+    @Enumerated(EnumType.STRING)
+    private GeoRing currentGeoRing;
+
+    /** Timestamp of the last match/expand batch. */
+    @Column
+    private LocalDateTime lastMatchedAt;
+
+    /** When true, brand/model preference is dropped for subsequent expands. */
+    @Column
+    private Boolean brandPreferenceRelaxed = false;
+
+    /** When true, auto-expansion stops (enough quotes or ops closed matching). */
+    @Column
+    private Boolean matchingStopped = false;
 
     @OneToMany(mappedBy = "leadItem", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<LeadItemMapping> equipmentMappings;
