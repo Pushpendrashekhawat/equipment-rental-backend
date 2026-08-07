@@ -13,6 +13,7 @@ import org.springframework.util.CollectionUtils;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -45,6 +46,19 @@ public class SupplierDataMapper {
     }
 
     public static SupplierEquipmentDTO mapToSupplierEquipmentDTO(SupplierEquipment equipment) {
+        SupplierEquipmentDTO dto = mapEquipmentCoreToDTO(equipment);
+        Set<ImageType> imageTypes = Optional.ofNullable(equipment.getImages()).orElse(Collections.emptyList()).stream()
+            .map(SupplierEquipmentImages::getImageType)
+            .collect(Collectors.toSet());
+        dto.setIsEquipmentDocumentsAdded(imageTypes.contains(ImageType.RC) || imageTypes.contains(ImageType.INSURANCE) || imageTypes.contains(ImageType.OTHER));
+        dto.setIsEquipmentImagesAdded(imageTypes.contains(ImageType.PRODUCT));
+        return dto;
+    }
+
+    /**
+     * Equipment fields without touching the images collection (avoids loading image_data LOBs).
+     */
+    public static SupplierEquipmentDTO mapEquipmentCoreToDTO(SupplierEquipment equipment) {
         SupplierEquipmentDTO dto = new SupplierEquipmentDTO();
         dto.setEquipmentId(equipment.getEquipmentId());
         dto.setManufacturingYear(equipment.getManufacturingYear());
@@ -76,9 +90,6 @@ public class SupplierDataMapper {
         if (equipment.getEquipmentStatus() != null) {
             dto.setEquipmentStatus(equipment.getEquipmentStatus().toString());
         }
-        Set<ImageType> imageTypes = Optional.ofNullable(equipment.getImages()).orElse(Collections.emptyList()).stream().map(SupplierEquipmentImages::getImageType).collect(Collectors.toSet());
-        dto.setIsEquipmentDocumentsAdded(imageTypes.contains(ImageType.RC) || imageTypes.contains(ImageType.INSURANCE) || imageTypes.contains(ImageType.OTHER));
-        dto.setIsEquipmentImagesAdded(imageTypes.contains(ImageType.PRODUCT));
         return dto;
     }
 
@@ -151,12 +162,79 @@ public class SupplierDataMapper {
             .panNumber(supplier.getPanNumber())
             .registeredAddress(supplier.getRegisteredAddress() != null ? supplier.getRegisteredAddress().getAddressLine() : "")
             .verificationStatus(supplier.getVerificationStatus())
+            .verificationNotes(supplier.getVerificationNotes())
             .profileCompletionPercentage(supplier.getProfileCompletionPercentage())
             .isActive(supplier.getIsActive())
             .currentStep(RegistrationStep.REGISTERED.equals(supplier.getCurrentStep()) ? null : supplier.getCurrentStep())
             .phoneNumber(supplier.getUser().getPhoneNumber())
             .email(supplier.getUser().getEmail())
             .fullName(supplier.getUser().getFullName())
+            .createdDate(supplier.getCreatedDate())
             .build();
+    }
+
+    public static SupplierResponseDTO mapAdminSupplierDetailToResponseDTO(Supplier supplier) {
+        SupplierResponseDTO dto = mapPartialSupplierToResponseDTO(supplier);
+        // Admin UI needs the real step even when REGISTERED (partial mapper nulls it for portal).
+        dto.setCurrentStep(supplier.getCurrentStep());
+        dto.setIsBusinessDetailsAdded(supplier.getBusinessName() != null && !supplier.getBusinessName().isBlank());
+
+        if (supplier.getSubcategories() != null && !supplier.getSubcategories().isEmpty()) {
+            dto.setSubcategoryList(supplier.getSubcategories().stream()
+                .map(subcategory -> SupplierSubCategoryDTO.builder()
+                    .id(subcategory.getId())
+                    .name(subcategory.getName())
+                    .build())
+                .collect(Collectors.toList()));
+        }
+
+        if (supplier.getBankDetails() != null) {
+            dto.setSupplierBankDetailsDTO(
+                SupplierBankDetailsMapper.mapSupplierBankDetailsToResponseDTO(supplier.getBankDetails())
+            );
+        }
+
+        // Equipment list + image flags are attached by the service via metadata queries (no LOBs).
+        if (!CollectionUtils.isEmpty(supplier.getEquipment())) {
+            List<SupplierEquipmentDTO> equipmentList = supplier.getEquipment().stream()
+                .filter(equipment -> !Boolean.TRUE.equals(equipment.getIsDeleted()))
+                .map(SupplierDataMapper::mapEquipmentCoreToDTO)
+                .toList();
+            dto.setEquipmentList(equipmentList);
+            dto.setIsEquipmentAdded(!equipmentList.isEmpty());
+        } else {
+            dto.setEquipmentList(Collections.emptyList());
+            dto.setIsEquipmentAdded(false);
+            dto.setIsEquipmentDocumentsAdded(false);
+            dto.setIsEquipmentImagesAdded(false);
+        }
+
+        return dto;
+    }
+
+    public static void applyImageMetadataToEquipment(
+        List<SupplierEquipmentDTO> equipmentList,
+        List<SupplierEquipmentImageMetaDTO> imageMetadata
+    ) {
+        if (CollectionUtils.isEmpty(equipmentList)) {
+            return;
+        }
+        Map<Long, List<SupplierEquipmentImageMetaDTO>> byEquipment = Optional.ofNullable(imageMetadata)
+            .orElse(Collections.emptyList())
+            .stream()
+            .collect(Collectors.groupingBy(SupplierEquipmentImageMetaDTO::getEquipmentId));
+
+        for (SupplierEquipmentDTO equipment : equipmentList) {
+            List<SupplierEquipmentImageMetaDTO> images =
+                byEquipment.getOrDefault(equipment.getEquipmentId(), Collections.emptyList());
+            equipment.setImages(images);
+            Set<ImageType> types = images.stream()
+                .map(SupplierEquipmentImageMetaDTO::getImageType)
+                .collect(Collectors.toSet());
+            equipment.setIsEquipmentDocumentsAdded(
+                types.contains(ImageType.RC) || types.contains(ImageType.INSURANCE) || types.contains(ImageType.OTHER)
+            );
+            equipment.setIsEquipmentImagesAdded(types.contains(ImageType.PRODUCT));
+        }
     }
 }
