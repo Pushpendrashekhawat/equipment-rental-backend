@@ -1,12 +1,12 @@
 package com.bidforsure.tools.supplier.dtos;
 
-import com.bidforsure.tools.categories.models.SubcategoryModel;
 import com.bidforsure.tools.supplier.enums.BusinessType;
 import com.bidforsure.tools.supplier.enums.RegistrationStep;
 import com.bidforsure.tools.supplier.enums.VerificationStatus;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Getter
@@ -25,6 +25,7 @@ public class SupplierResponseDTO {
     private String panNumber;
     private String registeredAddress;
     private VerificationStatus verificationStatus;
+    private String verificationNotes;
     private Integer profileCompletionPercentage;
     private Boolean isActive;
     private Boolean isBankDetailsAdded;
@@ -37,7 +38,9 @@ public class SupplierResponseDTO {
     private String email;
     private String fullName;
     private String token;
+    private LocalDateTime createdDate;
     private List<SupplierSubCategoryDTO> subcategoryList;
     private SupplierBankDetailsResponseDTO supplierBankDetailsDTO;
+    private List<SupplierEquipmentDTO> equipmentList;
 }
 
