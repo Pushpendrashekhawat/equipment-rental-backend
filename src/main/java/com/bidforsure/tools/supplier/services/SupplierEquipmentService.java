@@ -10,5 +10,11 @@ public interface SupplierEquipmentService {
     SupplierEquipmentDTO getEquipment(long equipmentId);
     List<SupplierEquipmentDTO> getSupplierEquipments(User user);
     void deleteEquipment(User user, long equipmentId);
+
+    /** Admin: approve equipment docs/images for matching eligibility. */
+    SupplierEquipmentDTO verifyEquipment(long equipmentId);
+
+    /** Admin: reject / un-verify equipment; optional reason notes. */
+    SupplierEquipmentDTO rejectEquipment(long equipmentId, String notes);
 }
 

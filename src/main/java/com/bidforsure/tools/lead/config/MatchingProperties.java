@@ -27,6 +27,14 @@ public class MatchingProperties {
     private boolean verifiedSuppliersOnly = true;
 
     /**
+     * When true, only equipment with isVerified=true participates in automated matching.
+     * Only relevant for suppliers that already pass the verified-supplier filter —
+     * unverified suppliers are excluded earlier when {@link #verifiedSuppliersOnly} is true.
+     * Default false until ops routinely verifies equipment units.
+     */
+    private boolean verifiedEquipmentOnly = false;
+
+    /**
      * When false, availability flags are soft preferences (ops reality: availability often stale).
      * When true, only isAvailable=true equipment is considered.
      */

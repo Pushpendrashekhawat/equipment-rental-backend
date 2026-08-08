@@ -80,6 +80,7 @@ public class SupplierDataMapper {
             dto.setPincode(address.getPincode());
         }
         dto.setIsVerified(equipment.getIsVerified());
+        dto.setVerificationNotes(equipment.getVerificationNotes());
         dto.setQuantity(equipment.getQuantity());
         dto.setBaseDailyRate(equipment.getBaseDailyRate());
         dto.setIsAvailable(equipment.getIsAvailable());

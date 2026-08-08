@@ -221,10 +221,12 @@ public class LeadSupplierMatchingService {
                 matchingProperties.isRequireLiveAvailability()
                     ? supplierEquipmentRepository.findEligibleEquipmentByTypeAndQuantity(
                     masterEq, minQty, requireMinQuantity,
-                    matchingProperties.isVerifiedSuppliersOnly(), VerificationStatus.VERIFIED)
+                    matchingProperties.isVerifiedSuppliersOnly(), VerificationStatus.VERIFIED,
+                    matchingProperties.isVerifiedEquipmentOnly())
                     : supplierEquipmentRepository.findEligibleEquipmentByTypeAndQuantitySoftAvailability(
                     masterEq, minQty, requireMinQuantity,
-                    matchingProperties.isVerifiedSuppliersOnly(), VerificationStatus.VERIFIED);
+                    matchingProperties.isVerifiedSuppliersOnly(), VerificationStatus.VERIFIED,
+                    matchingProperties.isVerifiedEquipmentOnly());
 
             for (SupplierEquipment se : equipmentList) {
                 Address supplierLoc = matchingGeoHelper.resolveSupplierLocation(

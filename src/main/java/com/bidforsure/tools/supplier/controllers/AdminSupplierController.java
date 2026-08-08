@@ -1,8 +1,10 @@
 package com.bidforsure.tools.supplier.controllers;
 
+import com.bidforsure.tools.supplier.dtos.SupplierEquipmentDTO;
 import com.bidforsure.tools.supplier.dtos.SupplierResponseDTO;
 import com.bidforsure.tools.supplier.enums.VerificationStatus;
 import com.bidforsure.tools.supplier.models.SupplierEquipmentImages;
+import com.bidforsure.tools.supplier.services.SupplierEquipmentService;
 import com.bidforsure.tools.supplier.services.SupplierService;
 import com.bidforsure.tools.utils.ResponseModel;
 import lombok.AllArgsConstructor;
@@ -23,6 +25,7 @@ import java.util.List;
 public class AdminSupplierController {
 
     private final SupplierService supplierService;
+    private final SupplierEquipmentService supplierEquipmentService;
 
     /**
      * List suppliers for admin verification inbox.
@@ -94,6 +97,39 @@ public class AdminSupplierController {
             return ResponseModel.success("Supplier marked as needs info", supplier);
         } catch (Exception e) {
             log.error("Admin needs-info failed: {}", e.getMessage());
+            return ResponseModel.error(e.getMessage());
+        }
+    }
+
+    /**
+     * Verify supplier equipment (docs/images reviewed).
+     * PUT /api/v1/supplier/admin/equipment/{equipmentId}/verify
+     */
+    @Secured("ROLE_ADMIN")
+    @PutMapping("/equipment/{equipmentId}/verify")
+    public ResponseEntity<?> verifyEquipment(@PathVariable long equipmentId) {
+        try {
+            SupplierEquipmentDTO equipment = supplierEquipmentService.verifyEquipment(equipmentId);
+            return ResponseModel.success("Equipment verified successfully", equipment);
+        } catch (Exception e) {
+            log.error("Admin equipment verify failed: {}", e.getMessage());
+            return ResponseModel.error(e.getMessage());
+        }
+    }
+
+    /**
+     * Reject / un-verify supplier equipment. Notes optional (recommended for ops clarity).
+     * PUT /api/v1/supplier/admin/equipment/{equipmentId}/reject?notes=...
+     */
+    @Secured("ROLE_ADMIN")
+    @PutMapping("/equipment/{equipmentId}/reject")
+    public ResponseEntity<?> rejectEquipment(@PathVariable long equipmentId,
+                                             @RequestParam(required = false) String notes) {
+        try {
+            SupplierEquipmentDTO equipment = supplierEquipmentService.rejectEquipment(equipmentId, notes);
+            return ResponseModel.success("Equipment rejected successfully", equipment);
+        } catch (Exception e) {
+            log.error("Admin equipment reject failed: {}", e.getMessage());
             return ResponseModel.error(e.getMessage());
         }
     }
