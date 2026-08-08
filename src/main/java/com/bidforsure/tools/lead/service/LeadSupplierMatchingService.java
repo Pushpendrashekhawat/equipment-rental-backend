@@ -24,6 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -231,18 +232,23 @@ public class LeadSupplierMatchingService {
                     se.getSupplier() != null ? se.getSupplier().getRegisteredAddress() : null);
                 GeoRing ring = matchingGeoHelper.classifyRing(jobsite, supplierLoc);
                 boolean brandMatch = matchesExactModelPreference(leadItem, masterEq);
+                boolean yearMatch = matchingGeoHelper.matchesYearPreference(
+                    leadItem.getPreferredYear(), se.getManufacturingYear());
                 int capacityScore = matchingGeoHelper.capacityClosenessScore(product, masterEq);
                 int availabilityBoost = Boolean.TRUE.equals(se.getIsAvailable()) ? 5 : 0;
                 int supplierQty = Optional.ofNullable(se.getQuantity()).orElse(0);
                 int quantityBoost = supplierQty >= minQty ? 40 : Math.min(supplierQty, 10);
                 int exactModelBoost = brandMatch ? 50 : 0;
+                int yearBoost = matchingGeoHelper.yearPreferenceBoost(
+                    leadItem.getPreferredYear(), se.getManufacturingYear());
                 int rankScore = (GeoRing.NATIONAL.ordinal() - ring.ordinal()) * 100
                     + exactModelBoost
+                    + yearBoost
                     + capacityScore
                     + availabilityBoost
                     + quantityBoost;
 
-                candidates.add(new RankedCandidate(se, ring, rankScore, brandMatch));
+                candidates.add(new RankedCandidate(se, ring, rankScore, brandMatch, yearMatch));
             }
         }
 
@@ -256,6 +262,7 @@ public class LeadSupplierMatchingService {
             .sorted(Comparator
                 .comparingInt((RankedCandidate c) -> c.geoRing().ordinal())
                 .thenComparing((RankedCandidate c) -> c.exactModelMatch() ? 0 : 1)
+                .thenComparing((RankedCandidate c) -> c.yearMatch() ? 0 : 1)
                 .thenComparing((RankedCandidate c) -> {
                     int qty = Optional.ofNullable(c.equipment().getQuantity()).orElse(0);
                     return qty >= minQty ? 0 : 1;
@@ -313,38 +320,32 @@ public class LeadSupplierMatchingService {
     }
 
     private boolean hasBrandPreference(LeadItem leadItem) {
-        if (leadItem.getPreferredModelBrand() != null && !leadItem.getPreferredModelBrand().isBlank()) {
+        if (StringUtils.hasText(leadItem.getPreferredBrand()) || StringUtils.hasText(leadItem.getPreferredModel())) {
             return true;
         }
         return leadItem.getMasterEquipment() != null;
     }
 
+    /**
+     * Round-1 exact preference:
+     * - Linked master equipment → ID equality
+     * - Else preferredBrand / preferredModel vs candidate master
+     * Year is ranking-only and never gates eligibility here.
+     */
     private boolean matchesExactModelPreference(LeadItem leadItem, MasterEquipment masterEq) {
         if (masterEq == null) {
             return false;
         }
         if (leadItem.getMasterEquipment() != null
-            && leadItem.getMasterEquipment().getId() != null
-            && leadItem.getMasterEquipment().getId().equals(masterEq.getId())) {
-            return true;
+            && leadItem.getMasterEquipment().getId() != null) {
+            return leadItem.getMasterEquipment().getId().equals(masterEq.getId());
         }
-        String preferred = leadItem.getPreferredModelBrand();
-        if (preferred == null || preferred.isBlank()) {
-            if (leadItem.getMasterEquipment() == null) {
-                return false;
-            }
-            String brand = leadItem.getMasterEquipment().getBrand() != null ? leadItem.getMasterEquipment().getBrand() : "";
-            String model = leadItem.getMasterEquipment().getModel() != null ? leadItem.getMasterEquipment().getModel() : "";
-            preferred = (brand + " " + model).trim();
-        }
-        if (preferred.isBlank()) {
-            return false;
-        }
-        return matchingGeoHelper.matchesBrandPreference(preferred, null, masterEq);
+        return matchingGeoHelper.matchesBrandPreference(
+            leadItem.getPreferredBrand(), leadItem.getPreferredModel(), masterEq);
     }
 
     private record RankedCandidate(SupplierEquipment equipment, GeoRing geoRing, int rankScore,
-                                   boolean exactModelMatch) {}
+                                   boolean exactModelMatch, boolean yearMatch) {}
 
     public record MatchResult(int mappedCount, int matchRound, GeoRing geoRing,
                               boolean brandRelaxed, String message) {

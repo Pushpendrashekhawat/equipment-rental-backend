@@ -42,7 +42,7 @@ public class LeadItem implements Serializable {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "master_equipment_id")
-    private MasterEquipment masterEquipment;
+    private MasterEquipment masterEquipment; // mapped when exact brand+model is requested
 
     @Column(nullable = false)
     @NotNull
@@ -72,11 +72,21 @@ public class LeadItem implements Serializable {
     @Column
     private Double estimatedTotalRate; // Offleet.com total estimated unit rate based on total duration
 
-    @Column
-    private String preferredModelYear;
+    /** Optional renter preference: brand (e.g. Hyundai). */
+    @Column(length = 120)
+    private String preferredBrand;
 
-    @Column
-    private String preferredModelBrand;
+    /** Optional renter preference: model (e.g. 210). */
+    @Column(length = 200)
+    private String preferredModel;
+
+    /**
+     * Optional renter preference for manufacturing year.
+     * Supports {@code 2020}, {@code 2020+}, or {@code 2018-2022}.
+     * Used for ranking only (never a hard match gate).
+     */
+    @Column(length = 32)
+    private String preferredYear;
 
     @Column
     @Enumerated(EnumType.STRING)

@@ -92,8 +92,9 @@ public class LeadDataMapper {
             .estimatedTotalRate(leadItem.getEstimatedTotalRate())
             .rentalUnit(leadItem.getRentalUnit() != null ? leadItem.getRentalUnit().toString() : null)
             .rentalUnitRate(leadItem.getRentalUnitRate())
-            .preferredModelBrand(leadItem.getPreferredModelBrand())
-            .preferredModelYear(leadItem.getPreferredModelYear())
+            .preferredBrand(leadItem.getPreferredBrand())
+            .preferredModel(leadItem.getPreferredModel())
+            .preferredYear(leadItem.getPreferredYear())
             .itemStatus(leadItem.getItemStatus())
             .createdAgo(buildCreatedAgo(leadItem.getCreatedDate()))
             .jobStartDate(DateTimeUtils.formatDate(leadItem.getRentalStartDate(), DateTimeUtils.DATE_FORMAT_1))
@@ -180,15 +181,10 @@ public class LeadDataMapper {
         item.setProduct(product);
         item.setMasterEquipment(masterEquipment);
         item.setQuantity(request.getQuantity());
-        // Exact model preference for matching (Hyundai 210 → prefer first, then capacity range from round 2)
-        if (masterEquipment != null) {
-            String brand = masterEquipment.getBrand() != null ? masterEquipment.getBrand().trim() : "";
-            String model = masterEquipment.getModel() != null ? masterEquipment.getModel().trim() : "";
-            String preferred = (brand + " " + model).trim();
-            if (!preferred.isEmpty()) {
-                item.setPreferredModelBrand(preferred);
-            }
-        }
+        item.setPreferredBrand(trimToNull(request.getPreferredBrand()));
+        item.setPreferredModel(trimToNull(request.getPreferredModel()));
+        item.setPreferredYear(trimToNull(request.getPreferredYear()));
+
         item.setRentalStartDate(LocalDate.parse(request.getRentalStartDate()));
         item.setRentalEndDate(LocalDate.parse(request.getRentalEndDate()));
         item.setRentalDays((int) ChronoUnit.DAYS.between(item.getRentalStartDate(), item.getRentalEndDate()) + 1);
@@ -210,6 +206,13 @@ public class LeadDataMapper {
             item.setEstimatedTotalRate(rentalAmount * item.getRentalDays());
         }
         return item;
+    }
+
+    private static String trimToNull(String value) {
+        if (StringUtils.isBlank(value)) {
+            return null;
+        }
+        return value.trim();
     }
 
     public static LeadPayment mapToLeadPaymentInitialValues(Lead savedLead, CreateLeadRequest request) {

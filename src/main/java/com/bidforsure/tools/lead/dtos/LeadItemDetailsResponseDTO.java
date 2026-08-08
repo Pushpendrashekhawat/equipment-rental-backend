@@ -45,8 +45,9 @@ public class LeadItemDetailsResponseDTO {
     private Double shiftHrs;
     private String rentalUnit;
     private Double rentalUnitRate;
-    private String preferredModelBrand;
-    private String preferredModelYear;
+    private String preferredBrand;
+    private String preferredModel;
+    private String preferredYear;
     // Lead Info
     private Long leadId;
     private String leadNumber;

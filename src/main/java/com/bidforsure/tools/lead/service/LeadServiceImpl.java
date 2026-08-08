@@ -14,6 +14,7 @@ import com.bidforsure.tools.lead.repositories.LeadItemMappingRepository;
 import com.bidforsure.tools.lead.repositories.LeadItemRepository;
 import com.bidforsure.tools.lead.repositories.LeadPaymentRepository;
 import com.bidforsure.tools.lead.repositories.LeadRepository;
+import com.bidforsure.tools.lead.service.matching.MatchingGeoHelper;
 import com.bidforsure.tools.payments.RazorpayService;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.products.models.Product;
@@ -37,6 +38,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -59,6 +61,7 @@ public class LeadServiceImpl implements LeadService {
     private final UserRepo userRepo;
     private final AddressRepository addressRepository;
     private final LeadSupplierMatchingService leadSupplierMatchingService;
+    private final MatchingGeoHelper matchingGeoHelper;
 
     @Override
     @Transactional(readOnly = true)
@@ -206,10 +209,7 @@ public class LeadServiceImpl implements LeadService {
         lead.setLeadStatus(LeadStatus.QUALIFIED);
         leadRepository.save(lead);
 
-        int totalMapped = 0;
-        int lastRound = 0;
-        GeoRing lastRing = null;
-        boolean brandRelaxed = false;
+        List<MatchItemResult> itemResults = new ArrayList<>();
         int skippedAlreadyMatched = 0;
         if (lead.getItems() != null) {
             for (LeadItem item : lead.getItems()) {
@@ -220,21 +220,26 @@ public class LeadServiceImpl implements LeadService {
                 // (avoids accidental round-2 brand/qty relax on repeated qualify clicks).
                 if (item.getMatchRound() != null && item.getMatchRound() > 0) {
                     skippedAlreadyMatched++;
-                    lastRound = Math.max(lastRound, item.getMatchRound());
-                    if (item.getCurrentGeoRing() != null) {
-                        lastRing = item.getCurrentGeoRing();
-                    }
-                    brandRelaxed = brandRelaxed || Boolean.TRUE.equals(item.getBrandPreferenceRelaxed());
+                    itemResults.add(MatchItemResult.builder()
+                        .leadItemId(item.getLeadItemId())
+                        .mappedCount(0)
+                        .matchRound(Optional.ofNullable(item.getMatchRound()).orElse(0))
+                        .geoRing(item.getCurrentGeoRing())
+                        .brandRelaxed(Boolean.TRUE.equals(item.getBrandPreferenceRelaxed()))
+                        .message("Already matched; use expand-match to widen search")
+                        .build());
                     continue;
                 }
                 LeadSupplierMatchingService.MatchResult result =
                     leadSupplierMatchingService.matchLeadItemSynchronously(item.getLeadItemId(), false);
-                totalMapped += result.mappedCount();
-                lastRound = Math.max(lastRound, result.matchRound());
-                if (result.geoRing() != null) {
-                    lastRing = result.geoRing();
-                }
-                brandRelaxed = brandRelaxed || result.brandRelaxed();
+                itemResults.add(MatchItemResult.builder()
+                    .leadItemId(item.getLeadItemId())
+                    .mappedCount(result.mappedCount())
+                    .matchRound(result.matchRound())
+                    .geoRing(result.geoRing())
+                    .brandRelaxed(result.brandRelaxed())
+                    .message(result.message())
+                    .build());
             }
         }
 
@@ -246,11 +251,8 @@ public class LeadServiceImpl implements LeadService {
         return MatchActionResponse.builder()
             .leadId(leadId)
             .leadStatus(LeadStatus.QUALIFIED.name())
-            .mappedCount(totalMapped)
-            .matchRound(lastRound)
-            .geoRing(lastRing)
-            .brandRelaxed(brandRelaxed)
             .message(message)
+            .items(itemResults)
             .build();
     }
 
@@ -261,13 +263,8 @@ public class LeadServiceImpl implements LeadService {
             .orElseThrow(() -> new NoSuchElementException("Lead Item Not Found with id: " + leadItemId));
         Lead lead = leadItem.getLead();
         if (lead.getLeadStatus() != LeadStatus.QUALIFIED && lead.getLeadStatus() != LeadStatus.UNDER_NEGOTIATION) {
-            // Allow ops expand by auto-qualifying if still NEW
-            if (lead.getLeadStatus() == LeadStatus.NEW) {
-                lead.setLeadStatus(LeadStatus.QUALIFIED);
-                leadRepository.save(lead);
-            } else {
-                throw new IllegalStateException("Lead must be QUALIFIED to expand matching");
-            }
+            throw new IllegalStateException(
+                "Lead must be QUALIFIED before expand-match (current status: " + lead.getLeadStatus() + ")");
         }
 
         LeadSupplierMatchingService.MatchResult result =
@@ -275,13 +272,16 @@ public class LeadServiceImpl implements LeadService {
 
         return MatchActionResponse.builder()
             .leadId(lead.getLeadId())
-            .leadItemId(leadItemId)
             .leadStatus(lead.getLeadStatus().name())
-            .mappedCount(result.mappedCount())
-            .matchRound(result.matchRound())
-            .geoRing(result.geoRing())
-            .brandRelaxed(result.brandRelaxed())
             .message(result.message() != null ? result.message() : "Search expanded")
+            .items(List.of(MatchItemResult.builder()
+                .leadItemId(leadItemId)
+                .mappedCount(result.mappedCount())
+                .matchRound(result.matchRound())
+                .geoRing(result.geoRing())
+                .brandRelaxed(result.brandRelaxed())
+                .message(result.message())
+                .build()))
             .build();
     }
 
@@ -305,9 +305,17 @@ public class LeadServiceImpl implements LeadService {
         if (existing.contains(equipment.getEquipmentId())) {
             return MatchActionResponse.builder()
                 .leadId(leadItem.getLead().getLeadId())
-                .leadItemId(leadItemId)
-                .mappedCount(0)
+                .leadStatus(leadItem.getLead().getLeadStatus() != null
+                    ? leadItem.getLead().getLeadStatus().name() : null)
                 .message("Supplier equipment already mapped to this lead item")
+                .items(List.of(MatchItemResult.builder()
+                    .leadItemId(leadItemId)
+                    .mappedCount(0)
+                    .matchRound(Optional.ofNullable(leadItem.getMatchRound()).orElse(0))
+                    .geoRing(leadItem.getCurrentGeoRing())
+                    .brandRelaxed(Boolean.TRUE.equals(leadItem.getBrandPreferenceRelaxed()))
+                    .message("Supplier equipment already mapped to this lead item")
+                    .build()))
                 .build();
         }
 
@@ -331,11 +339,17 @@ public class LeadServiceImpl implements LeadService {
 
         return MatchActionResponse.builder()
             .leadId(leadItem.getLead().getLeadId())
-            .leadItemId(leadItemId)
-            .mappedCount(1)
-            .matchRound(Optional.ofNullable(leadItem.getMatchRound()).orElse(0))
-            .geoRing(mapping.getGeoRing())
+            .leadStatus(leadItem.getLead().getLeadStatus() != null
+                ? leadItem.getLead().getLeadStatus().name() : null)
             .message("Supplier assigned by ops (automated match round unchanged)")
+            .items(List.of(MatchItemResult.builder()
+                .leadItemId(leadItemId)
+                .mappedCount(1)
+                .matchRound(Optional.ofNullable(leadItem.getMatchRound()).orElse(0))
+                .geoRing(mapping.getGeoRing())
+                .brandRelaxed(Boolean.TRUE.equals(leadItem.getBrandPreferenceRelaxed()))
+                .message("Supplier assigned by ops")
+                .build()))
             .build();
     }
 
@@ -369,11 +383,27 @@ public class LeadServiceImpl implements LeadService {
     private LeadItem createLeadItem(Lead lead, CreateLeadItemRequest request, CreateLeadRequest createLeadRequest) {
         Product product = productRepo.findById(request.getProductId())
             .orElseThrow(() -> new NoSuchElementException("Product not found"));
-        MasterEquipment masterEquipment = null;
-        if (request.getMasterEquipmentId() != null) {
-            masterEquipment = masterEquipmentRepository.findById(request.getMasterEquipmentId())
-                .orElseThrow(() -> new NoSuchElementException("Master equipment not found"));
-        }
+        MasterEquipment masterEquipment = resolveMasterEquipment(product, request);
         return LeadDataMapper.mapToLeadItem(lead, request, product, masterEquipment, createLeadRequest);
+    }
+
+    /**
+     * When preferredBrand/preferredModel uniquely match one master under the product,
+     * link it on LeadItem for round-1 ID matching. Preferences themselves stay as sent.
+     */
+    private MasterEquipment resolveMasterEquipment(Product product, CreateLeadItemRequest request) {
+        String preferredBrand = StringUtils.trimToNull(request.getPreferredBrand());
+        String preferredModel = StringUtils.trimToNull(request.getPreferredModel());
+        if (preferredBrand == null && preferredModel == null) {
+            return null;
+        }
+
+        List<MasterEquipment> matches = masterEquipmentRepository.findByProduct(product).stream()
+            .filter(me -> matchingGeoHelper.matchesBrandPreference(preferredBrand, preferredModel, me))
+            .toList();
+        if (matches.size() == 1) {
+            return matches.get(0);
+        }
+        return null;
     }
 }

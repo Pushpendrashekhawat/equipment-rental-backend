@@ -72,6 +72,30 @@ class MatchingGeoHelperTest {
         assertTrue(helper.borderStatesFor("Haryana").contains("delhi"));
     }
 
+    @Test
+    void matchesBrandAndModelIndependently() {
+        MasterEquipment me = master("Hyundai", "210", 20.0, CapacityUnit.TON);
+        assertTrue(helper.matchesBrandPreference("Hyundai", "210", me));
+        assertTrue(helper.matchesBrandPreference("hyundai", null, me));
+        assertTrue(helper.matchesBrandPreference(null, "210", me));
+        assertFalse(helper.matchesBrandPreference("Komatsu", "210", me));
+        assertFalse(helper.matchesBrandPreference("Hyundai", "320", me));
+    }
+
+    @Test
+    void matchesYearPreferenceFormats() {
+        assertTrue(helper.matchesYearPreference(null, 2015));
+        assertTrue(helper.matchesYearPreference("2020", 2020));
+        assertFalse(helper.matchesYearPreference("2020", 2019));
+        assertTrue(helper.matchesYearPreference("2020+", 2021));
+        assertFalse(helper.matchesYearPreference("2020+", 2019));
+        assertTrue(helper.matchesYearPreference("2018-2022", 2020));
+        assertFalse(helper.matchesYearPreference("2018-2022", 2017));
+        assertFalse(helper.matchesYearPreference("2020", null));
+        assertEquals(30, helper.yearPreferenceBoost("2020+", 2022));
+        assertEquals(0, helper.yearPreferenceBoost("2020+", 2015));
+    }
+
     private Address address(String city, String state, String pincode) {
         Address a = new Address();
         a.setAddressLine("x");

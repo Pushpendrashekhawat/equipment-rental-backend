@@ -17,9 +17,14 @@ Track deferred work from the matching rewrite review. Address these after the co
 - **WhatsApp blockers:** OTP-only Meta template today; need approved lead/match template + recipient rules.
 
 ### 3. Exact model preference field model
-- **Status:** Remind later
-- **Issue:** `preferredModelBrand` stores combined strings (e.g. `"Hyundai 210"`); fragile vs true brand/model fields.
-- **Next step:** Prefer `masterEquipmentId` equality + explicit `preferredBrand` / `preferredModel` fields.
+- **Status:** Done
+- **Done:** Item-level `preferredBrand` / `preferredModel` / `preferredYear` on create request + `LeadItem`
+  (separate columns; replaces old combined `preferred_model_brand`).
+  - `masterEquipmentId` removed from create request; backend may still set `LeadItem.masterEquipment`
+    when brand+model uniquely resolve under the product.
+  - Preferences are stored exactly as sent (not back-filled from master).
+  - Matcher: master ID or brand/model strings gate round 1; year is ranking-only.
+- **Open:** Wire checkout/admin UI to collect preference fields.
 
 ### 4. Manual assign ↔ automated match sync
 - **Status:** Partially done
@@ -42,8 +47,9 @@ Track deferred work from the matching rewrite review. Address these after the co
 - **Open:** Add DB `UNIQUE(lead_item_id, supplier_equipment_id)` (and/or distributed lock) for multi-replica deploys.
 
 ### 8. Qualify / expand eligibility polish
-- **Status:** Optional
-- Consider restricting auto-match to `QUALIFIED` only (drop `UNDER_NEGOTIATION` / auto-qualify on expand) if ops wants a stricter gate.
+- **Status:** Partially done
+- **Done:** Expand no longer auto-qualifies `NEW` — throws if lead is not QUALIFIED / UNDER_NEGOTIATION.
+- **Open (optional):** Restrict auto-match to `QUALIFIED` only (drop `UNDER_NEGOTIATION`) if ops wants a stricter gate.
 
 ---
 

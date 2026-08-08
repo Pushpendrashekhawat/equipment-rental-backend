@@ -145,17 +145,56 @@ public class MatchingGeoHelper {
         }
         String brand = masterEquipment.getBrand() == null ? "" : masterEquipment.getBrand().toLowerCase(Locale.ROOT);
         String model = masterEquipment.getModel() == null ? "" : masterEquipment.getModel().toLowerCase(Locale.ROOT);
-        String haystack = (brand + " " + model).trim();
 
-        if (StringUtils.hasText(preferredBrand) && StringUtils.hasText(preferredModel)) {
-            return brand.contains(preferredBrand.trim().toLowerCase(Locale.ROOT))
-                && model.contains(preferredModel.trim().toLowerCase(Locale.ROOT));
-        }
         if (StringUtils.hasText(preferredBrand)) {
-            String pref = preferredBrand.trim().toLowerCase(Locale.ROOT);
-            return haystack.contains(pref) || brand.contains(pref) || model.contains(pref);
+            String prefBrand = preferredBrand.trim().toLowerCase(Locale.ROOT);
+            if (!brand.contains(prefBrand) && !prefBrand.contains(brand)) {
+                return false;
+            }
         }
-        return model.contains(preferredModel.trim().toLowerCase(Locale.ROOT));
+        if (StringUtils.hasText(preferredModel)) {
+            String prefModel = preferredModel.trim().toLowerCase(Locale.ROOT);
+            if (!model.contains(prefModel) && !prefModel.contains(model)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Year preference formats: {@code 2020}, {@code 2020+}, {@code 2018-2022}.
+     * Returns true when preference is blank (no constraint).
+     */
+    public boolean matchesYearPreference(String preferredYear, Integer manufacturingYear) {
+        if (!StringUtils.hasText(preferredYear)) {
+            return true;
+        }
+        if (manufacturingYear == null) {
+            return false;
+        }
+        String raw = preferredYear.trim();
+        try {
+            if (raw.endsWith("+")) {
+                int minYear = Integer.parseInt(raw.substring(0, raw.length() - 1).trim());
+                return manufacturingYear >= minYear;
+            }
+            if (raw.contains("-")) {
+                String[] parts = raw.split("-", 2);
+                int minYear = Integer.parseInt(parts[0].trim());
+                int maxYear = Integer.parseInt(parts[1].trim());
+                return manufacturingYear >= minYear && manufacturingYear <= maxYear;
+            }
+            return manufacturingYear == Integer.parseInt(raw);
+        } catch (NumberFormatException ex) {
+            return false;
+        }
+    }
+
+    public int yearPreferenceBoost(String preferredYear, Integer manufacturingYear) {
+        if (!StringUtils.hasText(preferredYear)) {
+            return 0;
+        }
+        return matchesYearPreference(preferredYear, manufacturingYear) ? 30 : 0;
     }
 
     public int capacityClosenessScore(Product product, MasterEquipment masterEquipment) {
