@@ -140,7 +140,7 @@ public class LeadDataMapper {
         Lead lead = new Lead();
         lead.setUser(user);
         lead.setLeadNumber(LD + System.currentTimeMillis());
-        lead.setGstNumber(request.getGstPan());
+        lead.setGstNumber(request.getGst());
         lead.setProjectName(request.getProjectName());
         lead.setProjectType(request.getProjectType());
         lead.setShiftType(StringUtils.isBlank(request.getShiftType()) ? null : ShiftType.valueOf(request.getShiftType()));
@@ -227,7 +227,7 @@ public class LeadDataMapper {
 
     public static void mapToUser(User user, CreateLeadRequest request) {
         user.setEmail(request.getEmail());
-        user.setGst(request.getGstPan());
+        user.setGst(request.getGst());
         user.setFullName(request.getFirstName() + (StringUtils.isNotBlank(request.getLastName()) ? " " + request.getLastName() : StringUtils.EMPTY));
     }
 
