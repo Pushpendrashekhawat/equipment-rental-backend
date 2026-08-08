@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>New Supplier Quote</title>
+</head>
+<body style="font-family: Arial, sans-serif; background:#f5f5f5; padding:20px; color:#333;">
+
+<div style="max-width:640px; background:#ffffff; padding:24px; border-radius:8px; margin:auto;">
+
+    <h2 style="color:#14213D; margin-top:0;">New Supplier Quote Received</h2>
+    <p>A supplier has submitted a quotation on Offleet. Review details below.</p>
+
+    <h3 style="color:#14213D; border-bottom:1px solid #eee; padding-bottom:6px;">Lead</h3>
+    <table width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse;">
+        <tr>
+            <td width="40%"><strong>Lead Number</strong></td>
+            <td th:text="${leadNumber}">LD-...</td>
+        </tr>
+        <tr>
+            <td><strong>Lead Item ID</strong></td>
+            <td th:text="${leadItemId}">0</td>
+        </tr>
+        <tr>
+            <td><strong>Equipment / Product</strong></td>
+            <td th:text="${productName}">Product</td>
+        </tr>
+        <tr>
+            <td><strong>Requested Qty</strong></td>
+            <td th:text="${leadQuantity}">1</td>
+        </tr>
+        <tr>
+            <td><strong>Rental Period</strong></td>
+            <td>
+                <span th:text="${rentalStartDate}">Start</span>
+                to
+                <span th:text="${rentalEndDate}">End</span>
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Jobsite</strong></td>
+            <td th:text="${jobsiteLocation}">City, State</td>
+        </tr>
+        <tr>
+            <td><strong>Lead Status</strong></td>
+            <td th:text="${leadStatus}">QUALIFIED</td>
+        </tr>
+    </table>
+
+    <h3 style="color:#14213D; border-bottom:1px solid #eee; padding-bottom:6px; margin-top:24px;">Supplier</h3>
+    <table width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse;">
+        <tr>
+            <td width="40%"><strong>Supplier ID</strong></td>
+            <td th:text="${supplierId}">0</td>
+        </tr>
+        <tr>
+            <td><strong>Business Name</strong></td>
+            <td th:text="${supplierBusinessName}">Business</td>
+        </tr>
+        <tr>
+            <td><strong>Contact Name</strong></td>
+            <td th:text="${supplierContactName}">Name</td>
+        </tr>
+        <tr>
+            <td><strong>Phone</strong></td>
+            <td th:text="${supplierPhone}">Phone</td>
+        </tr>
+        <tr>
+            <td><strong>Email</strong></td>
+            <td th:text="${supplierEmail}">email@example.com</td>
+        </tr>
+        <tr>
+            <td><strong>GSTIN</strong></td>
+            <td th:text="${supplierGst}">—</td>
+        </tr>
+        <tr>
+            <td><strong>Verification</strong></td>
+            <td th:text="${supplierVerificationStatus}">VERIFIED</td>
+        </tr>
+    </table>
+
+    <h3 style="color:#14213D; border-bottom:1px solid #eee; padding-bottom:6px; margin-top:24px;">Quotation</h3>
+    <table width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse;">
+        <tr>
+            <td width="40%"><strong>Quote ID</strong></td>
+            <td th:text="${quoteId}">0</td>
+        </tr>
+        <tr>
+            <td><strong>Quoted Qty</strong></td>
+            <td th:text="${quotedQuantity}">1</td>
+        </tr>
+        <tr>
+            <td><strong>Unit Rate</strong></td>
+            <td>₹<span th:text="${unitRate}">0</span></td>
+        </tr>
+        <tr>
+            <td><strong>Line Subtotal</strong></td>
+            <td>₹<span th:text="${lineSubtotal}">0</span></td>
+        </tr>
+        <tr>
+            <td><strong>Line Total</strong></td>
+            <td>₹<span th:text="${lineTotal}">0</span></td>
+        </tr>
+        <tr>
+            <td><strong>Submitted At</strong></td>
+            <td th:text="${submittedAt}">—</td>
+        </tr>
+    </table>
+
+    <p style="margin-top:24px; color:#555;">
+        <strong>Next:</strong> Review the quote in admin and follow up with the supplier / renter as needed.
+        <!-- Admin supplier page deep-link to be added later -->
+    </p>
+
+</div>
+</body>
+</html>

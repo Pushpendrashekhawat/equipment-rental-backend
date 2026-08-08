@@ -1,14 +1,16 @@
 package com.bidforsure.tools.lead.service;
 
+import com.bidforsure.tools.lead.dtos.AdminLeadDetailsResponse;
+import com.bidforsure.tools.lead.dtos.AssignSupplierRequest;
 import com.bidforsure.tools.lead.dtos.CreateLeadRequest;
 import com.bidforsure.tools.lead.dtos.CreateLeadResponse;
 import com.bidforsure.tools.lead.dtos.LeadItemDetailsResponseDTO;
 import com.bidforsure.tools.lead.dtos.LeadListingResponseDTO;
+import com.bidforsure.tools.lead.dtos.MatchActionResponse;
 import com.bidforsure.tools.users.models.User;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import com.bidforsure.tools.lead.dtos.AdminLeadDetailsResponse;
 
 public interface LeadService {
     Page<LeadListingResponseDTO> getAllLeads(Pageable pageable);
@@ -22,4 +24,16 @@ public interface LeadService {
     CreateLeadResponse createLeadByAdmin(User principal, @Valid CreateLeadRequest request);
 
     Page<AdminLeadDetailsResponse> getAllAdminCreatedLeads(Pageable pageable);
+
+    /** Ops: mark lead QUALIFIED and kick off initial matching. */
+    MatchActionResponse qualifyLead(Long leadId);
+
+    /** Ops: force expand search for a lead item (hybrid rematch). */
+    MatchActionResponse expandMatch(Long leadItemId);
+
+    /** Ops: manually assign a supplier equipment (may be unverified). */
+    MatchActionResponse assignSupplier(Long leadItemId, AssignSupplierRequest request);
+
+    /** Called when a supplier quote is submitted — may stop auto-expand. */
+    void onSupplierQuoteSubmitted(Long leadItemId);
 }

@@ -1,28 +1,38 @@
 package com.bidforsure.tools.supplier.services;
 
+import com.bidforsure.tools.constant.AppConstant;
 import com.bidforsure.tools.exceptions.BadRequestException;
 import com.bidforsure.tools.lead.enums.BidStatus;
+import com.bidforsure.tools.lead.models.Lead;
 import com.bidforsure.tools.lead.models.LeadItem;
 import com.bidforsure.tools.lead.models.SupplierQuoteItem;
 import com.bidforsure.tools.lead.repositories.LeadItemRepository;
 import com.bidforsure.tools.lead.repositories.SupplierQuoteItemRepository;
+import com.bidforsure.tools.lead.service.LeadService;
+import com.bidforsure.tools.settings.models.Address;
+import com.bidforsure.tools.smsGateway.EmailService;
 import com.bidforsure.tools.supplier.dtos.SupplierQuoteRequest;
 import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.supplier.repositories.SupplierRepository;
 import com.bidforsure.tools.users.models.User;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 @AllArgsConstructor
 @Service
+@Slf4j
 public class SupplierQuoteServiceImpl implements SupplierQuoteService {
     private final SupplierQuoteItemRepository supplierQuoteItemRepository;
     private final LeadItemRepository leadItemRepository;
     private final SupplierRepository supplierRepository;
-
+    private final LeadService leadService;
+    private final EmailService emailService;
 
     @Transactional
     public void submitQuote(User user, SupplierQuoteRequest request) {
@@ -33,7 +43,7 @@ public class SupplierQuoteServiceImpl implements SupplierQuoteService {
         LeadItem leadItem = leadItemRepository.findById(request.getLeadItemId()).orElseThrow(() -> new BadRequestException("Lead item not found"));
         double subtotal = request.getQuantity() * request.getUnitRate();
         double discount = request.getDiscountOffered() != null ? request.getDiscountOffered() : 0;
-        double gst = 0; // Calculate if applicable
+        double gst = 0;
         double total = subtotal - discount + gst;
         SupplierQuoteItem quote = SupplierQuoteItem.builder()
             .leadItem(leadItem)
@@ -55,8 +65,85 @@ public class SupplierQuoteServiceImpl implements SupplierQuoteService {
             .additionalNotes(request.getAdditionalNotes())
             .expiryDate(request.getExpiryDate())
             .submittedDate(LocalDateTime.now())
-            .bidStatus(BidStatus.PENDING)
+            .bidStatus(BidStatus.QUOTED)
             .build();
-        supplierQuoteItemRepository.save(quote);
+        SupplierQuoteItem saved = supplierQuoteItemRepository.save(quote);
+        leadService.onSupplierQuoteSubmitted(leadItem.getLeadItemId());
+        notifyAdminOfQuote(saved, leadItem, supplier);
+    }
+
+    /**
+     * Best-effort admin email — quote submission must not fail if SMTP is down.
+     */
+    private void notifyAdminOfQuote(SupplierQuoteItem quote, LeadItem leadItem, Supplier supplier) {
+        try {
+            String adminTo = emailService.getAdminEmail();
+            if (adminTo == null || adminTo.isBlank() || "change-me".equalsIgnoreCase(adminTo.trim())) {
+                log.warn("Skipping admin quote email: app.mail.adminMail is not configured");
+                return;
+            }
+
+            Lead lead = leadItem.getLead();
+            User supplierUser = supplier.getUser();
+            Address jobsite = lead != null ? lead.getJobsiteAddress() : null;
+
+            String productName = leadItem.getProduct() != null && leadItem.getProduct().getName() != null
+                ? leadItem.getProduct().getName()
+                : AppConstant.DEFAULT_PRODUCT_NAME;
+            String jobsiteLocation = "—";
+            if (jobsite != null) {
+                String city = jobsite.getCity() != null ? jobsite.getCity() : "";
+                String state = jobsite.getState() != null ? jobsite.getState() : "";
+                String pin = jobsite.getPincode() != null ? jobsite.getPincode() : "";
+                jobsiteLocation = (city + ", " + state + " " + pin).trim().replaceAll("^,\\s*|\\s*,$", "");
+                if (jobsiteLocation.isBlank()) {
+                    jobsiteLocation = "—";
+                }
+            }
+
+            Map<String, Object> mailData = new HashMap<>();
+            mailData.put("leadNumber", lead != null ? lead.getLeadNumber() : "—");
+            mailData.put("leadItemId", leadItem.getLeadItemId());
+            mailData.put("productName", productName);
+            mailData.put("leadQuantity", leadItem.getQuantity());
+            mailData.put("rentalStartDate", leadItem.getRentalStartDate());
+            mailData.put("rentalEndDate", leadItem.getRentalEndDate());
+            mailData.put("jobsiteLocation", jobsiteLocation);
+            mailData.put("leadStatus", lead != null && lead.getLeadStatus() != null ? lead.getLeadStatus().name() : "—");
+
+            mailData.put("supplierId", supplier.getSupplierId());
+            mailData.put("supplierBusinessName", supplier.getBusinessName() != null ? supplier.getBusinessName() : "—");
+            mailData.put("supplierContactName", supplierUser != null && supplierUser.getFullName() != null ? supplierUser.getFullName() : "—");
+            mailData.put("supplierPhone", supplierUser != null && supplierUser.getPhoneNumber() != null ? supplierUser.getPhoneNumber() : "—");
+            mailData.put("supplierEmail", supplierUser != null && supplierUser.getEmail() != null ? supplierUser.getEmail() : "—");
+            mailData.put("supplierGst", supplier.getGstNumber() != null ? supplier.getGstNumber() : "—");
+            mailData.put("supplierVerificationStatus",
+                supplier.getVerificationStatus() != null ? supplier.getVerificationStatus().name() : "—");
+
+            mailData.put("quoteId", quote.getSupplierQuoteItemId());
+            mailData.put("quotedQuantity", quote.getQuantity());
+            mailData.put("unitRate", quote.getUnitRate());
+            mailData.put("lineSubtotal", quote.getLineSubtotal());
+            mailData.put("lineTotal", quote.getLineTotal());
+            mailData.put("submittedAt", quote.getSubmittedDate() != null ? quote.getSubmittedDate() : LocalDateTime.now());
+
+            String subject = AppConstant.NEW_SUPPLIER_QUOTE_SUBJECT
+                + (lead != null ? lead.getLeadNumber() : leadItem.getLeadItemId())
+                + " / "
+                + (supplier.getBusinessName() != null ? supplier.getBusinessName() : ("Supplier #" + supplier.getSupplierId()));
+
+            boolean sent = emailService.sendMail(
+                adminTo.trim(),
+                subject,
+                AppConstant.ADMIN_SUPPLIER_QUOTE_TEMPLATE,
+                mailData,
+                null
+            );
+            if (!sent) {
+                log.warn("Admin quote notification email failed for quoteId={}", quote.getSupplierQuoteItemId());
+            }
+        } catch (Exception e) {
+            log.error("Failed to notify admin of supplier quote {}: {}", quote.getSupplierQuoteItemId(), e.getMessage());
+        }
     }
 }

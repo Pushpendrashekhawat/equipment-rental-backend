@@ -20,6 +20,7 @@ public class EmailService {
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
 
+    @Getter
     @Value("${app.mail.adminMail}")
     private String adminEmail;
 

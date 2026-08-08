@@ -37,5 +37,48 @@ public interface SupplierEquipmentRepository extends JpaRepository<SupplierEquip
            "AND se.isDeleted = false " +
            "AND se.supplier.isActive = true")
     List<SupplierEquipment> findAvailableEquipmentByTypeAndQuantity(@Param("masterEquipment") MasterEquipment masterEquipment, @Param("minQuantity") Integer minQuantity);
+
+    /**
+     * Eligible equipment for matching with hard availability + optional verified-supplier filter.
+     * When {@code requireMinQuantity} is false, quantity is not hard-filtered (partial qty allowed).
+     */
+    @Query("SELECT se FROM SupplierEquipment se " +
+           "JOIN FETCH se.supplier s " +
+           "LEFT JOIN FETCH se.currentLocationAddress " +
+           "LEFT JOIN FETCH s.registeredAddress " +
+           "WHERE se.masterEquipment = :masterEquipment " +
+           "AND se.isDeleted = false " +
+           "AND se.isAvailable = true " +
+           "AND s.isActive = true " +
+           "AND s.isDeleted = false " +
+           "AND (:requireMinQuantity = false OR se.quantity >= :minQuantity) " +
+           "AND (:verifiedOnly = false OR s.verificationStatus = :verifiedStatus)")
+    List<SupplierEquipment> findEligibleEquipmentByTypeAndQuantity(
+        @Param("masterEquipment") MasterEquipment masterEquipment,
+        @Param("minQuantity") Integer minQuantity,
+        @Param("requireMinQuantity") boolean requireMinQuantity,
+        @Param("verifiedOnly") boolean verifiedOnly,
+        @Param("verifiedStatus") com.bidforsure.tools.supplier.enums.VerificationStatus verifiedStatus);
+
+    /**
+     * Eligible equipment for matching — availability is not hard-filtered (ops: often stale).
+     * When {@code requireMinQuantity} is false, quantity is not hard-filtered (partial qty allowed).
+     */
+    @Query("SELECT se FROM SupplierEquipment se " +
+           "JOIN FETCH se.supplier s " +
+           "LEFT JOIN FETCH se.currentLocationAddress " +
+           "LEFT JOIN FETCH s.registeredAddress " +
+           "WHERE se.masterEquipment = :masterEquipment " +
+           "AND se.isDeleted = false " +
+           "AND s.isActive = true " +
+           "AND s.isDeleted = false " +
+           "AND (:requireMinQuantity = false OR se.quantity >= :minQuantity) " +
+           "AND (:verifiedOnly = false OR s.verificationStatus = :verifiedStatus)")
+    List<SupplierEquipment> findEligibleEquipmentByTypeAndQuantitySoftAvailability(
+        @Param("masterEquipment") MasterEquipment masterEquipment,
+        @Param("minQuantity") Integer minQuantity,
+        @Param("requireMinQuantity") boolean requireMinQuantity,
+        @Param("verifiedOnly") boolean verifiedOnly,
+        @Param("verifiedStatus") com.bidforsure.tools.supplier.enums.VerificationStatus verifiedStatus);
 }
 

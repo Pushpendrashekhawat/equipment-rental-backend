@@ -101,16 +101,16 @@ public class Lead implements Serializable {
     private String contractType;
 
     @Column
-    private boolean foodIncluded;
+    private boolean foodIncluded = true;
 
     @Column
-    private boolean accommodationIncluded;
+    private boolean accommodationIncluded = true;
 
     @Column
-    private boolean operatorIncluded;
+    private boolean operatorIncluded = true;
 
     @Column
-    private boolean fuelIncluded;
+    private boolean fuelIncluded = true;
 
     @Column
     private boolean adminCreated = false;

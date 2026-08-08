@@ -83,3 +83,6 @@ build/
 *.log
 *.gz
 ._*
+
+# Cursor local agent rules/memory — never commit
+.cursor/

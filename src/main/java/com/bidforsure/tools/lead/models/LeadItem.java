@@ -1,5 +1,6 @@
 package com.bidforsure.tools.lead.models;
 
+import com.bidforsure.tools.lead.enums.GeoRing;
 import com.bidforsure.tools.lead.enums.ItemStatus;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.products.models.Product;
@@ -41,7 +42,7 @@ public class LeadItem implements Serializable {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "master_equipment_id")
-    private MasterEquipment masterEquipment;
+    private MasterEquipment masterEquipment; // mapped when exact brand+model is requested
 
     @Column(nullable = false)
     @NotNull
@@ -71,11 +72,21 @@ public class LeadItem implements Serializable {
     @Column
     private Double estimatedTotalRate; // Offleet.com total estimated unit rate based on total duration
 
-    @Column
-    private String preferredModelYear;
+    /** Optional renter preference: brand (e.g. Hyundai). */
+    @Column(length = 120)
+    private String preferredBrand;
 
-    @Column
-    private String preferredModelBrand;
+    /** Optional renter preference: model (e.g. 210). */
+    @Column(length = 200)
+    private String preferredModel;
+
+    /**
+     * Optional renter preference for manufacturing year.
+     * Supports {@code 2020}, {@code 2020+}, or {@code 2018-2022}.
+     * Used for ranking only (never a hard match gate).
+     */
+    @Column(length = 32)
+    private String preferredYear;
 
     @Column
     @Enumerated(EnumType.STRING)
@@ -83,6 +94,27 @@ public class LeadItem implements Serializable {
 
     @Column
     private Boolean isDeleted = false;
+
+    /** Number of completed match/expand rounds (0 = never matched). */
+    @Column
+    private Integer matchRound = 0;
+
+    /** Farthest geographic ring opened for this lead item so far. */
+    @Column(length = 32)
+    @Enumerated(EnumType.STRING)
+    private GeoRing currentGeoRing;
+
+    /** Timestamp of the last match/expand batch. */
+    @Column
+    private LocalDateTime lastMatchedAt;
+
+    /** When true, brand/model preference is dropped for subsequent expands. */
+    @Column
+    private Boolean brandPreferenceRelaxed = false;
+
+    /** When true, auto-expansion stops (enough quotes or ops closed matching). */
+    @Column
+    private Boolean matchingStopped = false;
 
     @OneToMany(mappedBy = "leadItem", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<LeadItemMapping> equipmentMappings;

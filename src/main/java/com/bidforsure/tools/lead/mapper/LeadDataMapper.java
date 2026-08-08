@@ -92,8 +92,9 @@ public class LeadDataMapper {
             .estimatedTotalRate(leadItem.getEstimatedTotalRate())
             .rentalUnit(leadItem.getRentalUnit() != null ? leadItem.getRentalUnit().toString() : null)
             .rentalUnitRate(leadItem.getRentalUnitRate())
-            .preferredModelBrand(leadItem.getPreferredModelBrand())
-            .preferredModelYear(leadItem.getPreferredModelYear())
+            .preferredBrand(leadItem.getPreferredBrand())
+            .preferredModel(leadItem.getPreferredModel())
+            .preferredYear(leadItem.getPreferredYear())
             .itemStatus(leadItem.getItemStatus())
             .createdAgo(buildCreatedAgo(leadItem.getCreatedDate()))
             .jobStartDate(DateTimeUtils.formatDate(leadItem.getRentalStartDate(), DateTimeUtils.DATE_FORMAT_1))
@@ -139,7 +140,7 @@ public class LeadDataMapper {
         Lead lead = new Lead();
         lead.setUser(user);
         lead.setLeadNumber(LD + System.currentTimeMillis());
-        lead.setGstNumber(request.getGstPan());
+        lead.setGstNumber(request.getGst());
         lead.setProjectName(request.getProjectName());
         lead.setProjectType(request.getProjectType());
         lead.setShiftType(StringUtils.isBlank(request.getShiftType()) ? null : ShiftType.valueOf(request.getShiftType()));
@@ -180,6 +181,10 @@ public class LeadDataMapper {
         item.setProduct(product);
         item.setMasterEquipment(masterEquipment);
         item.setQuantity(request.getQuantity());
+        item.setPreferredBrand(trimToNull(request.getPreferredBrand()));
+        item.setPreferredModel(trimToNull(request.getPreferredModel()));
+        item.setPreferredYear(trimToNull(request.getPreferredYear()));
+
         item.setRentalStartDate(LocalDate.parse(request.getRentalStartDate()));
         item.setRentalEndDate(LocalDate.parse(request.getRentalEndDate()));
         item.setRentalDays((int) ChronoUnit.DAYS.between(item.getRentalStartDate(), item.getRentalEndDate()) + 1);
@@ -203,6 +208,13 @@ public class LeadDataMapper {
         return item;
     }
 
+    private static String trimToNull(String value) {
+        if (StringUtils.isBlank(value)) {
+            return null;
+        }
+        return value.trim();
+    }
+
     public static LeadPayment mapToLeadPaymentInitialValues(Lead savedLead, CreateLeadRequest request) {
         LeadPayment leadPayment = new LeadPayment();
         leadPayment.setLead(savedLead);
@@ -215,7 +227,7 @@ public class LeadDataMapper {
 
     public static void mapToUser(User user, CreateLeadRequest request) {
         user.setEmail(request.getEmail());
-        user.setGst(request.getGstPan());
+        user.setGst(request.getGst());
         user.setFullName(request.getFirstName() + (StringUtils.isNotBlank(request.getLastName()) ? " " + request.getLastName() : StringUtils.EMPTY));
     }
 
