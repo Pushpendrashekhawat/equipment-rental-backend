@@ -11,10 +11,13 @@ import com.bidforsure.tools.settings.models.AppConfig;
 import com.bidforsure.tools.settings.repositories.AppConfigRepo;
 import com.bidforsure.tools.supplier.dtos.*;
 import com.bidforsure.tools.supplier.enums.BusinessType;
+import com.bidforsure.tools.supplier.enums.ImageType;
 import com.bidforsure.tools.supplier.enums.RegistrationStep;
 import com.bidforsure.tools.supplier.enums.VerificationStatus;
 import com.bidforsure.tools.supplier.mapper.SupplierDataMapper;
 import com.bidforsure.tools.supplier.models.Supplier;
+import com.bidforsure.tools.supplier.models.SupplierEquipmentImages;
+import com.bidforsure.tools.supplier.repositories.SupplierEquipmentImagesRepository;
 import com.bidforsure.tools.supplier.repositories.SupplierRepository;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.repositories.UserRepo;
@@ -24,6 +27,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.server.ResponseStatusException;
 import com.bidforsure.tools.supplier.dtos.GstApiResponse;
 import com.bidforsure.tools.supplier.dtos.GstData;
@@ -44,6 +48,7 @@ public class SupplierServiceImpl implements SupplierService {
     private final SubcategoryRepo subcategoryRepo;
     private final GstVerificationService gstVerificationService;
     private final AppConfigRepo appConfigRepo;
+    private final SupplierEquipmentImagesRepository supplierEquipmentImagesRepository;
 
     @Override
     @Transactional
@@ -164,12 +169,49 @@ public class SupplierServiceImpl implements SupplierService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<SupplierResponseDTO> getAllSuppliers() {
-        log.info("Fetching all suppliers");
-        return supplierRepository.findAll()
-            .stream()
+        return getAllSuppliers(null);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SupplierResponseDTO> getAllSuppliers(VerificationStatus status) {
+        log.info("Fetching suppliers for admin, status filter: {}", status);
+        List<Supplier> suppliers = status == null
+            ? supplierRepository.findByIsDeletedFalseOrderByCreatedDateDesc()
+            : supplierRepository.findByVerificationStatusAndIsDeletedFalseOrderByCreatedDateDesc(status);
+        return suppliers.stream()
             .map(SupplierDataMapper::mapPartialSupplierToResponseDTO)
             .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public SupplierResponseDTO getSupplierAdminDetails(long supplierId) {
+        log.info("Fetching admin supplier details: {}", supplierId);
+        Supplier supplier = findActiveSupplier(supplierId);
+        SupplierResponseDTO dto = SupplierDataMapper.mapAdminSupplierDetailToResponseDTO(supplier);
+        if (!CollectionUtils.isEmpty(dto.getEquipmentList())) {
+            List<Long> equipmentIds = dto.getEquipmentList().stream()
+                .map(SupplierEquipmentDTO::getEquipmentId)
+                .toList();
+            List<SupplierEquipmentImageMetaDTO> metadata =
+                supplierEquipmentImagesRepository.findMetadataByEquipmentIdIn(equipmentIds);
+            SupplierDataMapper.applyImageMetadataToEquipment(dto.getEquipmentList(), metadata);
+            dto.setIsEquipmentDocumentsAdded(dto.getEquipmentList().stream()
+                .anyMatch(e -> Boolean.TRUE.equals(e.getIsEquipmentDocumentsAdded())));
+            dto.setIsEquipmentImagesAdded(dto.getEquipmentList().stream()
+                .anyMatch(e -> Boolean.TRUE.equals(e.getIsEquipmentImagesAdded())));
+        }
+        return dto;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public SupplierEquipmentImages getEquipmentImageById(long imageId) {
+        return supplierEquipmentImagesRepository.findByImageIdAndIsDeletedFalse(imageId)
+            .orElseThrow(() -> new RuntimeException("Image not found"));
     }
 
     @Override
@@ -203,30 +245,81 @@ public class SupplierServiceImpl implements SupplierService {
 
     @Override
     @Transactional
-    public Supplier verifySupplier(long supplierId) {
+    public SupplierResponseDTO verifySupplier(long supplierId) {
         log.info("Verifying supplier: {}", supplierId);
 
-        Supplier supplier = supplierRepository.findById(supplierId)
-            .orElseThrow(() -> new RuntimeException("Supplier not found"));
+        Supplier supplier = findActiveSupplier(supplierId);
+        validateReadyForVerification(supplier);
 
         supplier.setVerificationStatus(VerificationStatus.VERIFIED);
+        supplier.setIsActive(true);
+        supplier.setVerificationNotes(null);
 
-        return supplierRepository.save(supplier);
+        Supplier saved = supplierRepository.save(supplier);
+        return getSupplierAdminDetails(saved.getSupplierId());
     }
 
     @Override
     @Transactional
-    public Supplier rejectSupplier(long supplierId, String notes) {
+    public SupplierResponseDTO rejectSupplier(long supplierId, String notes) {
         log.info("Rejecting supplier: {} with notes: {}", supplierId, notes);
 
-        Supplier supplier = supplierRepository.findById(supplierId)
-            .orElseThrow(() -> new RuntimeException("Supplier not found"));
+        Supplier supplier = findActiveSupplier(supplierId);
 
         supplier.setVerificationStatus(VerificationStatus.REJECTED);
         supplier.setVerificationNotes(notes);
         supplier.setIsActive(false);
 
-        return supplierRepository.save(supplier);
+        Supplier saved = supplierRepository.save(supplier);
+        return getSupplierAdminDetails(saved.getSupplierId());
+    }
+
+    @Override
+    @Transactional
+    public SupplierResponseDTO requestMoreInfo(long supplierId, String notes) {
+        log.info("Requesting more info from supplier: {}", supplierId);
+        if (notes == null || notes.isBlank()) {
+            throw new RuntimeException("Notes are required when requesting more information");
+        }
+
+        Supplier supplier = findActiveSupplier(supplierId);
+        if (VerificationStatus.VERIFIED.equals(supplier.getVerificationStatus())) {
+            throw new RuntimeException("Verified suppliers cannot be moved to needs-info; reject or leave verified");
+        }
+
+        supplier.setVerificationStatus(VerificationStatus.NEEDS_INFO);
+        supplier.setVerificationNotes(notes.trim());
+        // Keep portal accessible so the supplier can upload what was requested.
+        supplier.setIsActive(true);
+
+        Supplier saved = supplierRepository.save(supplier);
+        return getSupplierAdminDetails(saved.getSupplierId());
+    }
+
+    private Supplier findActiveSupplier(long supplierId) {
+        Supplier supplier = supplierRepository.findById(supplierId)
+            .orElseThrow(() -> new RuntimeException("Supplier not found"));
+        if (Boolean.TRUE.equals(supplier.getIsDeleted())) {
+            throw new RuntimeException("Supplier not found");
+        }
+        return supplier;
+    }
+
+    private void validateReadyForVerification(Supplier supplier) {
+        if (supplier.getGstNumber() == null || supplier.getGstNumber().isBlank()
+            || !Boolean.TRUE.equals(supplier.getGstVerified())) {
+            throw new RuntimeException("Cannot verify supplier without a verified GST");
+        }
+        if (CollectionUtils.isEmpty(supplier.getSubcategories())) {
+            throw new RuntimeException("Cannot verify supplier without equipment categories");
+        }
+        boolean hasDocuments = supplierEquipmentImagesRepository.existsDocumentsForSupplier(
+            supplier.getSupplierId(),
+            List.of(ImageType.RC, ImageType.INSURANCE, ImageType.OTHER)
+        );
+        if (!hasDocuments) {
+            throw new RuntimeException("Cannot verify supplier without at least one equipment document (RC, insurance, or other)");
+        }
     }
 
     @Override

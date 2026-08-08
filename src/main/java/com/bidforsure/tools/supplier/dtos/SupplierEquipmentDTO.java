@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -45,4 +47,6 @@ public class SupplierEquipmentDTO {
     private Boolean isVerified;
     private Boolean isEquipmentDocumentsAdded;
     private Boolean isEquipmentImagesAdded;
+    /** Admin detail: image metadata only (no binary). Fetch bytes via admin image endpoint. */
+    private List<SupplierEquipmentImageMetaDTO> images;
 }

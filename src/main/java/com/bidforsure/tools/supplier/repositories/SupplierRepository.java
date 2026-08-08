@@ -19,5 +19,9 @@ public interface SupplierRepository extends JpaRepository<Supplier, Long> {
     List<Supplier> findByCurrentStep(RegistrationStep step);
 
     Optional<Supplier> findByUserAndSupplierId(User user, long supplierId);
+
+    List<Supplier> findByIsDeletedFalseOrderByCreatedDateDesc();
+
+    List<Supplier> findByVerificationStatusAndIsDeletedFalseOrderByCreatedDateDesc(VerificationStatus status);
 }
 

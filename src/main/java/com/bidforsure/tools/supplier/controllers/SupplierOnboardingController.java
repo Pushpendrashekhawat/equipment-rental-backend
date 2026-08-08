@@ -1,7 +1,6 @@
 package com.bidforsure.tools.supplier.controllers;
 
 import com.bidforsure.tools.supplier.dtos.*;
-import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.supplier.services.SupplierService;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.utils.ResponseModel;
@@ -114,6 +113,7 @@ public class SupplierOnboardingController {
      * Delete Supplier (Soft Delete)
      * DELETE /api/v1/supplier/1
      */
+    @Secured("ROLE_ADMIN")
     @DeleteMapping("/{supplierId}")
     public ResponseEntity<?> deleteSupplier(@PathVariable long supplierId) {
         try {
@@ -129,10 +129,11 @@ public class SupplierOnboardingController {
      * Verify Supplier (Admin)
      * PUT /api/v1/supplier/1/verify
      */
+    @Secured("ROLE_ADMIN")
     @PutMapping("/{supplierId}/verify")
     public ResponseEntity<?> verifySupplier(@PathVariable long supplierId) {
         try {
-            Supplier supplier = supplierService.verifySupplier(supplierId);
+            SupplierResponseDTO supplier = supplierService.verifySupplier(supplierId);
             return ResponseModel.success("Supplier verified successfully", supplier);
         } catch (Exception e) {
             log.error("Supplier verification failed: {}", e.getMessage());
@@ -144,10 +145,11 @@ public class SupplierOnboardingController {
      * Reject Supplier (Admin)
      * PUT /api/v1/supplier/1/reject
      */
+    @Secured("ROLE_ADMIN")
     @PutMapping("/{supplierId}/reject")
     public ResponseEntity<?> rejectSupplier(@PathVariable long supplierId, @RequestParam(required = false) String notes) {
         try {
-            Supplier supplier = supplierService.rejectSupplier(supplierId, notes != null ? notes : "");
+            SupplierResponseDTO supplier = supplierService.rejectSupplier(supplierId, notes != null ? notes : "");
             return ResponseModel.success("Supplier rejected successfully", supplier);
         } catch (Exception e) {
             log.error("Supplier rejection failed: {}", e.getMessage());
