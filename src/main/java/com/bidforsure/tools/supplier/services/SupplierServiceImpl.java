@@ -109,32 +109,23 @@ public class SupplierServiceImpl implements SupplierService {
         } else {
             // Call GSTINCheck API
             log.info("Verifying GST for supplier: {}", supplier.getSupplierId());
-            GstApiResponse gstResponse = gstVerificationService.verifyGst(gstNumber);
-            GstData data = gstResponse.getData();
+            GstinVerifyResponse gstResponse = gstVerificationService.verifyGstV1(gstNumber);
             supplier.setGstNumber(gstNumber);
             supplier.setGstVerified(true);
-            // Auto-populate business name
-            String businessName = (data.getTradeName() != null && !data.getTradeName().isBlank())
-                ? data.getTradeName()
-                : data.getLegalName();
-            supplier.setBusinessName(businessName);
-            // Auto-populate PAN from GSTIN (characters 3–12)
+            supplier.setBusinessName(gstResponse.getLegalNameOfBusiness());
             supplier.setPanNumber(gstNumber.substring(2, 12));
-            // Auto-populate business type
-            if (data.getConstitutionOfBusiness() != null) {
-                supplier.setBusinessType(mapToBusinessType(data.getConstitutionOfBusiness()));
+            if (gstResponse.getConstitutionOfBusiness() != null) {
+                supplier.setBusinessType(mapToBusinessType(gstResponse.getConstitutionOfBusiness()));
             }
-            // Auto-populate registered address
-            if (data.getPrincipalAddress() != null) {
+            if (gstResponse.getPrincipalPlaceSplitAddress() != null) {
                 Address registeredAddress = new Address();
-                registeredAddress.setAddressLine(data.getPrincipalAddress().getFullAddress());
-                if (data.getPrincipalAddress().getAddr() != null) {
-                    AddressDetail addr = data.getPrincipalAddress().getAddr();
-                    registeredAddress.setCity(addr.getDistrict());
-                    registeredAddress.setState(addr.getState());
-                    registeredAddress.setPincode(addr.getPincode());
-                }
+                registeredAddress.setAddressLine(gstResponse.getPrincipalPlaceAddress());
+                registeredAddress.setCity(gstResponse.getPrincipalPlaceSplitAddress().getDistrict());
+                registeredAddress.setState(gstResponse.getPrincipalPlaceSplitAddress().getState());
+                registeredAddress.setPincode(gstResponse.getPrincipalPlaceSplitAddress().getPincode());
+                registeredAddress.setDistrict(gstResponse.getPrincipalPlaceSplitAddress().getDistrict());
                 registeredAddress.setAddressType(AddressType.REGISTERED);
+                registeredAddress.setLocationName(gstResponse.getPrincipalPlaceSplitAddress().getLocation());
                 supplier.setRegisteredAddress(registeredAddress);
             }
         }
