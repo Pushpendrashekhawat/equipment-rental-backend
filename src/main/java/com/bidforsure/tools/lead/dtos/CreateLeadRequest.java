@@ -42,6 +42,8 @@ public class CreateLeadRequest {
     private Double rentalCharge;
     private String rentalUnit;
     private String leadTitle;
+    private String leadDescription;
+    private String remarks;
     private boolean gstIncluded;
     private String leadSource;
     private Double totalGst;

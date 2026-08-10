@@ -24,7 +24,7 @@ Admin create (`POST /api/v1/lead/admin/create`) already auto-`QUALIFIED` and run
 | City / State / Street | `jobsiteAddress.city` / `state` / `addressLine` | Required with pincode |
 | Payment Due Days | `paymentTermDays` | Numeric days |
 | Advance checkbox / months | `isAdvanceIncluded` / `advanceRentMonths` | Optional |
-| Lead Title / Source / Contact | `leadTitle` / `leadSource` / name / mobile / email | Contact required for renter user |
+| Lead Title / Description / Remarks / Source / Contact | `leadTitle` / `leadDescription` / `remarks` / `leadSource` / name / mobile / email | Contact required for renter user |
 
 ### CRM fields not used by matching (safe to ignore for v1)
 

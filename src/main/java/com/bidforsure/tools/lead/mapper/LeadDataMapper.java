@@ -194,6 +194,8 @@ public class LeadDataMapper {
         lead.setEstimatedTotalGst(request.getTotalGst());
         lead.setEstimatedSubTotal(request.getSubTotal());
         lead.setLeadTitle(request.getLeadTitle());
+        lead.setLeadDescription(trimToNull(request.getLeadDescription()));
+        lead.setRemarks(trimToNull(request.getRemarks()));
         lead.setLeadSource(request.getLeadSource());
         lead.setEstimatedTotalAmount(request.getTotalAmountPay());
         lead.setBookingAmount(request.getPartialAmount());
@@ -232,7 +234,8 @@ public class LeadDataMapper {
         item.setRentalStartDate(LocalDate.parse(request.getRentalStartDate()));
         item.setRentalEndDate(LocalDate.parse(request.getRentalEndDate()));
         item.setRentalDays((int) ChronoUnit.DAYS.between(item.getRentalStartDate(), item.getRentalEndDate()) + 1);
-        item.setRentalUnit(createLeadRequest.getRentalUnit() != null ? RentalUnit.valueOf(createLeadRequest.getRentalUnit()) : null);
+        item.setRentalUnit(StringUtils.isNotBlank(createLeadRequest.getRentalUnit())
+            ? RentalUnit.valueOf(createLeadRequest.getRentalUnit()) : null);
         item.setRentalUnitRate(createLeadRequest.getRentalCharge());
         if (request.getEstimatedUnitRate() != null && request.getEstimatedTotalRate() != null) {
             item.setEstimatedUnitRate(request.getEstimatedUnitRate());
@@ -328,6 +331,8 @@ public class LeadDataMapper {
             .jobStartDate(leadItem != null ? DateTimeUtils.formatDate(leadItem.getRentalStartDate(), DateTimeUtils.DATE_FORMAT_2) : null)
             .jobEndDate(leadItem != null ? DateTimeUtils.formatDate(leadItem.getRentalEndDate(), DateTimeUtils.DATE_FORMAT_2) : null)
             .leadTitle(lead.getLeadTitle())
+            .leadDescription(lead.getLeadDescription())
+            .remarks(lead.getRemarks())
             .leadSource(lead.getLeadSource())
             .rentalCharge(leadItem != null ? leadItem.getRentalUnitRate() : null)
             .rentalUnit(leadItem != null && leadItem.getRentalUnit() != null ? leadItem.getRentalUnit().toString() : null)

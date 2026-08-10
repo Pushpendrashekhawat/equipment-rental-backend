@@ -34,5 +34,7 @@ public class AdminLeadDetailsResponse {
     private Double rentalCharge;
     private String rentalUnit;
     private String leadTitle;
+    private String leadDescription;
+    private String remarks;
     private String leadSource;
 }

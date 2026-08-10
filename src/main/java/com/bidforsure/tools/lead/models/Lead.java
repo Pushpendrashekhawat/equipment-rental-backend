@@ -45,8 +45,11 @@ public class Lead implements Serializable {
     @Column(length = 100)
     private String leadTitle;
 
-    @Column(length = 100)
+    @Column(columnDefinition = "TEXT")
     private String leadDescription;
+
+    @Column(columnDefinition = "TEXT")
+    private String remarks;
 
     @Column(length = 100)
     private String leadSource; // e.g., Website, Referral, Advertisement
