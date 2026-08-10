@@ -54,9 +54,9 @@ public class SupplierServiceImpl implements SupplierService {
     @Transactional
     public SupplierResponseDTO validateOtpAndCreateOrUpdateSupplier(VerifyOtpRequest request) {
         User user = userRepo.findByPhoneNumber(request.getPhoneNumber()).orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND,
-                "No User Found with phone number: " + request.getPhoneNumber()
-            ));
+            HttpStatus.NOT_FOUND,
+            "No User Found with phone number: " + request.getPhoneNumber()
+        ));
         if(!userService.isvalidOtp(user, request.getOtp())) {
             throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
@@ -109,23 +109,32 @@ public class SupplierServiceImpl implements SupplierService {
         } else {
             // Call GSTINCheck API
             log.info("Verifying GST for supplier: {}", supplier.getSupplierId());
-            GstinVerifyResponse gstResponse = gstVerificationService.verifyGstV1(gstNumber);
+            GstApiResponse gstResponse = gstVerificationService.verifyGst(gstNumber);
+            GstData data = gstResponse.getData();
             supplier.setGstNumber(gstNumber);
             supplier.setGstVerified(true);
-            supplier.setBusinessName(gstResponse.getLegalNameOfBusiness());
+            // Auto-populate business name
+            String businessName = (data.getTradeName() != null && !data.getTradeName().isBlank())
+                ? data.getTradeName()
+                : data.getLegalName();
+            supplier.setBusinessName(businessName);
+            // Auto-populate PAN from GSTIN (characters 3–12)
             supplier.setPanNumber(gstNumber.substring(2, 12));
-            if (gstResponse.getConstitutionOfBusiness() != null) {
-                supplier.setBusinessType(mapToBusinessType(gstResponse.getConstitutionOfBusiness()));
+            // Auto-populate business type
+            if (data.getConstitutionOfBusiness() != null) {
+                supplier.setBusinessType(mapToBusinessType(data.getConstitutionOfBusiness()));
             }
-            if (gstResponse.getPrincipalPlaceSplitAddress() != null) {
+            // Auto-populate registered address
+            if (data.getPrincipalAddress() != null) {
                 Address registeredAddress = new Address();
-                registeredAddress.setAddressLine(gstResponse.getPrincipalPlaceAddress());
-                registeredAddress.setCity(gstResponse.getPrincipalPlaceSplitAddress().getDistrict());
-                registeredAddress.setState(gstResponse.getPrincipalPlaceSplitAddress().getState());
-                registeredAddress.setPincode(gstResponse.getPrincipalPlaceSplitAddress().getPincode());
-                registeredAddress.setDistrict(gstResponse.getPrincipalPlaceSplitAddress().getDistrict());
+                registeredAddress.setAddressLine(data.getPrincipalAddress().getFullAddress());
+                if (data.getPrincipalAddress().getAddr() != null) {
+                    AddressDetail addr = data.getPrincipalAddress().getAddr();
+                    registeredAddress.setCity(addr.getDistrict());
+                    registeredAddress.setState(addr.getState());
+                    registeredAddress.setPincode(addr.getPincode());
+                }
                 registeredAddress.setAddressType(AddressType.REGISTERED);
-                registeredAddress.setLocationName(gstResponse.getPrincipalPlaceSplitAddress().getLocation());
                 supplier.setRegisteredAddress(registeredAddress);
             }
         }
