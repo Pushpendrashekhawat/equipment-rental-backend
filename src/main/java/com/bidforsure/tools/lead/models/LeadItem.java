@@ -2,6 +2,7 @@ package com.bidforsure.tools.lead.models;
 
 import com.bidforsure.tools.lead.enums.GeoRing;
 import com.bidforsure.tools.lead.enums.ItemStatus;
+import com.bidforsure.tools.products.enums.CapacityUnit;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.products.models.Product;
 import com.bidforsure.tools.supplier.enums.RentalUnit;
@@ -87,6 +88,16 @@ public class LeadItem implements Serializable {
      */
     @Column(length = 32)
     private String preferredYear;
+
+    /**
+     * Optional exact capacity demand. Null = use Product min/max band for matching.
+     */
+    @Column
+    private Double exactCapacity;
+
+    @Column
+    @Enumerated(EnumType.STRING)
+    private CapacityUnit exactCapacityUnit;
 
     @Column
     @Enumerated(EnumType.STRING)

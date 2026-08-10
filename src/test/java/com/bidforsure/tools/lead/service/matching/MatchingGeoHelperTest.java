@@ -73,6 +73,22 @@ class MatchingGeoHelperTest {
     }
 
     @Test
+    void capacityOverrideFixedBeatsProductBand() {
+        Product product = productNamed("20-25 Ton Excavator");
+        product.setMinCapacity(20.0);
+        product.setMaxCapacity(25.0);
+        product.setCapacityUnit(CapacityUnit.TON);
+
+        MasterEquipment twenty = master("Any", "X", 20.0, CapacityUnit.TON);
+        MasterEquipment twentyTwo = master("Any", "Y", 22.0, CapacityUnit.TON);
+
+        assertTrue(helper.matchesCapacityRange(product, twenty));
+        assertTrue(helper.matchesCapacityRange(product, twentyTwo));
+        assertTrue(helper.matchesCapacityRange(product, twenty, 20.0, CapacityUnit.TON));
+        assertFalse(helper.matchesCapacityRange(product, twentyTwo, 20.0, CapacityUnit.TON));
+    }
+
+    @Test
     void matchesBrandAndModelIndependently() {
         MasterEquipment me = master("Hyundai", "210", 20.0, CapacityUnit.TON);
         assertTrue(helper.matchesBrandPreference("Hyundai", "210", me));

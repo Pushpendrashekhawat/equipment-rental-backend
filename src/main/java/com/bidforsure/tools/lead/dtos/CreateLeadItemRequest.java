@@ -21,6 +21,13 @@ public class CreateLeadItemRequest {
      * Ranking only — does not hard-exclude suppliers.
      */
     private String preferredYear;
+    /**
+     * Optional exact capacity demand (scenario: fixed tonnage).
+     * When null, matcher uses Product min/max band.
+     */
+    private Double exactCapacity;
+    /** Unit for {@link #exactCapacity}; when null, Product.capacityUnit is used. */
+    private String exactCapacityUnit;
     @NotNull
     @Min(1)
     private Integer quantity;

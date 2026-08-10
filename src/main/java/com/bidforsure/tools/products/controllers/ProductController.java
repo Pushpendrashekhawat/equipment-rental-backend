@@ -47,6 +47,9 @@ public class ProductController {
         responseModel.setDescription(product.getDescription());
         responseModel.setShortDescription(product.getShortDescription());
         responseModel.setEnquiry(product.isEnquiry());
+        responseModel.setMinCapacity(product.getMinCapacity());
+        responseModel.setMaxCapacity(product.getMaxCapacity());
+        responseModel.setCapacityUnit(product.getCapacityUnit());
 
         if (product.getCategories() != null) {
             responseModel.setCategoryId(product.getCategories().stream()

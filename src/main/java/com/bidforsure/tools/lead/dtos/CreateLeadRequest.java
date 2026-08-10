@@ -27,12 +27,17 @@ public class CreateLeadRequest {
     private String projectName;
     private String projectType;
     private String shiftType;
+    /**
+     * Shift length in hours (e.g. 8 or 10)
+     */
+    private Double shiftHrs;
     private String contractType;
     private boolean foodIncluded;
     private boolean accommodationIncluded;
     private boolean operatorIncluded;
     private boolean fuelIncluded;
     private Integer advanceRentMonths;
+    private Boolean isAdvanceIncluded;
     private Integer paymentTermDays;
     private Double rentalCharge;
     private String rentalUnit;

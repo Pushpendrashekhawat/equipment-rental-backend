@@ -48,6 +48,9 @@ public class LeadItemDetailsResponseDTO {
     private String preferredBrand;
     private String preferredModel;
     private String preferredYear;
+    /** Set when demand is an exact capacity (null = Product band). */
+    private Double exactCapacity;
+    private CapacityUnit exactCapacityUnit;
     // Lead Info
     private Long leadId;
     private String leadNumber;
