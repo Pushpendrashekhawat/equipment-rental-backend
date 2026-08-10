@@ -8,6 +8,7 @@ import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.products.repositories.MasterEquipmentRepository;
 import com.bidforsure.tools.products.services.MasterEquipmentService;
 import com.bidforsure.tools.supplier.dtos.SupplierEquipmentDTO;
+import com.bidforsure.tools.supplier.enums.ImageType;
 import com.bidforsure.tools.supplier.mapper.SupplierDataMapper;
 import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.supplier.models.SupplierEquipment;
@@ -23,6 +24,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @AllArgsConstructor
@@ -134,5 +136,47 @@ public class SupplierEquipmentServiceImpl implements SupplierEquipmentService {
         leadItemMappingRepository.findBySupplierEquipment(equipment).forEach(leadItemMappingRepository::delete);
         equipmentRepository.delete(equipment);
         log.info("Equipment deleted : {}", equipmentId);
+    }
+
+    @Override
+    @Transactional
+    public SupplierEquipmentDTO verifyEquipment(long equipmentId) {
+        log.debug("Admin verifying equipment: {}", equipmentId);
+        SupplierEquipment equipment = findActiveEquipment(equipmentId);
+        boolean hasDocs = Optional.ofNullable(equipment.getImages()).orElse(List.of()).stream()
+            .filter(img -> !Boolean.TRUE.equals(img.getIsDeleted()))
+            .anyMatch(img -> img.getImageType() == ImageType.RC
+                || img.getImageType() == ImageType.INSURANCE
+                || img.getImageType() == ImageType.OTHER
+                || img.getImageType() == ImageType.PRODUCT);
+        if (!hasDocs) {
+            throw new RuntimeException("Cannot verify equipment without documents or product images");
+        }
+        equipment.setIsVerified(true);
+        equipment.setVerificationNotes(null);
+        SupplierEquipment saved = equipmentRepository.save(equipment);
+        log.debug("Equipment verified: {}", equipmentId);
+        return SupplierDataMapper.mapToSupplierEquipmentDTO(saved);
+    }
+
+    @Override
+    @Transactional
+    public SupplierEquipmentDTO rejectEquipment(long equipmentId, String notes) {
+        log.debug("Admin rejecting equipment: {}", equipmentId);
+        SupplierEquipment equipment = findActiveEquipment(equipmentId);
+        equipment.setIsVerified(false);
+        equipment.setVerificationNotes(notes != null && !notes.isBlank() ? notes.trim() : null);
+        SupplierEquipment saved = equipmentRepository.save(equipment);
+        log.debug("Equipment rejected (unverified): {}", equipmentId);
+        return SupplierDataMapper.mapToSupplierEquipmentDTO(saved);
+    }
+
+    private SupplierEquipment findActiveEquipment(long equipmentId) {
+        SupplierEquipment equipment = equipmentRepository.findById(equipmentId)
+            .orElseThrow(() -> new RuntimeException("Equipment not found"));
+        if (Boolean.TRUE.equals(equipment.getIsDeleted())) {
+            throw new RuntimeException("Equipment not found");
+        }
+        return equipment;
     }
 }

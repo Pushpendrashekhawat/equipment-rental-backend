@@ -73,6 +73,10 @@ public class SupplierEquipment implements Serializable {
     @Column
     private Boolean isVerified = false;
 
+    /** Admin reason when equipment is rejected / unverified (e.g. unclear photos). */
+    @Column(columnDefinition = "TEXT")
+    private String verificationNotes;
+
     @OneToMany(mappedBy = "equipment", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<SupplierEquipmentImages> images;
 

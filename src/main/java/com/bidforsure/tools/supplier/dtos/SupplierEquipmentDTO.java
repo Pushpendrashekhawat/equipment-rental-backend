@@ -45,6 +45,8 @@ public class SupplierEquipmentDTO {
     private String conditionStatus;
     private String equipmentStatus;
     private Boolean isVerified;
+    /** Admin note when equipment was rejected / needs correction. Cleared on verify. */
+    private String verificationNotes;
     private Boolean isEquipmentDocumentsAdded;
     private Boolean isEquipmentImagesAdded;
     /** Admin detail: image metadata only (no binary). Fetch bytes via admin image endpoint. */
