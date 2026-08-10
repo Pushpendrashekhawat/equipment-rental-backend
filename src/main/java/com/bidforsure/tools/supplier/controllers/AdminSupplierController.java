@@ -10,12 +10,14 @@ import com.bidforsure.tools.utils.ResponseModel;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @CrossOrigin
 @RestController
@@ -80,7 +82,12 @@ public class AdminSupplierController {
                 .body(image.getImageData());
         } catch (Exception e) {
             log.error("Admin image fetch failed: {}", e.getMessage());
-            return ResponseModel.error(e.getMessage());
+            // Client Accept is often image/* — force JSON so error maps don't trip HttpMessageNotWritableException
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of(
+                    "status", "fail",
+                    "message", e.getMessage() != null ? e.getMessage() : "Image not found"));
         }
     }
 

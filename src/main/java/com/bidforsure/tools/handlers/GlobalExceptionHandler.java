@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -87,7 +88,9 @@ public class GlobalExceptionHandler {
         body.put("status", "fail");
         body.put("message", "Something went wrong");
         body.put("errors", ex.getLocalizedMessage());
-        return new ResponseEntity<>(body, HttpStatus.INTERNAL_SERVER_ERROR);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body);
     }
 
     @ExceptionHandler(value = Exception.class)
@@ -97,7 +100,9 @@ public class GlobalExceptionHandler {
         body.put("status", "fail");
         body.put("message", "Something went wrong");
         body.put("errors", ex.getMessage());
-        return new ResponseEntity<>(body, HttpStatus.INTERNAL_SERVER_ERROR);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)

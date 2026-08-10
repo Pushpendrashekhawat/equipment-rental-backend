@@ -36,6 +36,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -177,12 +179,17 @@ public class LeadServiceImpl implements LeadService {
         }
         Lead savedLead = leadRepository.save(lead);
 
-        // Admin create already QUALIFIED — kick off matching for each item.
-        for (LeadItem leadItem : savedLead.getItems()) {
-            if (!Boolean.TRUE.equals(leadItem.getIsDeleted())) {
-                leadSupplierMatchingService.matchLeadItemWithSuppliers(leadItem);
+        // Kick off matching only after this transaction commits — @Async runs in another
+        // thread and would otherwise often miss the newly inserted lead item (READ COMMITTED).
+        List<Long> leadItemIds = savedLead.getItems().stream()
+            .filter(item -> !Boolean.TRUE.equals(item.getIsDeleted()))
+            .map(LeadItem::getLeadItemId)
+            .toList();
+        runAfterCommit(() -> {
+            for (Long leadItemId : leadItemIds) {
+                leadSupplierMatchingService.matchLeadItemWithSuppliers(leadItemId);
             }
-        }
+        });
 
         return CreateLeadResponse.builder().leadId(savedLead.getLeadId())
             .leadNumber(savedLead.getLeadNumber())
@@ -405,5 +412,18 @@ public class LeadServiceImpl implements LeadService {
             return matches.get(0);
         }
         return null;
+    }
+
+    private void runAfterCommit(Runnable action) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    action.run();
+                }
+            });
+        } else {
+            action.run();
+        }
     }
 }

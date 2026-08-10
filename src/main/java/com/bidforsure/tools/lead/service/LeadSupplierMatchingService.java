@@ -57,7 +57,16 @@ public class LeadSupplierMatchingService {
     @Async("leadMatchingExecutor")
     @Transactional
     public void matchLeadItemWithSuppliers(LeadItem leadItemTemp) {
-        runMatch(leadItemTemp.getLeadItemId(), false);
+        if (leadItemTemp == null) {
+            return;
+        }
+        matchLeadItemWithSuppliers(leadItemTemp.getLeadItemId());
+    }
+
+    @Async("leadMatchingExecutor")
+    @Transactional
+    public void matchLeadItemWithSuppliers(Long leadItemId) {
+        runMatch(leadItemId, false);
     }
 
     @Async("leadMatchingExecutor")
