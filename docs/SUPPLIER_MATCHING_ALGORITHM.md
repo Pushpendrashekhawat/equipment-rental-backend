@@ -70,7 +70,7 @@ When multiple suppliers qualify, they're ordered by preference:
 1. **Closer geography first** — same pincode beats same city, which beats same state, etc.
 2. **Exact model match first** — if the lead specified a brand/model, exact matches rank above alternatives
 3. **Full quantity first** — suppliers with enough units rank above partial-quantity suppliers
-4. **Capacity closeness** — equipment closer to the product's ideal capacity range scores higher
+4. **Capacity closeness** — equipment closer to the **effective** demand mid-point (lead-item override, else Product band) scores higher
 5. **Currently available** — suppliers who marked equipment as available get a small boost
 
 ### What "border states" means
@@ -109,7 +109,7 @@ LeadsController                    SupplierMatchingSchedulerService
              ├─ Determine round rules (qty hard/soft, brand strict/relaxed)
              ├─ findAndRankCandidates() ─── MatchingGeoHelper
              │    ├─ Product → MasterEquipment list
-             │    ├─ Capacity range filter (Product.minCapacity / maxCapacity)
+             │    ├─ Capacity filter (LeadItem.exactCapacity if set, else Product min/max)
              │    ├─ Brand preference filter (round 1 only)
              │    ├─ DB query per master → SupplierEquipment (verified, qty, availability)
              │    ├─ Classify each into GeoRing (PINCODE → NATIONAL)

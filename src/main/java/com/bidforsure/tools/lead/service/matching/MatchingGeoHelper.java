@@ -3,6 +3,7 @@ package com.bidforsure.tools.lead.service.matching;
 import com.bidforsure.tools.lead.config.MatchingRules;
 import com.bidforsure.tools.lead.config.MatchingRulesLoader;
 import com.bidforsure.tools.lead.enums.GeoRing;
+import com.bidforsure.tools.products.enums.CapacityUnit;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.products.models.Product;
 import com.bidforsure.tools.settings.models.Address;
@@ -105,21 +106,38 @@ public class MatchingGeoHelper {
     }
 
     /**
-     * Capacity eligibility from Product min/max only (same unit when both set).
+     * Capacity eligibility from Product min/max, or exact capacity when set on the lead item.
      */
     public boolean matchesCapacityRange(Product product, MasterEquipment masterEquipment) {
+        return matchesCapacityRange(product, masterEquipment, null, null);
+    }
+
+    /**
+     * @param exactCapacity lead-item exact demand (null = use product band)
+     * @param exactUnit     unit for exact demand (null = product unit)
+     */
+    public boolean matchesCapacityRange(Product product, MasterEquipment masterEquipment,
+                                        Double exactCapacity, CapacityUnit exactUnit) {
         if (product == null || masterEquipment == null) {
             return false;
         }
 
-        if (product.getCapacityUnit() != null
+        CapacityUnit demandUnit = exactUnit != null ? exactUnit : product.getCapacityUnit();
+        if (demandUnit != null
             && masterEquipment.getUnit() != null
-            && product.getCapacityUnit() != masterEquipment.getUnit()) {
+            && demandUnit != masterEquipment.getUnit()) {
             return false;
         }
 
-        Double min = product.getMinCapacity();
-        Double max = product.getMaxCapacity();
+        Double min;
+        Double max;
+        if (exactCapacity != null) {
+            min = exactCapacity;
+            max = exactCapacity;
+        } else {
+            min = product.getMinCapacity();
+            max = product.getMaxCapacity();
+        }
         Double capacity = masterEquipment.getCapacity();
         if (min == null && max == null) {
             return true;
@@ -198,20 +216,28 @@ public class MatchingGeoHelper {
     }
 
     public int capacityClosenessScore(Product product, MasterEquipment masterEquipment) {
+        return capacityClosenessScore(product, masterEquipment, null);
+    }
+
+    public int capacityClosenessScore(Product product, MasterEquipment masterEquipment, Double exactCapacity) {
         if (product == null || masterEquipment == null || masterEquipment.getCapacity() == null) {
             return 0;
         }
-        Double min = product.getMinCapacity();
-        Double max = product.getMaxCapacity();
         double target;
-        if (min != null && max != null) {
-            target = (min + max) / 2.0;
-        } else if (min != null) {
-            target = min;
-        } else if (max != null) {
-            target = max;
+        if (exactCapacity != null) {
+            target = exactCapacity;
         } else {
-            return 0;
+            Double min = product.getMinCapacity();
+            Double max = product.getMaxCapacity();
+            if (min != null && max != null) {
+                target = (min + max) / 2.0;
+            } else if (min != null) {
+                target = min;
+            } else if (max != null) {
+                target = max;
+            } else {
+                return 0;
+            }
         }
         double delta = Math.abs(masterEquipment.getCapacity() - target);
         return (int) Math.max(0, 20 - delta);

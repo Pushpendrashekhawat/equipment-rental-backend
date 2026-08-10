@@ -10,6 +10,7 @@ import com.bidforsure.tools.lead.enums.PaymentType;
 import com.bidforsure.tools.lead.models.Lead;
 import com.bidforsure.tools.lead.models.LeadItem;
 import com.bidforsure.tools.lead.models.LeadPayment;
+import com.bidforsure.tools.products.enums.CapacityUnit;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.products.models.Product;
 import com.bidforsure.tools.settings.dtos.AddressRequest;
@@ -47,14 +48,48 @@ public class LeadDataMapper {
             .productName(product != null ? product.getName() : null)
             .jobStartDate(DateTimeUtils.formatDate(leadItem.getRentalStartDate(), DateTimeUtils.DATE_FORMAT_1))
             .jobEndDate(DateTimeUtils.formatDate(leadItem.getRentalEndDate(), DateTimeUtils.DATE_FORMAT_1))
-            .minCapacity(product != null ? product.getMinCapacity() : null)
-            .maxCapacity(product != null ? product.getMaxCapacity() : null)
-            .capacityUnit(product != null ? product.getCapacityUnit() : null)
+            .minCapacity(effectiveMinCapacity(leadItem))
+            .maxCapacity(effectiveMaxCapacity(leadItem))
+            .capacityUnit(effectiveCapacityUnit(leadItem))
             .city(jobsiteAddress != null ? jobsiteAddress.getCity() : null)
             .state(jobsiteAddress != null ? jobsiteAddress.getState() : null)
             .brand(masterEquipment != null ? masterEquipment.getBrand() : null)
             .model(masterEquipment != null ? masterEquipment.getModel() : null)
             .createdAgo(LeadDataMapper.buildCreatedAgo(leadItem.getCreatedDate())).build();
+    }
+
+    /** Prefer exact demand; else Product band. */
+    static Double effectiveMinCapacity(LeadItem leadItem) {
+        if (leadItem == null) {
+            return null;
+        }
+        if (leadItem.getExactCapacity() != null) {
+            return leadItem.getExactCapacity();
+        }
+        Product product = leadItem.getProduct();
+        return product != null ? product.getMinCapacity() : null;
+    }
+
+    static Double effectiveMaxCapacity(LeadItem leadItem) {
+        if (leadItem == null) {
+            return null;
+        }
+        if (leadItem.getExactCapacity() != null) {
+            return leadItem.getExactCapacity();
+        }
+        Product product = leadItem.getProduct();
+        return product != null ? product.getMaxCapacity() : null;
+    }
+
+    static CapacityUnit effectiveCapacityUnit(LeadItem leadItem) {
+        if (leadItem == null) {
+            return null;
+        }
+        if (leadItem.getExactCapacityUnit() != null) {
+            return leadItem.getExactCapacityUnit();
+        }
+        Product product = leadItem.getProduct();
+        return product != null ? product.getCapacityUnit() : null;
     }
 
     public static String buildCreatedAgo(LocalDateTime createdDate) {
@@ -95,6 +130,8 @@ public class LeadDataMapper {
             .preferredBrand(leadItem.getPreferredBrand())
             .preferredModel(leadItem.getPreferredModel())
             .preferredYear(leadItem.getPreferredYear())
+            .exactCapacity(leadItem.getExactCapacity())
+            .exactCapacityUnit(leadItem.getExactCapacityUnit())
             .itemStatus(leadItem.getItemStatus())
             .createdAgo(buildCreatedAgo(leadItem.getCreatedDate()))
             .jobStartDate(DateTimeUtils.formatDate(leadItem.getRentalStartDate(), DateTimeUtils.DATE_FORMAT_1))
@@ -119,9 +156,9 @@ public class LeadDataMapper {
             .productDescription(product != null ? product.getDescription() : null)
             .subCategories(subcategories)
             .categories(categories)
-            .minCapacity(product != null ? product.getMinCapacity() : null)
-            .maxCapacity(product != null ? product.getMaxCapacity() : null)
-            .capacityUnit(product != null ? product.getCapacityUnit() : null)
+            .minCapacity(effectiveMinCapacity(leadItem))
+            .maxCapacity(effectiveMaxCapacity(leadItem))
+            .capacityUnit(effectiveCapacityUnit(leadItem))
             .brand(masterEquipment != null ? masterEquipment.getBrand() : null)
             .model(masterEquipment != null ? masterEquipment.getModel() : null)
             .build();
@@ -144,12 +181,14 @@ public class LeadDataMapper {
         lead.setProjectName(request.getProjectName());
         lead.setProjectType(request.getProjectType());
         lead.setShiftType(StringUtils.isBlank(request.getShiftType()) ? null : ShiftType.valueOf(request.getShiftType()));
+        lead.setShiftHrs(request.getShiftHrs());
         lead.setContractType(request.getContractType());
         lead.setFoodIncluded(request.isFoodIncluded());
         lead.setAccommodationIncluded(request.isAccommodationIncluded());
         lead.setOperatorIncluded(request.isOperatorIncluded());
         lead.setFuelIncluded(request.isFuelIncluded());
         lead.setAdvanceRentMonths(request.getAdvanceRentMonths());
+        lead.setIsAdvanceIncluded(request.getIsAdvanceIncluded());
         lead.setPaymentTermDays(request.getPaymentTermDays());
         lead.setEstimatedRentalAmount(request.getRentalCharge());
         lead.setEstimatedTotalGst(request.getTotalGst());
@@ -184,6 +223,11 @@ public class LeadDataMapper {
         item.setPreferredBrand(trimToNull(request.getPreferredBrand()));
         item.setPreferredModel(trimToNull(request.getPreferredModel()));
         item.setPreferredYear(trimToNull(request.getPreferredYear()));
+        item.setExactCapacity(request.getExactCapacity());
+        item.setExactCapacityUnit(parseCapacityUnit(request.getExactCapacityUnit()));
+        if (item.getExactCapacity() != null && item.getExactCapacityUnit() == null && product != null) {
+            item.setExactCapacityUnit(product.getCapacityUnit());
+        }
 
         item.setRentalStartDate(LocalDate.parse(request.getRentalStartDate()));
         item.setRentalEndDate(LocalDate.parse(request.getRentalEndDate()));
@@ -213,6 +257,18 @@ public class LeadDataMapper {
             return null;
         }
         return value.trim();
+    }
+
+    private static CapacityUnit parseCapacityUnit(String value) {
+        String trimmed = trimToNull(value);
+        if (trimmed == null) {
+            return null;
+        }
+        try {
+            return CapacityUnit.valueOf(trimmed.toUpperCase());
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
     }
 
     public static LeadPayment mapToLeadPaymentInitialValues(Lead savedLead, CreateLeadRequest request) {

@@ -209,7 +209,9 @@ public class LeadSupplierMatchingService {
 
         List<RankedCandidate> candidates = new ArrayList<>();
         for (MasterEquipment masterEq : productEquipments) {
-            if (!matchingGeoHelper.matchesCapacityRange(product, masterEq)) {
+            if (!matchingGeoHelper.matchesCapacityRange(
+                product, masterEq,
+                leadItem.getExactCapacity(), leadItem.getExactCapacityUnit())) {
                 continue;
             }
             if (!brandRelaxed && hasBrandPreference(leadItem)
@@ -236,7 +238,8 @@ public class LeadSupplierMatchingService {
                 boolean brandMatch = matchesExactModelPreference(leadItem, masterEq);
                 boolean yearMatch = matchingGeoHelper.matchesYearPreference(
                     leadItem.getPreferredYear(), se.getManufacturingYear());
-                int capacityScore = matchingGeoHelper.capacityClosenessScore(product, masterEq);
+                int capacityScore = matchingGeoHelper.capacityClosenessScore(
+                    product, masterEq, leadItem.getExactCapacity());
                 int availabilityBoost = Boolean.TRUE.equals(se.getIsAvailable()) ? 5 : 0;
                 int supplierQty = Optional.ofNullable(se.getQuantity()).orElse(0);
                 int quantityBoost = supplierQty >= minQty ? 40 : Math.min(supplierQty, 10);
