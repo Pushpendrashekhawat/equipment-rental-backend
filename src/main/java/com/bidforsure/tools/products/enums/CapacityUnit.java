@@ -7,5 +7,6 @@ public enum CapacityUnit {
     LITER,
     METER,
     FEET,
-    OTHER
+    OTHER,
+    KG
 }
