@@ -7,6 +7,7 @@ import com.bidforsure.tools.lead.dtos.CreateLeadResponse;
 import com.bidforsure.tools.lead.dtos.LeadItemDetailsResponseDTO;
 import com.bidforsure.tools.lead.dtos.LeadListingResponseDTO;
 import com.bidforsure.tools.lead.dtos.MatchActionResponse;
+import com.bidforsure.tools.lead.enums.LeadStatus;
 import com.bidforsure.tools.users.models.User;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -23,10 +24,20 @@ public interface LeadService {
 
     CreateLeadResponse createLeadByAdmin(User principal, @Valid CreateLeadRequest request);
 
-    Page<AdminLeadDetailsResponse> getAllAdminCreatedLeads(Pageable pageable);
+    /**
+     * Ops list: all non-deleted leads (renter + admin-created), optional status filter.
+     * Item summaries include match counters; mappings are omitted for list payload size.
+     */
+    Page<AdminLeadDetailsResponse> getAllLeadsForAdmin(LeadStatus status, Pageable pageable);
+
+    /** Ops detail: lead + items + supplier mappings. */
+    AdminLeadDetailsResponse getLeadAdminDetails(Long leadId);
 
     /** Ops: mark lead QUALIFIED and kick off initial matching. */
     MatchActionResponse qualifyLead(Long leadId);
+
+    /** Ops: mark lead NON_QUALIFIED (stops matching). */
+    MatchActionResponse nonQualifyLead(Long leadId);
 
     /** Ops: force expand search for a lead item (hybrid rematch). */
     MatchActionResponse expandMatch(Long leadItemId);

@@ -6,6 +6,7 @@ import com.bidforsure.tools.lead.dtos.CreateLeadRequest;
 import com.bidforsure.tools.lead.dtos.LeadItemDetailsResponseDTO;
 import com.bidforsure.tools.lead.dtos.LeadListingResponseDTO;
 import com.bidforsure.tools.lead.dtos.MatchActionResponse;
+import com.bidforsure.tools.lead.enums.LeadStatus;
 import com.bidforsure.tools.lead.service.LeadService;
 import com.bidforsure.tools.users.models.User;
 import jakarta.validation.Valid;
@@ -60,10 +61,26 @@ public class LeadsController {
         return ResponseEntity.ok(leadService.createLeadByAdmin((User) authentication.getPrincipal(), request));
     }
 
+    /**
+     * Ops list: all non-deleted leads (not only admin-created). Optional status filter.
+     * GET /api/v1/lead/admin/all?status=NEW&page=0&size=10
+     */
     @Secured("ROLE_ADMIN")
     @GetMapping("/admin/all")
-    public ResponseEntity<Page<AdminLeadDetailsResponse>> getAllLeadsAdmin(@PageableDefault(size = 10) Pageable pageable) {
-        return ResponseEntity.ok(leadService.getAllAdminCreatedLeads(pageable));
+    public ResponseEntity<Page<AdminLeadDetailsResponse>> getAllLeadsAdmin(
+            @RequestParam(required = false) LeadStatus status,
+            @PageableDefault(size = 10) Pageable pageable) {
+        return ResponseEntity.ok(leadService.getAllLeadsForAdmin(status, pageable));
+    }
+
+    /**
+     * Ops detail with match state and supplier mappings.
+     * GET /api/v1/lead/admin/{leadId}
+     */
+    @Secured("ROLE_ADMIN")
+    @GetMapping("/admin/{leadId}")
+    public ResponseEntity<AdminLeadDetailsResponse> getLeadAdminDetails(@PathVariable Long leadId) {
+        return ResponseEntity.ok(leadService.getLeadAdminDetails(leadId));
     }
 
     /**
@@ -73,6 +90,15 @@ public class LeadsController {
     @PostMapping("/{leadId}/qualify")
     public ResponseEntity<MatchActionResponse> qualifyLead(@PathVariable Long leadId) {
         return ResponseEntity.ok(leadService.qualifyLead(leadId));
+    }
+
+    /**
+     * Ops: mark lead as non-qualified (stops matching).
+     */
+    @Secured("ROLE_ADMIN")
+    @PostMapping("/{leadId}/non-qualify")
+    public ResponseEntity<MatchActionResponse> nonQualifyLead(@PathVariable Long leadId) {
+        return ResponseEntity.ok(leadService.nonQualifyLead(leadId));
     }
 
     /**

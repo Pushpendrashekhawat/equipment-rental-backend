@@ -4,6 +4,8 @@ import com.bidforsure.tools.settings.dtos.AddressResponse;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
 
+import java.util.List;
+
 @Getter
 @Setter
 @Builder
@@ -11,7 +13,11 @@ import lombok.*;
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class AdminLeadDetailsResponse {
+    private Long leadId;
     private String leadNumber;
+    private String leadStatus;
+    private Boolean adminCreated;
+    private String createdDate;
     private String fullName;
     private String email;
     private String mobile;
@@ -19,7 +25,11 @@ public class AdminLeadDetailsResponse {
     private String projectName;
     private String projectType;
     private String shiftType;
+    private Double shiftHrs;
     private String contractType;
+    private Integer paymentTermDays;
+    private Boolean isAdvanceIncluded;
+    private Integer advanceRentMonths;
     private boolean foodIncluded;
     private boolean accommodationIncluded;
     private boolean operatorIncluded;
@@ -27,6 +37,7 @@ public class AdminLeadDetailsResponse {
     private AddressResponse jobsiteAddress;
     private AddressResponse billingAddress;
     private boolean sameBillAddress;
+    /** First item convenience fields (back-compat with existing admin list UI). */
     private String productName;
     private Integer quantity;
     private String jobStartDate;
@@ -37,4 +48,5 @@ public class AdminLeadDetailsResponse {
     private String leadDescription;
     private String remarks;
     private String leadSource;
+    private List<AdminLeadItemSummary> items;
 }

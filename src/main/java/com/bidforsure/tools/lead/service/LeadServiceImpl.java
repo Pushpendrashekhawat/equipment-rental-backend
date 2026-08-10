@@ -41,6 +41,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -199,10 +200,20 @@ public class LeadServiceImpl implements LeadService {
     }
 
     @Override
-    @Transactional
-    public Page<AdminLeadDetailsResponse> getAllAdminCreatedLeads(Pageable pageable) {
-        return leadRepository.findByAdminCreatedTrueAndVerifiedTrueAndIsDeletedFalse(pageable)
-            .map(LeadDataMapper::mapAdminLeadToResponseDTO);
+    @Transactional(readOnly = true)
+    public Page<AdminLeadDetailsResponse> getAllLeadsForAdmin(LeadStatus status, Pageable pageable) {
+        Page<Lead> page = status != null
+            ? leadRepository.findByLeadStatusAndIsDeletedFalseOrderByCreatedDateDesc(status, pageable)
+            : leadRepository.findByIsDeletedFalseOrderByCreatedDateDesc(pageable);
+        return page.map(lead -> LeadDataMapper.mapAdminLeadToResponseDTO(lead, false));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AdminLeadDetailsResponse getLeadAdminDetails(Long leadId) {
+        Lead lead = leadRepository.findByLeadIdAndIsDeletedFalse(leadId)
+            .orElseThrow(() -> new NoSuchElementException("Lead not found: " + leadId));
+        return LeadDataMapper.mapAdminLeadToResponseDTO(lead, true);
     }
 
     @Override
@@ -260,6 +271,34 @@ public class LeadServiceImpl implements LeadService {
             .leadStatus(LeadStatus.QUALIFIED.name())
             .message(message)
             .items(itemResults)
+            .build();
+    }
+
+    @Override
+    @Transactional
+    public MatchActionResponse nonQualifyLead(Long leadId) {
+        Lead lead = leadRepository.findById(leadId)
+            .orElseThrow(() -> new NoSuchElementException("Lead not found: " + leadId));
+        if (lead.getLeadStatus() == LeadStatus.COMPLETED
+            || lead.getLeadStatus() == LeadStatus.CANCELLED
+            || lead.getLeadStatus() == LeadStatus.EXPIRED) {
+            throw new IllegalStateException("Cannot non-qualify a " + lead.getLeadStatus() + " lead");
+        }
+        lead.setLeadStatus(LeadStatus.NON_QUALIFIED);
+        if (lead.getItems() != null) {
+            for (LeadItem item : lead.getItems()) {
+                if (!Boolean.TRUE.equals(item.getIsDeleted())) {
+                    item.setMatchingStopped(true);
+                    leadItemRepository.save(item);
+                }
+            }
+        }
+        leadRepository.save(lead);
+        return MatchActionResponse.builder()
+            .leadId(leadId)
+            .leadStatus(LeadStatus.NON_QUALIFIED.name())
+            .message("Lead marked as non-qualified; matching stopped")
+            .items(Collections.emptyList())
             .build();
     }
 

@@ -26,10 +26,12 @@ import org.springframework.util.CollectionUtils;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static com.bidforsure.tools.lead.constant.LeadConstants.LD;
 
@@ -291,6 +293,13 @@ public class LeadDataMapper {
     }
 
     public static AdminLeadDetailsResponse mapAdminLeadToResponseDTO(Lead lead) {
+        return mapAdminLeadToResponseDTO(lead, false);
+    }
+
+    /**
+     * @param includeMappings when true, hydrate supplier mappings on each item (detail view).
+     */
+    public static AdminLeadDetailsResponse mapAdminLeadToResponseDTO(Lead lead, boolean includeMappings) {
         User user = lead.getUser();
         Address billingAddress = lead.getBillingAddress();
         Address jobsiteAddress = lead.getJobsiteAddress();
@@ -308,16 +317,40 @@ public class LeadDataMapper {
             .district(jobsiteAddress.getDistrict())
             .pincode(jobsiteAddress.getPincode())
             .build() : null;
-        LeadItem leadItem = !CollectionUtils.isEmpty(lead.getItems()) ? lead.getItems().get(0) : null;
+
+        List<AdminLeadItemSummary> items = CollectionUtils.isEmpty(lead.getItems())
+            ? Collections.emptyList()
+            : lead.getItems().stream()
+                .filter(item -> !Boolean.TRUE.equals(item.getIsDeleted()))
+                .map(item -> mapAdminLeadItem(item, includeMappings))
+                .collect(Collectors.toList());
+
+        LeadItem leadItem = items.isEmpty()
+            ? null
+            : lead.getItems().stream()
+                .filter(item -> !Boolean.TRUE.equals(item.getIsDeleted()))
+                .findFirst()
+                .orElse(null);
+
         return AdminLeadDetailsResponse.builder()
+            .leadId(lead.getLeadId())
+            .leadNumber(lead.getLeadNumber())
+            .leadStatus(lead.getLeadStatus() != null ? lead.getLeadStatus().name() : null)
+            .adminCreated(lead.isAdminCreated())
+            .createdDate(lead.getCreatedDate() != null
+                ? lead.getCreatedDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+                : null)
             .email(user != null ? user.getEmail() : null)
             .fullName(user != null ? user.getFullName() : null)
             .mobile(user != null ? user.getPhoneNumber() : null)
-            .leadNumber(lead.getLeadNumber())
             .projectName(lead.getProjectName())
             .projectType(lead.getProjectType())
             .shiftType(lead.getShiftType() != null ? lead.getShiftType().toString() : null)
+            .shiftHrs(lead.getShiftHrs())
             .contractType(lead.getContractType())
+            .paymentTermDays(lead.getPaymentTermDays())
+            .isAdvanceIncluded(lead.getIsAdvanceIncluded())
+            .advanceRentMonths(lead.getAdvanceRentMonths())
             .foodIncluded(lead.isFoodIncluded())
             .accommodationIncluded(lead.isAccommodationIncluded())
             .operatorIncluded(lead.isOperatorIncluded())
@@ -326,7 +359,7 @@ public class LeadDataMapper {
             .gstPan(lead.getGstNumber())
             .billingAddress(billingAddressResponse)
             .jobsiteAddress(jobsiteAddressResponse)
-            .productName(leadItem != null ? leadItem.getProduct().getName() : null)
+            .productName(leadItem != null && leadItem.getProduct() != null ? leadItem.getProduct().getName() : null)
             .quantity(leadItem != null ? leadItem.getQuantity() : null)
             .jobStartDate(leadItem != null ? DateTimeUtils.formatDate(leadItem.getRentalStartDate(), DateTimeUtils.DATE_FORMAT_2) : null)
             .jobEndDate(leadItem != null ? DateTimeUtils.formatDate(leadItem.getRentalEndDate(), DateTimeUtils.DATE_FORMAT_2) : null)
@@ -336,6 +369,55 @@ public class LeadDataMapper {
             .leadSource(lead.getLeadSource())
             .rentalCharge(leadItem != null ? leadItem.getRentalUnitRate() : null)
             .rentalUnit(leadItem != null && leadItem.getRentalUnit() != null ? leadItem.getRentalUnit().toString() : null)
+            .items(items)
+            .build();
+    }
+
+    private static AdminLeadItemSummary mapAdminLeadItem(LeadItem item, boolean includeMappings) {
+        int mappingCount = item.getEquipmentMappings() == null ? 0 : item.getEquipmentMappings().size();
+        List<AdminLeadMappingSummary> mappings = null;
+        if (includeMappings && item.getEquipmentMappings() != null) {
+            mappings = item.getEquipmentMappings().stream()
+                .map(LeadDataMapper::mapAdminLeadMapping)
+                .collect(Collectors.toList());
+        }
+        return AdminLeadItemSummary.builder()
+            .leadItemId(item.getLeadItemId())
+            .productName(item.getProduct() != null ? item.getProduct().getName() : null)
+            .quantity(item.getQuantity())
+            .itemStatus(item.getItemStatus() != null ? item.getItemStatus().name() : null)
+            .matchRound(Optional.ofNullable(item.getMatchRound()).orElse(0))
+            .currentGeoRing(item.getCurrentGeoRing() != null ? item.getCurrentGeoRing().name() : null)
+            .brandPreferenceRelaxed(Boolean.TRUE.equals(item.getBrandPreferenceRelaxed()))
+            .matchingStopped(Boolean.TRUE.equals(item.getMatchingStopped()))
+            .jobStartDate(DateTimeUtils.formatDate(item.getRentalStartDate(), DateTimeUtils.DATE_FORMAT_2))
+            .jobEndDate(DateTimeUtils.formatDate(item.getRentalEndDate(), DateTimeUtils.DATE_FORMAT_2))
+            .rentalCharge(item.getRentalUnitRate())
+            .rentalUnit(item.getRentalUnit() != null ? item.getRentalUnit().toString() : null)
+            .preferredBrand(item.getPreferredBrand())
+            .preferredModel(item.getPreferredModel())
+            .preferredYear(item.getPreferredYear())
+            .mappingCount(mappingCount)
+            .mappings(mappings)
+            .build();
+    }
+
+    private static AdminLeadMappingSummary mapAdminLeadMapping(com.bidforsure.tools.lead.models.LeadItemMapping mapping) {
+        com.bidforsure.tools.supplier.models.SupplierEquipment equipment = mapping.getSupplierEquipment();
+        com.bidforsure.tools.supplier.models.Supplier supplier = equipment != null ? equipment.getSupplier() : null;
+        return AdminLeadMappingSummary.builder()
+            .mappingId(mapping.getMappingId())
+            .supplierEquipmentId(equipment != null ? equipment.getEquipmentId() : null)
+            .supplierId(supplier != null ? supplier.getSupplierId() : null)
+            .supplierBusinessName(supplier != null ? supplier.getBusinessName() : null)
+            .matchScore(mapping.getMatchScore())
+            .matchRound(mapping.getMatchRound())
+            .geoRing(mapping.getGeoRing() != null ? mapping.getGeoRing().name() : null)
+            .isMatched(mapping.getIsMatched())
+            .matchedDate(mapping.getMatchedDate() != null
+                ? mapping.getMatchedDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+                : null)
+            .opsAssigned(mapping.getMatchRound() == null)
             .build();
     }
 }
