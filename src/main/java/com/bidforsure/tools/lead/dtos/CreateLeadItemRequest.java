@@ -31,10 +31,12 @@ public class CreateLeadItemRequest {
     @NotNull
     @Min(1)
     private Integer quantity;
-    @NotNull
     private String rentalStartDate;
-    @NotNull
     private String rentalEndDate;
+    /** Contract length when end date is not provided (e.g. 6 with MONTHS). */
+    private Integer tenureValue;
+    /** DAYS, MONTHS, or YEARS. */
+    private String tenureUnit;
     private Double estimatedUnitRate;
     private Double estimatedTotalRate;
 }

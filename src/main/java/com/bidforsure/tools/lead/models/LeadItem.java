@@ -2,6 +2,7 @@ package com.bidforsure.tools.lead.models;
 
 import com.bidforsure.tools.lead.enums.GeoRing;
 import com.bidforsure.tools.lead.enums.ItemStatus;
+import com.bidforsure.tools.lead.enums.TenureUnit;
 import com.bidforsure.tools.products.enums.CapacityUnit;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.products.models.Product;
@@ -49,13 +50,18 @@ public class LeadItem implements Serializable {
     @NotNull
     private Integer quantity = 1;
 
-    @Column(nullable = false)
-    @NotNull
+    @Column
     private LocalDate rentalStartDate;
 
-    @Column(nullable = false)
-    @NotNull
+    @Column
     private LocalDate rentalEndDate;
+
+    @Column
+    private Integer tenureValue;
+
+    @Column
+    @Enumerated(EnumType.STRING)
+    private TenureUnit tenureUnit;
 
     @Column
     private Integer rentalDays;

@@ -7,6 +7,7 @@ import com.bidforsure.tools.lead.constant.LeadConstants;
 import com.bidforsure.tools.lead.dtos.*;
 import com.bidforsure.tools.lead.enums.PaymentStatus;
 import com.bidforsure.tools.lead.enums.PaymentType;
+import com.bidforsure.tools.lead.enums.TenureUnit;
 import com.bidforsure.tools.lead.models.Lead;
 import com.bidforsure.tools.lead.models.LeadItem;
 import com.bidforsure.tools.lead.models.LeadPayment;
@@ -233,16 +234,30 @@ public class LeadDataMapper {
             item.setExactCapacityUnit(product.getCapacityUnit());
         }
 
-        item.setRentalStartDate(LocalDate.parse(request.getRentalStartDate()));
-        item.setRentalEndDate(LocalDate.parse(request.getRentalEndDate()));
-        item.setRentalDays((int) ChronoUnit.DAYS.between(item.getRentalStartDate(), item.getRentalEndDate()) + 1);
+        LocalDate rentalStartDate = parseLocalDate(request.getRentalStartDate());
+        LocalDate rentalEndDate = parseLocalDate(request.getRentalEndDate());
+        Integer tenureValue = request.getTenureValue();
+        TenureUnit tenureUnit = parseTenureUnit(request.getTenureUnit());
+        if (tenureValue != null && tenureUnit == null) {
+            tenureUnit = TenureUnit.MONTHS;
+        }
+        item.setTenureValue(tenureValue);
+        item.setTenureUnit(tenureUnit);
+
+        if (rentalStartDate != null && rentalEndDate == null && tenureValue != null && tenureUnit != null) {
+            rentalEndDate = deriveEndDateFromTenure(rentalStartDate, tenureValue, tenureUnit);
+        }
+
+        item.setRentalStartDate(rentalStartDate);
+        item.setRentalEndDate(rentalEndDate);
+        item.setRentalDays(computeRentalDays(rentalStartDate, rentalEndDate, tenureValue, tenureUnit));
         item.setRentalUnit(StringUtils.isNotBlank(createLeadRequest.getRentalUnit())
             ? RentalUnit.valueOf(createLeadRequest.getRentalUnit()) : null);
         item.setRentalUnitRate(createLeadRequest.getRentalCharge());
         if (request.getEstimatedUnitRate() != null && request.getEstimatedTotalRate() != null) {
             item.setEstimatedUnitRate(request.getEstimatedUnitRate());
             item.setEstimatedTotalRate(request.getEstimatedTotalRate());
-        } else if (item.getQuantity() != null && item.getRentalUnitRate() != null) {
+        } else if (item.getQuantity() != null && item.getRentalUnitRate() != null && item.getRentalDays() != null) {
             double rentalAmount = item.getRentalUnitRate() * item.getQuantity();
             if (RentalUnit.MONTH.toString().equalsIgnoreCase(createLeadRequest.getRentalUnit())) {
                 rentalAmount = rentalAmount / 30;
@@ -290,6 +305,56 @@ public class LeadDataMapper {
         user.setEmail(request.getEmail());
         user.setGst(request.getGst());
         user.setFullName(request.getFirstName() + (StringUtils.isNotBlank(request.getLastName()) ? " " + request.getLastName() : StringUtils.EMPTY));
+        if (StringUtils.isNotBlank(request.getCompanyName())) {
+            user.setBusinessName(request.getCompanyName().trim());
+        }
+    }
+
+    private static LocalDate parseLocalDate(String value) {
+        String trimmed = trimToNull(value);
+        if (trimmed == null) {
+            return null;
+        }
+        return LocalDate.parse(trimmed);
+    }
+
+    private static TenureUnit parseTenureUnit(String value) {
+        String trimmed = trimToNull(value);
+        if (trimmed == null) {
+            return null;
+        }
+        try {
+            return TenureUnit.valueOf(trimmed.toUpperCase());
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
+    }
+
+    private static LocalDate deriveEndDateFromTenure(LocalDate startDate, int tenureValue, TenureUnit tenureUnit) {
+        return switch (tenureUnit) {
+            case DAYS -> startDate.plusDays(tenureValue);
+            case MONTHS -> startDate.plusMonths(tenureValue);
+            case YEARS -> startDate.plusYears(tenureValue);
+        };
+    }
+
+    private static Integer computeRentalDays(
+        LocalDate rentalStartDate,
+        LocalDate rentalEndDate,
+        Integer tenureValue,
+        TenureUnit tenureUnit
+    ) {
+        if (rentalStartDate != null && rentalEndDate != null) {
+            return (int) ChronoUnit.DAYS.between(rentalStartDate, rentalEndDate) + 1;
+        }
+        if (tenureValue != null && tenureUnit != null) {
+            return switch (tenureUnit) {
+                case DAYS -> tenureValue;
+                case MONTHS -> tenureValue * 30;
+                case YEARS -> tenureValue * 365;
+            };
+        }
+        return null;
     }
 
     public static AdminLeadDetailsResponse mapAdminLeadToResponseDTO(Lead lead) {

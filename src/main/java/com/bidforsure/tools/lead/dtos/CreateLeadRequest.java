@@ -16,8 +16,9 @@ public class CreateLeadRequest {
 
     @NotBlank
     private String firstName;
-    @NotBlank
     private String lastName;
+    /** Customer / company name (stored on renter user as businessName). */
+    private String companyName;
     @Email
     private String email;
     @NotBlank

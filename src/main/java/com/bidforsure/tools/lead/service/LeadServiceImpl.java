@@ -157,7 +157,7 @@ public class LeadServiceImpl implements LeadService {
             } else if (RentalUnit.HOUR.toString().equalsIgnoreCase(request.getRentalUnit())) {
                 rentalAmount = rentalAmount * 8;
             }
-            return rentalAmount * leadItem.getRentalDays();
+            return rentalAmount * Optional.ofNullable(leadItem.getRentalDays()).orElse(0);
         }).sum();
         if (totalRentalAmount > 0) {
             if (request.isGstIncluded()) {
@@ -421,6 +421,9 @@ public class LeadServiceImpl implements LeadService {
             user.setEmail(request.getEmail());
             user.setFullName(request.getFirstName()
                 + (StringUtils.isNotBlank(request.getLastName()) ? " " + request.getLastName() : StringUtils.EMPTY));
+            if (StringUtils.isNotBlank(request.getCompanyName())) {
+                user.setBusinessName(request.getCompanyName().trim());
+            }
             user.setRoles(Set.of(UserRole.RENTER));
             return userRepo.save(user);
         });

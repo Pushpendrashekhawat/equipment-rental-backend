@@ -107,6 +107,10 @@ public class ProductServicesImpl implements ProductServices {
             existingProduct.setDescription(product.getDescription());
             existingProduct.setShortDescription(product.getShortDescription());
             existingProduct.setAdditionalDescription(product.getAdditionalDescription());
+            existingProduct.setEnquiry(product.isEnquiry());
+            existingProduct.setMinCapacity(product.getMinCapacity());
+            existingProduct.setMaxCapacity(product.getMaxCapacity());
+            existingProduct.setCapacityUnit(product.getCapacityUnit());
 
             // Update categories
             existingProduct.setCategories(product.getCategories());
