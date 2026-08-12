@@ -24,7 +24,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Set;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @CrossOrigin
@@ -46,6 +46,9 @@ public class ProductController {
         responseModel.setDescription(product.getDescription());
         responseModel.setShortDescription(product.getShortDescription());
         responseModel.setEnquiry(product.isEnquiry());
+        responseModel.setMinCapacity(product.getMinCapacity());
+        responseModel.setMaxCapacity(product.getMaxCapacity());
+        responseModel.setCapacityUnit(product.getCapacityUnit());
 
         if (product.getCategories() != null) {
             responseModel.setCategoryId(product.getCategories().stream()
@@ -69,23 +72,20 @@ public class ProductController {
         return responseModel;
     }
     /**
-     * Add product all details in one with images
-     *
-     * @param primaryImg - product Primary Image
-     * @param othersImg  - list of product secondary images
-     * @return status doe 201 as created
+     * Add product all details in one with images.
+     * Multipart field names match {@link ProductWriteRequest} (admin FE FormData contract).
      */
     @PostMapping(value = "/add", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<?> addProduct(@Valid @ModelAttribute ProductAddRequest request) {
+    public ResponseEntity<?> addProduct(@Valid @ModelAttribute ProductWriteRequest request) {
         try {
+            ResponseEntity<?> validationError = validateWriteRequest(request);
+            if (validationError != null) {
+                return validationError;
+            }
             Product product = new Product();
-            product.setName(request.getName());
-            product.setDescription(request.getDescription());
-            product.setShortDescription(request.getShortDescription());
-            product.setAdditionalDescription(request.getAdditionalDescription());
-            product.setEnquiry(request.isEnquiry());
+            applyWriteRequestFields(product, request);
             if (!request.isEnquiry() && (request.getPrices() == null || request.getPrices().isBlank())) {
-                return ResponseEntity.badRequest().body("Prices are required for rental products");
+                return ResponseModel.error("Prices are required for rental products");
             }
             List<ProductImages> productImages = new ArrayList<>();
             if (request.getPrimaryImg() != null && !request.getPrimaryImg().isEmpty()) {
@@ -97,26 +97,18 @@ public class ProductController {
                 mainImg.setProduct(product);
                 productImages.add(mainImg);
             }
+            if (request.getOthersImg() != null) {
                 for (MultipartFile item : request.getOthersImg()) {
-                        ProductImages secImg = new ProductImages();
-                        secImg.setProductsImageType(ProductsImageType.SECONDARY);
-                        secImg.setImageName(item.getOriginalFilename());
-                        secImg.setImageContentType(item.getContentType());
-                        secImg.setImage(FileUtils.compressFile(item.getBytes()));
-                        secImg.setProduct(product);
-                        productImages.add(secImg);
+                    ProductImages secImg = new ProductImages();
+                    secImg.setProductsImageType(ProductsImageType.SECONDARY);
+                    secImg.setImageName(item.getOriginalFilename());
+                    secImg.setImageContentType(item.getContentType());
+                    secImg.setImage(FileUtils.compressFile(item.getBytes()));
+                    secImg.setProduct(product);
+                    productImages.add(secImg);
+                }
             }
             product.setImages(productImages);
-            List<Category> categoryList = new ArrayList<>();
-            if (request.getCategories() != null) {
-                request.getCategories().forEach(id -> categoryList.add(new Category(id)));
-            }
-            product.setCategories(categoryList);
-            List<Subcategory> subcategoryList = new ArrayList<>();
-            if (request.getSubcategories() != null) {
-                request.getSubcategories().forEach(id -> subcategoryList.add(new Subcategory(id)));
-            }
-            product.setSubcategories(subcategoryList);
             ObjectMapper mapper = new ObjectMapper();
             if (!request.isEnquiry()) {
                 List<ProductPrice> pricesList = mapper.readValue(request.getPrices(), new TypeReference<List<ProductPrice>>() {});
@@ -243,73 +235,79 @@ public class ProductController {
     }
 
     /**
-     * Update product details including name, description, prices, categories, and subcategories
-     * This endpoint updates all product information except images (images are handled separately)
-     *
-     * @param productId             - ID of the product to update
-     * @param name                  - updated product name (required)
-     * @param description           - updated product description (required)
-     * @param shortDescription      - updated short description for listing view (required)
-     * @param additionalDescription - updated additional description/specifications in JSON format (optional)
-     * @param prices                - prices JSON array with smart merge logic:
-     *                              - If productPriceId is provided: Updates existing price entry
-     *                              - If productPriceId is not provided (null/missing): Adds new price entry
-     *                              - Price entries not included in request are soft deleted (isDeleted=true)
-     * @param categories            - updated category IDs (can be multiple)
-     * @param subcategories         - updated subcategory IDs (can be multiple)
-     * @return status 200 OK with success message or error message
+     * Update product details (images handled by dedicated endpoints).
+     * Same multipart field contract as {@code POST /product/add} via {@link ProductWriteRequest}.
      */
-    @PutMapping("update/{productId}")
-    public ResponseEntity<?> updateProduct(@PathVariable long productId, @RequestParam String name, @RequestParam String description, @RequestParam String shortDescription, @RequestParam(required = false, defaultValue = "{}") String additionalDescription, @RequestParam String prices, @RequestParam Set<Long> categories, @RequestParam Set<Long> subcategories, @RequestParam(required = false) Boolean enquiry) {
+    @PutMapping(value = "update/{productId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> updateProduct(@PathVariable long productId,
+                                           @Valid @ModelAttribute ProductWriteRequest request) {
         try {
-            // Validate required fields
-            if (name == null || name.trim().isEmpty()) {
-                return ResponseModel.error("Product name is required");
+            ResponseEntity<?> validationError = validateWriteRequest(request);
+            if (validationError != null) {
+                return validationError;
             }
-            if (categories == null || categories.isEmpty()) {
-                return ResponseModel.error("At least one category is required");
-            }
-            if (subcategories == null || subcategories.isEmpty()) {
-                return ResponseModel.error("At least one subcategory is required");
-            }
-            // Check if product exists
             Product existingProduct = this.productServices.getById(productId);
             if (existingProduct == null) {
                 return ResponseModel.error("Product not found");
             }
-            // Create product object with updated values
             Product product = new Product();
-            if (enquiry != null) {
-                existingProduct.setEnquiry(enquiry);
-            }
             product.setId(productId);
-            product.setName(name.trim());
-            product.setDescription(description.trim());
-            product.setShortDescription(shortDescription.trim());
-            product.setAdditionalDescription(additionalDescription);
-            // Update categories
-            List<Category> categoryList = new ArrayList<>();
-            categories.forEach((val) -> categoryList.add(new Category(val)));
-            product.setCategories(categoryList);
-            // Update subcategories
-            List<Subcategory> subcategoryList = new ArrayList<>();
-            subcategories.forEach((val) -> subcategoryList.add(new Subcategory(val)));
-            product.setSubcategories(subcategoryList);
-            // Parse and validate prices
+            applyWriteRequestFields(product, request);
+
             ObjectMapper mapper = new ObjectMapper();
-            List<ProductPrice> pricesList = mapper.readValue(prices, new TypeReference<>() {
-            });
+            List<ProductPrice> pricesList = mapper.readValue(
+                request.getPrices() != null ? request.getPrices() : "[]",
+                new TypeReference<>() {});
             if (pricesList == null || pricesList.isEmpty()) {
                 return ResponseModel.error("At least one price entry is required");
             }
             product.setPrices(pricesList);
-            // Update the product
             this.productServices.updateProduct(product);
 
             return ResponseModel.success("Product updated successfully");
         } catch (Exception e) {
             return ResponseModel.error("Error updating product: " + e.getMessage());
         }
+    }
+
+    private ResponseEntity<?> validateWriteRequest(ProductWriteRequest request) {
+        if (request.getName() == null || request.getName().trim().isEmpty()) {
+            return ResponseModel.error("Product name is required");
+        }
+        if (request.getCategories() == null || request.getCategories().isEmpty()) {
+            return ResponseModel.error("At least one category is required");
+        }
+        if (request.getSubcategories() == null || request.getSubcategories().isEmpty()) {
+            return ResponseModel.error("At least one subcategory is required");
+        }
+        Optional<String> capacityError = request.validateCapacityBand();
+        if (capacityError.isPresent()) {
+            return ResponseModel.error(capacityError.get());
+        }
+        return null;
+    }
+
+    private void applyWriteRequestFields(Product product, ProductWriteRequest request) {
+        product.setName(request.getName().trim());
+        product.setDescription(request.getDescription() != null ? request.getDescription().trim() : null);
+        product.setShortDescription(request.getShortDescription() != null ? request.getShortDescription().trim() : null);
+        product.setAdditionalDescription(request.getAdditionalDescription());
+        product.setEnquiry(request.isEnquiry());
+        product.setMinCapacity(request.getMinCapacity());
+        product.setMaxCapacity(request.getMaxCapacity());
+        product.setCapacityUnit(request.resolveCapacityUnitOrNull());
+
+        List<Category> categoryList = new ArrayList<>();
+        if (request.getCategories() != null) {
+            request.getCategories().forEach(id -> categoryList.add(new Category(id)));
+        }
+        product.setCategories(categoryList);
+
+        List<Subcategory> subcategoryList = new ArrayList<>();
+        if (request.getSubcategories() != null) {
+            request.getSubcategories().forEach(id -> subcategoryList.add(new Subcategory(id)));
+        }
+        product.setSubcategories(subcategoryList);
     }
 
     /**

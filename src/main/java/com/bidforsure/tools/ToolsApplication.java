@@ -12,6 +12,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.retry.annotation.EnableRetry;
 import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.servlet.config.annotation.ContentNegotiationConfigurer;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
@@ -20,6 +21,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @SpringBootApplication
 @EnableAsync   // Enables @Async on WhatsAppService.sendOtp()
 @EnableRetry   // Enables @Retryable on WhatsAppService.sendOtp()
+@EnableScheduling // Enables @Scheduled methods for periodic lead-supplier matching
 public class ToolsApplication extends SpringBootServletInitializer {
 	public static void main(String[] args) {
 		SpringApplication.run(ToolsApplication.class, args);

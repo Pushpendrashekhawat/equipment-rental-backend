@@ -3,8 +3,8 @@ package com.bidforsure.tools.products.repositories;
 import com.bidforsure.tools.cartCheckout.models.CartItemProjection;
 import com.bidforsure.tools.categories.models.Category;
 import com.bidforsure.tools.categories.models.Subcategory;
+import com.bidforsure.tools.products.enums.CapacityUnit;
 import com.bidforsure.tools.products.models.Product;
-import com.bidforsure.tools.products.models.ProductResponseModel;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -57,4 +57,19 @@ public interface ProductRepo extends JpaRepository<Product, Long> {
     GROUP BY p.id, p.name, p.description, p.short_description, p.enquiry
     """, nativeQuery = true)
     List<Product> findProductsBySubcategoryId(@Param("subcategoryId") Long subcategoryId);
+
+    @Query("""
+        SELECT DISTINCT p FROM Product p
+        JOIN p.subcategories s
+        WHERE s.id = :subcategoryId
+          AND p.minCapacity IS NOT NULL AND p.maxCapacity IS NOT NULL
+          AND :capacity >= p.minCapacity AND :capacity <= p.maxCapacity
+          AND :capacityUnit = p.capacityUnit
+        """)
+    List<Product> findMatchingRangeForSubcategoryAndCapacityAndCapacityUnit(
+        @Param("subcategoryId") long subcategoryId,
+        @Param("capacity") double capacity,
+        @Param("capacityUnit") CapacityUnit capacityUnit,
+        Pageable pageable
+    );
 }

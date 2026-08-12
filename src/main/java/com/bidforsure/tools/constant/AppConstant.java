@@ -3,7 +3,8 @@ package com.bidforsure.tools.constant;
 public class AppConstant {
     private AppConstant() {
     }
-
+    public static final String SEND_OTP_DISABLED = "send.otp.disabled";
+    public static final String GST_VERIFICATION_DISABLED = "gst.verification.disabled";
     public static final String TEMPLATE_ID = "697b00e0c4c28d5fa30a2666";
     public static final String OTP_GENERATED_SUCCESS = "OTP generated successfully";
     public static final String OTP_SENT_SUCCESS = "OTP sent successfully";
@@ -13,6 +14,7 @@ public class AppConstant {
     public static final String UNAUTHORIZED = "Unauthorized access";
     public static final String IN_CODE = "+91";
     public static final String ACCOUNT_LOCKED = "Your account has been locked, please contact the administrator";
+    public static final String ADMIN_ACCESS_DENIED = "Admin Access denied.";
     public static final String ACCOUNT_EXPIRED = "Your account has been suspended, please contact the administrator";
     public static final String CREDENTIALS_EXPIRED = "Your credentials have expired, please contact the administrator";
     public static final String ACCOUNT_DISABLED = "Your account has been disabled, please contact the administrator";
@@ -85,6 +87,8 @@ public class AppConstant {
     public static final String DEFAULT_PRODUCT_NAME = "Equipment";
     public static final String NEW_ENQUIRY_SUBJECT = "New Enquiry - ";
     public static final String PRODUCT_ENQUIRY_TEMPLATE = "product-enquiry";
+    public static final String NEW_SUPPLIER_QUOTE_SUBJECT = "New Supplier Quote - ";
+    public static final String ADMIN_SUPPLIER_QUOTE_TEMPLATE = "admin-supplier-quote-notification";
     public static final String PRODUCT_NAMES = "productNames";
     public static final String INVALID_CART_ID = "Invalid CartId";
     public static final String NEW_CHECKOUT_SUBMITTED = "New Checkout Submitted - ";

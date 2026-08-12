@@ -1,0 +1,755 @@
+INSERT INTO category
+(
+    name,
+    description,
+    status,
+    created_by,
+    modified_by,
+    created_date,
+    modified_date
+)
+VALUES
+('Earthmoving Equipment', 'Excavation and earthmoving machinery', true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('Material Handling Equipment', 'Material lifting and handling equipment', true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('Transportation Vehicles', 'Vehicles used for transporting materials and machinery', true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('Road Construction Equipment', 'Equipment used in road construction projects', true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('Concrete Equipment', 'Equipment used for concrete production and placement', true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('Foundation Equipment', 'Equipment used in foundation and piling work', true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('Mining Equipment', 'Equipment used in mining and quarry operations', true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+
+INSERT INTO subcategory
+(
+    name,
+    description,
+    category_id,
+    status,
+    created_by,
+    modified_by,
+    created_date,
+    modified_date
+)
+VALUES
+
+-- Earthmoving Equipment
+('Excavators', 'Crawler and wheeled excavators',
+ (SELECT id FROM category WHERE name = 'Earthmoving Equipment'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Backhoe Loaders', 'JCB and backhoe loaders',
+ (SELECT id FROM category WHERE name = 'Earthmoving Equipment'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Bulldozers', 'Tracked bulldozers',
+ (SELECT id FROM category WHERE name = 'Earthmoving Equipment'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Motor Graders', 'Road grading equipment',
+ (SELECT id FROM category WHERE name = 'Earthmoving Equipment'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+-- Material Handling Equipment
+('Hydra Cranes', 'Pick and carry cranes',
+ (SELECT id FROM category WHERE name = 'Material Handling Equipment'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Mobile Cranes', 'Truck mounted cranes',
+ (SELECT id FROM category WHERE name = 'Material Handling Equipment'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Forklifts', 'Material handling forklifts',
+ (SELECT id FROM category WHERE name = 'Material Handling Equipment'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+-- Transportation Vehicles
+('Tipper Trucks', 'Construction tipper trucks',
+ (SELECT id FROM category WHERE name = 'Transportation Vehicles'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Dump Trucks', 'Heavy duty dump trucks',
+ (SELECT id FROM category WHERE name = 'Transportation Vehicles'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Trailers', 'Heavy equipment trailers',
+ (SELECT id FROM category WHERE name = 'Transportation Vehicles'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Water Tankers', 'Water supply tankers',
+ (SELECT id FROM category WHERE name = 'Transportation Vehicles'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+-- Road Construction Equipment
+('Road Rollers', 'Compaction rollers',
+ (SELECT id FROM category WHERE name = 'Road Construction Equipment'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Asphalt Pavers', 'Road paving machines',
+ (SELECT id FROM category WHERE name = 'Road Construction Equipment'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+-- Concrete Equipment
+('Concrete Mixers', 'Concrete mixing equipment',
+ (SELECT id FROM category WHERE name = 'Concrete Equipment'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Transit Mixers', 'Ready mix concrete vehicles',
+ (SELECT id FROM category WHERE name = 'Concrete Equipment'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Concrete Pumps', 'Boom and line concrete pumps',
+ (SELECT id FROM category WHERE name = 'Concrete Equipment'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+-- Foundation Equipment
+('Pile Rigs', 'Foundation piling rigs',
+ (SELECT id FROM category WHERE name = 'Foundation Equipment'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Rotary Drilling Rigs', 'Rotary drilling machines',
+ (SELECT id FROM category WHERE name = 'Foundation Equipment'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+-- Mining Equipment
+('Rock Breakers', 'Hydraulic rock breakers',
+ (SELECT id FROM category WHERE name = 'Mining Equipment'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Mining Excavators', 'Heavy mining excavators',
+ (SELECT id FROM category WHERE name = 'Mining Equipment'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Drilling Rigs', 'Mining drilling rigs',
+ (SELECT id FROM category WHERE name = 'Mining Equipment'),
+ true, 'SYSTEM', 'SYSTEM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+
+
+
+ INSERT INTO product
+(
+    name,
+    description,
+    short_description,
+    enquiry,
+    min_capacity,
+    max_capacity,
+    capacity_unit,
+    status,
+    created_by,
+    modified_by,
+    created_date,
+    modified_date
+)
+VALUES
+
+('JCB 3DX Backhoe Loader',
+ 'JCB backhoe loader suitable for excavation and loading work.',
+ 'JCB 3DX',
+ false,
+ 0.3,
+ 1.0,
+ 'CUM',
+ true,
+ 'SYSTEM',
+ 'SYSTEM',
+ CURRENT_TIMESTAMP,
+ CURRENT_TIMESTAMP),
+
+('CAT 320 Excavator',
+ '20 Ton crawler excavator for heavy earthmoving projects.',
+ '20 Ton Excavator',
+ false,
+ 20,
+ 20,
+ 'TON',
+ true,
+ 'SYSTEM',
+ 'SYSTEM',
+ CURRENT_TIMESTAMP,
+ CURRENT_TIMESTAMP),
+
+('Komatsu PC210 Excavator',
+ '21 Ton excavator suitable for construction and mining.',
+ '21 Ton Excavator',
+ false,
+ 21,
+ 21,
+ 'TON',
+ true,
+ 'SYSTEM',
+ 'SYSTEM',
+ CURRENT_TIMESTAMP,
+ CURRENT_TIMESTAMP),
+
+('ACE Hydra 14 Ton Crane',
+ 'Hydra crane for lifting and material handling.',
+ '14 Ton Hydra',
+ false,
+ 14,
+ 14,
+ 'TON',
+ true,
+ 'SYSTEM',
+ 'SYSTEM',
+ CURRENT_TIMESTAMP,
+ CURRENT_TIMESTAMP),
+
+('ACE 25 Ton Mobile Crane',
+ 'Mobile crane for infrastructure projects.',
+ '25 Ton Crane',
+ false,
+ 25,
+ 25,
+ 'TON',
+ true,
+ 'SYSTEM',
+ 'SYSTEM',
+ CURRENT_TIMESTAMP,
+ CURRENT_TIMESTAMP),
+
+('Tata Signa Tipper',
+ 'Tipper truck for construction material transport.',
+ 'Tipper Truck',
+ false,
+ 16,
+ 25,
+ 'TON',
+ true,
+ 'SYSTEM',
+ 'SYSTEM',
+ CURRENT_TIMESTAMP,
+ CURRENT_TIMESTAMP),
+
+('BharatBenz Dump Truck',
+ 'Heavy-duty dump truck.',
+ 'Dump Truck',
+ false,
+ 25,
+ 35,
+ 'TON',
+ true,
+ 'SYSTEM',
+ 'SYSTEM',
+ CURRENT_TIMESTAMP,
+ CURRENT_TIMESTAMP),
+
+('Volvo DD90 Road Roller',
+ 'Road compaction roller.',
+ 'Road Roller',
+ false,
+ 9,
+ 9,
+ 'TON',
+ true,
+ 'SYSTEM',
+ 'SYSTEM',
+ CURRENT_TIMESTAMP,
+ CURRENT_TIMESTAMP),
+
+('Schwing Concrete Pump',
+ 'Concrete boom pump.',
+ 'Concrete Pump',
+ false,
+ 0,
+ 0,
+ 'OTHER',
+ true,
+ 'SYSTEM',
+ 'SYSTEM',
+ CURRENT_TIMESTAMP,
+ CURRENT_TIMESTAMP),
+
+('Transit Mixer 6 Cum',
+ 'Ready mix concrete transit mixer.',
+ 'Transit Mixer',
+ false,
+ 6,
+ 6,
+ 'CUM',
+ true,
+ 'SYSTEM',
+ 'SYSTEM',
+ CURRENT_TIMESTAMP,
+ CURRENT_TIMESTAMP),
+
+('Pile Rig SR205',
+ 'Foundation piling machine.',
+ 'Pile Rig',
+ false,
+ 20,
+ 20,
+ 'METER',
+ true,
+ 'SYSTEM',
+ 'SYSTEM',
+ CURRENT_TIMESTAMP,
+ CURRENT_TIMESTAMP),
+
+('Hydraulic Rock Breaker',
+ 'Rock breaking attachment for excavators.',
+ 'Rock Breaker',
+ false,
+ 0,
+ 0,
+ 'OTHER',
+ true,
+ 'SYSTEM',
+ 'SYSTEM',
+ CURRENT_TIMESTAMP,
+ CURRENT_TIMESTAMP);
+
+
+
+ INSERT INTO product_category(product_id, category_id)
+
+SELECT p.id, c.id
+FROM product p
+JOIN category c ON c.name = 'Earthmoving Equipment'
+WHERE p.name IN
+(
+'JCB 3DX Backhoe Loader',
+'CAT 320 Excavator',
+'Komatsu PC210 Excavator'
+)
+
+UNION ALL
+
+SELECT p.id, c.id
+FROM product p
+JOIN category c ON c.name = 'Material Handling Equipment'
+WHERE p.name IN
+(
+'ACE Hydra 14 Ton Crane',
+'ACE 25 Ton Mobile Crane'
+)
+
+UNION ALL
+
+SELECT p.id, c.id
+FROM product p
+JOIN category c ON c.name = 'Transportation Vehicles'
+WHERE p.name IN
+(
+'Tata Signa Tipper',
+'BharatBenz Dump Truck'
+)
+
+UNION ALL
+
+SELECT p.id, c.id
+FROM product p
+JOIN category c ON c.name = 'Road Construction Equipment'
+WHERE p.name IN
+(
+'Volvo DD90 Road Roller'
+)
+
+UNION ALL
+
+SELECT p.id, c.id
+FROM product p
+JOIN category c ON c.name = 'Concrete Equipment'
+WHERE p.name IN
+(
+'Schwing Concrete Pump',
+'Transit Mixer 6 Cum'
+)
+
+UNION ALL
+
+SELECT p.id, c.id
+FROM product p
+JOIN category c ON c.name = 'Foundation Equipment'
+WHERE p.name IN
+(
+'Pile Rig SR205'
+)
+
+UNION ALL
+
+SELECT p.id, c.id
+FROM product p
+JOIN category c ON c.name = 'Mining Equipment'
+WHERE p.name IN
+(
+'Hydraulic Rock Breaker'
+);
+
+
+
+INSERT INTO product_subcategory(product_id, subcategory_id)
+
+SELECT p.id, s.id
+FROM product p
+JOIN subcategory s ON s.name = 'Backhoe Loaders'
+WHERE p.name = 'JCB 3DX Backhoe Loader'
+
+UNION ALL
+
+SELECT p.id, s.id
+FROM product p
+JOIN subcategory s ON s.name = 'Excavators'
+WHERE p.name IN
+(
+'CAT 320 Excavator',
+'Komatsu PC210 Excavator'
+)
+
+UNION ALL
+
+SELECT p.id, s.id
+FROM product p
+JOIN subcategory s ON s.name = 'Hydra Cranes'
+WHERE p.name = 'ACE Hydra 14 Ton Crane'
+
+UNION ALL
+
+SELECT p.id, s.id
+FROM product p
+JOIN subcategory s ON s.name = 'Mobile Cranes'
+WHERE p.name = 'ACE 25 Ton Mobile Crane'
+
+UNION ALL
+
+SELECT p.id, s.id
+FROM product p
+JOIN subcategory s ON s.name = 'Tipper Trucks'
+WHERE p.name = 'Tata Signa Tipper'
+
+UNION ALL
+
+SELECT p.id, s.id
+FROM product p
+JOIN subcategory s ON s.name = 'Dump Trucks'
+WHERE p.name = 'BharatBenz Dump Truck'
+
+UNION ALL
+
+SELECT p.id, s.id
+FROM product p
+JOIN subcategory s ON s.name = 'Road Rollers'
+WHERE p.name = 'Volvo DD90 Road Roller'
+
+UNION ALL
+
+SELECT p.id, s.id
+FROM product p
+JOIN subcategory s ON s.name = 'Concrete Pumps'
+WHERE p.name = 'Schwing Concrete Pump'
+
+UNION ALL
+
+SELECT p.id, s.id
+FROM product p
+JOIN subcategory s ON s.name = 'Transit Mixers'
+WHERE p.name = 'Transit Mixer 6 Cum'
+
+UNION ALL
+
+SELECT p.id, s.id
+FROM product p
+JOIN subcategory s ON s.name = 'Pile Rigs'
+WHERE p.name = 'Pile Rig SR205'
+
+UNION ALL
+
+SELECT p.id, s.id
+FROM product p
+JOIN subcategory s ON s.name = 'Rock Breakers'
+WHERE p.name = 'Hydraulic Rock Breaker';
+
+
+
+INSERT INTO users
+(
+    email,
+    full_name,
+    phone_number,
+    password,
+    role,
+    gst,
+    pan_card,
+    job_site_address,
+    address1,
+    address2,
+    city,
+    state,
+    pin_code,
+    otp,
+    otp_expiry
+)
+VALUES
+(
+    'nimesh@example.com',
+    'Nimesh Neekhra',
+    '9876543210',
+    NULL,
+    'RENTER',
+    '22AAAAA0000A1Z5',
+    'AAAAA1234A',
+    'DLF Cyber City Project Site',
+    'Tower A',
+    'Near Cyber Hub',
+    'Gurgaon',
+    'Haryana',
+    '122002',
+    NULL,
+    NULL
+);
+
+INSERT INTO address
+(
+    address_line,
+    city,
+    state,
+    pincode,
+    district,
+    location_name,
+    address_type,
+    created_date,
+    modified_date,
+    created_by,
+    is_deleted
+)
+VALUES
+(
+    'DLF Cyber City Phase 2',
+    'Gurgaon',
+    'Haryana',
+    '122002',
+    'Gurugram',
+    'Metro Station Site',
+    'JOBSITE',
+    CURRENT_TIMESTAMP,
+    CURRENT_TIMESTAMP,
+    'SYSTEM',
+    false
+),
+(
+    'Sector 44 Office',
+    'Gurgaon',
+    'Haryana',
+    '122003',
+    'Gurugram',
+    'Corporate Office',
+    'BILLING',
+    CURRENT_TIMESTAMP,
+    CURRENT_TIMESTAMP,
+    'SYSTEM',
+    false
+);
+
+
+
+
+INSERT INTO lead
+(
+    user_id,
+    lead_number,
+    lead_status,
+    gst_number,
+    jobsite_address_id,
+    billing_address_id,
+    project_name,
+    project_type,
+    shift_type,
+    shift_hrs,
+    contract_type,
+    food_included,
+    accommodation_included,
+    operator_included,
+    fuel_included,
+    advance_rent_months,
+    is_advance_included,
+    payment_term_days,
+    estimated_rental_amount,
+    estimated_total_gst,
+    estimated_sub_total,
+    estimated_total_amount,
+    is_booking_amount_paid,
+    booking_amount,
+    created_date,
+    modified_date,
+    created_by,
+    modified_by,
+    is_deleted
+)
+VALUES
+(
+    (SELECT user_id FROM users WHERE phone_number = '9876543210'),
+    'LD-20260531-001',
+    'NEW',
+    '22AAAAA0000A1Z5',
+    (SELECT address_id FROM address WHERE location_name = 'Metro Expansion Site'),
+    (SELECT address_id FROM address WHERE location_name = 'Corporate Office'),
+    'Delhi Metro Extension',
+    'Infrastructure',
+    'DOUBLE',
+    12,
+    'MONTHLY',
+    true,
+    true,
+    true,
+    false,
+    1,
+    true,
+    30,
+    1105000,
+    198900,
+    1105000,
+    1303900,
+    false,
+    50000,
+    CURRENT_TIMESTAMP,
+    CURRENT_TIMESTAMP,
+    'SYSTEM',
+    'SYSTEM',
+    false
+);
+
+INSERT INTO lead_item
+(
+    lead_id,
+    product_id,
+    quantity,
+    rental_start_date,
+    rental_end_date,
+    rental_days,
+    rental_unit,
+    rental_unit_rate,
+    estimated_unit_rate,
+    estimated_total_rate,
+    preferred_model_year,
+    preferred_model_brand,
+    item_status,
+    created_date,
+    modified_date,
+    created_by,
+    modified_by,
+    is_deleted
+)
+VALUES
+(
+    (SELECT lead_id FROM lead WHERE lead_number = 'LD-20260531-001'),
+    (SELECT id FROM product WHERE name = 'CAT 320 Excavator'),
+    2,
+    '2026-06-10',
+    '2026-07-09',
+    30,
+    'DAY',
+    12000,
+    12000,
+    720000,
+    '2022+',
+    'CAT',
+    'REQUESTED',
+    CURRENT_TIMESTAMP,
+    CURRENT_TIMESTAMP,
+    'SYSTEM',
+    'SYSTEM',
+    false
+);
+
+
+INSERT INTO lead_item
+(
+    lead_id,
+    product_id,
+    quantity,
+    rental_start_date,
+    rental_end_date,
+    rental_days,
+    rental_unit,
+    rental_unit_rate,
+    estimated_unit_rate,
+    estimated_total_rate,
+    preferred_model_year,
+    preferred_model_brand,
+    item_status,
+    created_date,
+    modified_date,
+    created_by,
+    modified_by,
+    is_deleted
+)
+VALUES
+(
+    (SELECT lead_id FROM lead WHERE lead_number = 'LD-20260531-001'),
+    (SELECT id FROM product WHERE name = 'JCB 3DX Backhoe Loader'),
+    3,
+    '2026-06-10',
+    '2026-07-09',
+    30,
+    'DAY',
+    3500,
+    3500,
+    315000,
+    '2021+',
+    'JCB',
+    'REQUESTED',
+    CURRENT_TIMESTAMP,
+    CURRENT_TIMESTAMP,
+    'SYSTEM',
+    'SYSTEM',
+    false
+);
+
+
+INSERT INTO lead_item
+(
+    lead_id,
+    product_id,
+    quantity,
+    rental_start_date,
+    rental_end_date,
+    rental_days,
+    rental_unit,
+    rental_unit_rate,
+    estimated_unit_rate,
+    estimated_total_rate,
+    preferred_model_year,
+    preferred_model_brand,
+    item_status,
+    created_date,
+    modified_date,
+    created_by,
+    modified_by,
+    is_deleted
+)
+VALUES
+(
+    (SELECT lead_id FROM lead WHERE lead_number = 'LD-20260531-001'),
+    (SELECT id FROM product WHERE name = 'ACE Hydra 14 Ton Crane'),
+    1,
+    '2026-06-15',
+    '2026-06-25',
+    10,
+    'DAY',
+    7000,
+    7000,
+    70000,
+    '2020+',
+    'ACE',
+    'REQUESTED',
+    CURRENT_TIMESTAMP,
+    CURRENT_TIMESTAMP,
+    'SYSTEM',
+    'SYSTEM',
+    false
+);
+
+INSERT INTO lead_item_mapping
+(
+    lead_item_id,
+    supplier_equipment_id,
+    match_score,
+    distance_km,
+    is_matched,
+    matched_date,
+    created_date,
+    created_by
+)
+VALUES
+(1, 1, 95, 5, TRUE, NOW(), NOW(), 'SYSTEM'),
+(2, 1, 90, 8, TRUE, NOW(), NOW(), 'SYSTEM'),
+(3, 1, 90, 8, TRUE, NOW(), NOW(), 'SYSTEM');

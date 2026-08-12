@@ -1,0 +1,127 @@
+{
+  "info": {
+    "_postman_id": "72cf5d5e-b0c8-417b-a883-b7416fd5f827",
+    "name": "Dashboard",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "30416507"
+  },
+  "item": [
+    {
+      "name": "get Current Supplier Details",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6W3siYXV0aG9yaXR5IjoiUk9MRV9TVVBQTElFUiJ9XSwic3ViIjoiOTk5OTk5OTg4OSIsImlhdCI6MTc3OTYwNTk4MCwiZXhwIjoxNzc5NjQ5MTgwfQ.8bMtO3z2vHxN2jQgonSyB4AoKQuTYirn5WcqqgqVv_w",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/supplier/dashboard",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "supplier",
+            "dashboard"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "get Current Supplier Details",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/v1/supplier/dashboard",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "supplier",
+                "dashboard"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Vary",
+              "value": "Origin"
+            },
+            {
+              "key": "Vary",
+              "value": "Access-Control-Request-Method"
+            },
+            {
+              "key": "Vary",
+              "value": "Access-Control-Request-Headers"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "X-XSS-Protection",
+              "value": "0"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, no-store, max-age=0, must-revalidate"
+            },
+            {
+              "key": "Pragma",
+              "value": "no-cache"
+            },
+            {
+              "key": "Expires",
+              "value": "0"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "DENY"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Date",
+              "value": "Sun, 24 May 2026 08:37:22 GMT"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=60"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"data\": {\n        \"supplierId\": 6,\n        \"isRegistered\": true,\n        \"verificationStatus\": \"PENDING\",\n        \"profileCompletionPercentage\": 100,\n        \"isActive\": true,\n        \"isBankDetailsAdded\": true,\n        \"isBusinessDetailsAdded\": true,\n        \"isEquipmentAdded\": true,\n        \"isEquipmentDocumentsAdded\": true,\n        \"isEquipmentImagesAdded\": true\n    },\n    \"count\": 1,\n    \"message\": \"Supplier details retrieved\",\n    \"status\": \"success\"\n}"
+        }
+      ]
+    }
+  ]
+}

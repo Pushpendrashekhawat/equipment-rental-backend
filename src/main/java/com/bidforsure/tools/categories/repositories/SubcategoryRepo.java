@@ -27,4 +27,7 @@ public interface SubcategoryRepo extends JpaRepository<Subcategory, Long> {
            "JOIN p.prices pp " +
            "WHERE s.id = :subcategoryId AND pp.amountDaily > 0")
     Integer findMinimumDailyPriceBySubcategoryId(@Param("subcategoryId") Long subcategoryId);
+
+    @Query("SELECT s FROM Subcategory s where s.id IN :subcategoryIds")
+    List<Subcategory> findSubCategoryBySubcategoryIds(@Param("subcategoryIds") List<Long> subcategoryIds);
 }

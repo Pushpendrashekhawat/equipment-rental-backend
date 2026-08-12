@@ -1,0 +1,160 @@
+package com.bidforsure.tools.supplier.controllers;
+
+import com.bidforsure.tools.supplier.dtos.*;
+import com.bidforsure.tools.supplier.services.SupplierService;
+import com.bidforsure.tools.users.models.User;
+import com.bidforsure.tools.utils.ResponseModel;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Pattern;
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.core.Authentication;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@CrossOrigin
+@RestController
+@RequestMapping("api/v1/supplier")
+@Validated
+@AllArgsConstructor
+@Slf4j
+public class SupplierOnboardingController {
+
+    private final SupplierService supplierService;
+
+    /**
+     * STEP 2: GST Verification
+     * POST /api/v1/supplier/1/register/gst
+     * Request: { "gstNumber": "29ABCTE1234F1Z2" }
+     */
+    @Secured("ROLE_SUPPLIER")
+    @PostMapping("/{supplierId}/register/gst")
+    public ResponseEntity<?> verifyGST(Authentication authentication, @PathVariable long supplierId, @RequestParam @Pattern(regexp = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][A-Z0-9]Z[A-Z0-9]$", message = "Invalid GST number") String gstNumber) {
+        try {
+            SupplierResponseDTO supplier = supplierService.verifyAndSaveGST((User) authentication.getPrincipal(), gstNumber);
+            return ResponseModel.success("GST verified successfully. Proceed to business details.", supplier);
+        } catch (Exception e) {
+            log.error("GST verification failed: {}", e.getMessage());
+            return ResponseModel.error(e.getMessage());
+        }
+    }
+
+    /**
+     * STEP 4: Select Equipment Categories
+     * POST /api/v1/supplier/1/register/categories
+     * Request: { "subcategoryIds": [1, 2, 3] }
+     */
+    @Secured("ROLE_SUPPLIER")
+    @PostMapping("/{supplierId}/register/categories")
+    public ResponseEntity<?> selectEquipmentCategories(Authentication authentication, @PathVariable long supplierId, @RequestBody List<Long> subcategoryIds) {
+        log.info("Equipment categories selection for supplier: {}", supplierId);
+        try {
+            SupplierResponseDTO supplier = supplierService.selectEquipmentCategories((User) authentication.getPrincipal(), subcategoryIds);
+            return ResponseModel.success("Equipment categories selected. Proceed to dashboard to add equipment and bank details.", supplier);
+        } catch (Exception e) {
+            log.error("Category selection failed: {}", e.getMessage());
+            return ResponseModel.error(e.getMessage());
+        }
+    }
+
+    /**
+     * Get Onboarding Progress
+     * GET /api/v1/supplier/1/progress
+     */
+    @Secured("ROLE_SUPPLIER")
+    @GetMapping("/{supplierId}/progress")
+    public ResponseEntity<?> getOnboardingProgress(@PathVariable long supplierId) {
+        try {
+            SupplierOnboardingStepDTO progress = supplierService.getOnboardingProgress(supplierId);
+            return ResponseModel.success("Onboarding progress retrieved", progress);
+        } catch (Exception e) {
+            log.error("Progress fetch failed: {}", e.getMessage());
+            return ResponseModel.error(e.getMessage());
+        }
+    }
+
+    /**
+     * Get Supplier Details
+     * GET /api/v1/supplier/1
+     */
+    @Secured("ROLE_SUPPLIER")
+    @GetMapping("/{supplierId}")
+    public ResponseEntity<?> getSupplierDetails(Authentication authentication, @PathVariable long supplierId) {
+        try {
+            SupplierResponseDTO supplier = supplierService.getSupplierById((User) authentication.getPrincipal(), supplierId);
+            return ResponseModel.success("Supplier details retrieved", supplier);
+        } catch (Exception e) {
+            log.error("Supplier fetch failed: {}", e.getMessage());
+            return ResponseModel.error(e.getMessage());
+        }
+    }
+
+    /**
+     * Update Supplier
+     * PUT /api/v1/supplier/1
+     */
+    @Secured("ROLE_SUPPLIER")
+    @PutMapping("/{supplierId}")
+    public ResponseEntity<?> updateSupplier(@PathVariable long supplierId, @Valid @RequestBody SupplierRegistrationRequestDTO requestDTO) {
+        try {
+            SupplierResponseDTO supplier = supplierService.updateSupplier(supplierId, requestDTO);
+            return ResponseModel.success("Supplier updated successfully", supplier);
+        } catch (Exception e) {
+            log.error("Supplier update failed: {}", e.getMessage());
+            return ResponseModel.error(e.getMessage());
+        }
+    }
+
+    /**
+     * Delete Supplier (Soft Delete)
+     * DELETE /api/v1/supplier/1
+     */
+    @Secured("ROLE_ADMIN")
+    @DeleteMapping("/{supplierId}")
+    public ResponseEntity<?> deleteSupplier(@PathVariable long supplierId) {
+        try {
+            supplierService.deleteSupplier(supplierId);
+            return ResponseModel.success("Supplier deleted successfully");
+        } catch (Exception e) {
+            log.error("Supplier deletion failed: {}", e.getMessage());
+            return ResponseModel.error(e.getMessage());
+        }
+    }
+
+    /**
+     * Verify Supplier (Admin)
+     * PUT /api/v1/supplier/1/verify
+     */
+    @Secured("ROLE_ADMIN")
+    @PutMapping("/{supplierId}/verify")
+    public ResponseEntity<?> verifySupplier(@PathVariable long supplierId) {
+        try {
+            SupplierResponseDTO supplier = supplierService.verifySupplier(supplierId);
+            return ResponseModel.success("Supplier verified successfully", supplier);
+        } catch (Exception e) {
+            log.error("Supplier verification failed: {}", e.getMessage());
+            return ResponseModel.error(e.getMessage());
+        }
+    }
+
+    /**
+     * Reject Supplier (Admin)
+     * PUT /api/v1/supplier/1/reject
+     */
+    @Secured("ROLE_ADMIN")
+    @PutMapping("/{supplierId}/reject")
+    public ResponseEntity<?> rejectSupplier(@PathVariable long supplierId, @RequestParam(required = false) String notes) {
+        try {
+            SupplierResponseDTO supplier = supplierService.rejectSupplier(supplierId, notes != null ? notes : "");
+            return ResponseModel.success("Supplier rejected successfully", supplier);
+        } catch (Exception e) {
+            log.error("Supplier rejection failed: {}", e.getMessage());
+            return ResponseModel.error(e.getMessage());
+        }
+    }
+}
+

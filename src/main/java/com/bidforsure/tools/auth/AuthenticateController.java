@@ -3,12 +3,15 @@ package com.bidforsure.tools.auth;
 import com.bidforsure.tools.auth.request.GuestUserRequest;
 import com.bidforsure.tools.auth.request.LoginRequest;
 import com.bidforsure.tools.auth.request.VerifyOtpRequest;
+import com.bidforsure.tools.auth.response.AdminLoginResponse;
 import com.bidforsure.tools.auth.response.GuestResponse;
 import com.bidforsure.tools.auth.response.LoginResponse;
 import com.bidforsure.tools.constant.AppConstant;
+import com.bidforsure.tools.exceptions.BadRequestException;
 import com.bidforsure.tools.security.JwtService;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.smsGateway.WhatsAppService;
+import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.repositories.UserRepo;
 import com.bidforsure.tools.users.services.UserService;
 import com.bidforsure.tools.utils.OtpUtils;
@@ -20,6 +23,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -36,12 +40,14 @@ public class AuthenticateController {
     private UserService userService;
     private UserRepo userRepo;
     private final WhatsAppService whatsAppService;
-    public AuthenticateController(AuthenticationManager authenticationManager, JwtService jwtService, UserService userService, UserRepo userRepo, WhatsAppService whatsAppService) {
+    private final PasswordEncoder passwordEncoder;
+    public AuthenticateController(AuthenticationManager authenticationManager, JwtService jwtService, UserService userService, UserRepo userRepo, WhatsAppService whatsAppService, PasswordEncoder passwordEncoder) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.userService = userService;
         this.userRepo = userRepo;
         this.whatsAppService = whatsAppService;
+        this.passwordEncoder = passwordEncoder;
     }
     /**
      * Generate token and user details
@@ -53,45 +59,34 @@ public class AuthenticateController {
     public ResponseEntity<?> generateTokenValue(@RequestBody @Valid LoginRequest loginRequest) {
         ResponseEntity<?> auth = authenticateUser(loginRequest.getUserName(), loginRequest.getPassword());
         if (auth != null) return auth;
-        UserDetails userDetails = this.userService.loadUserByUsername(loginRequest.getUserName());
-        String token = this.jwtService.generateToken(userDetails);
-        final User user = this.userService.userByEmail(loginRequest.getUserName());
-        return ResponseEntity.ok(LoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(user.getRole()).token(token).build());
+        User user = userRepo.findByEmail(loginRequest.getUserName());
+        String token = this.jwtService.generateToken(user);
+        return ResponseEntity.ok(AdminLoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(UserRole.ADMIN).token(token).build());
     }
     @PostMapping("refreshToken")
     public ResponseEntity<?> refreshTokenValue(@RequestBody Map<String, String> refreshToken) {
         String jwt = refreshToken.get(AppConstant.TOKEN);
-        String userEmail = null;
+        String phoneNumber = null;
         try {
-            userEmail = this.jwtService.extractUserName(jwt);
+            phoneNumber = this.jwtService.extractUserName(jwt);
         } catch (ExpiredJwtException e) {
             String username = e.getClaims().getSubject();
             UserDetails userDetails = this.userService.loadUserByUsername(username);
             String token = this.jwtService.generateToken(userDetails);
-            final User user = this.userService.userByEmail(username);
+            final User user = this.userService.getUserByPhoneNumber(username);
 
-            return ResponseEntity.ok(LoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(user.getRole()).token(token).build());
+            return ResponseEntity.ok(LoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(user.getRoles()).token(token).build());
         }
-        UserDetails userDetails = userService.userDetailsService().loadUserByUsername(userEmail);
+        UserDetails userDetails = userService.userDetailsService().loadUserByUsername(phoneNumber);
         String token = this.jwtService.generateToken(userDetails);
-        final User user = this.userService.userByEmail(userEmail);
+        final User user = this.userService.getUserByPhoneNumber(phoneNumber);
 
-        return ResponseEntity.ok(LoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(user.getRole()).token(token).build());
+        return ResponseEntity.ok(LoginResponse.builder().userId(user.getUserId()).email(user.getEmail()).fullName(user.getFullName()).contactNumber(user.getPhoneNumber()).userRole(user.getRoles()).token(token).build());
     }
     @PostMapping("login")
     public ResponseEntity<Object> userLogin(@RequestBody @Valid GuestUserRequest request) {
-        String phoneNumber = request.getPhoneNumber();
-        String otp = OtpUtils.generateOtp(4);
-        LocalDateTime expiry = OtpUtils.getOtpExpiry(10);
-        User user = userService.findOrCreateOtpUser(phoneNumber);
-        user.setOtp(otp);
-        user.setOtpExpiry(expiry);
-        userRepo.save(user);
-
-        // Sends OTP via WhatsApp in background thread — endpoint responds instantly
-        whatsAppService.sendOtp(phoneNumber, otp);
-        // OTP removed from response — user receives it on WhatsApp
-        return ResponseEntity.ok(new GuestResponse(phoneNumber, AppConstant.OTP_SENT_SUCCESS));
+        userService.createOrUpdateUserWithOtp(request.getPhoneNumber(), UserRole.RENTER);
+        return ResponseEntity.ok(new GuestResponse(request.getPhoneNumber(), AppConstant.OTP_SENT_SUCCESS));
     }
     // in progress
     @PostMapping("verify-otp")
@@ -109,7 +104,7 @@ public class AuthenticateController {
         guestUser.setOtp(null);
         guestUser.setOtpExpiry(null);
         userRepo.save(guestUser);
-        return ResponseEntity.ok(new LoginResponse(guestUser.getUserId(), guestUser.getEmail(), guestUser.getPhoneNumber(), guestUser.getFullName(), guestUser.getRole(), token));
+        return ResponseEntity.ok(new LoginResponse(guestUser.getUserId(), guestUser.getEmail(), guestUser.getPhoneNumber(), guestUser.getFullName(), guestUser.getRoles(), token));
     }
     @PostMapping("resend-otp")
     public ResponseEntity<Object> resendOtp(@RequestBody @Valid GuestUserRequest request) {
@@ -125,20 +120,27 @@ public class AuthenticateController {
         return ResponseEntity.ok(new GuestResponse(user.getPhoneNumber(), AppConstant.OTP_GENERATED_SUCCESS));
     }
     private ResponseEntity<?> authenticateUser(String userName, String password) {
-        try {
-            authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(userName, password));
-        } catch (UsernameNotFoundException e) {
+        User user = userRepo.findByEmail(userName);
+        if (user == null) {
             return ResponseModel.error(AppConstant.USER_NOT_FOUND);
-        } catch (LockedException e) {
-            return ResponseModel.error(AppConstant.ACCOUNT_LOCKED);
-        } catch (AccountExpiredException e) {
-            return ResponseModel.error(AppConstant.ACCOUNT_EXPIRED);
-        } catch (CredentialsExpiredException e) {
-            return ResponseModel.error(AppConstant.CREDENTIALS_EXPIRED);
-        } catch (DisabledException e) {
-            return ResponseModel.error(AppConstant.ACCOUNT_DISABLED);
-        } catch (BadCredentialsException e) {
+        }
+        if (!passwordEncoder.matches(password, user.getPassword())) {
             return ResponseModel.error(AppConstant.INVALID_CREDENTIALS);
+        }
+        if (!user.getRoles().contains(UserRole.ADMIN)) {
+            return ResponseModel.error(AppConstant.ADMIN_ACCESS_DENIED);
+        }
+        if (!user.isAccountNonLocked()) {
+            return ResponseModel.error(AppConstant.ACCOUNT_LOCKED);
+        }
+        if (!user.isEnabled()) {
+            return ResponseModel.error(AppConstant.ACCOUNT_DISABLED);
+        }
+        if (!user.isAccountNonExpired()) {
+            return ResponseModel.error(AppConstant.ACCOUNT_EXPIRED);
+        }
+        if (!user.isCredentialsNonExpired()) {
+            return ResponseModel.error(AppConstant.CREDENTIALS_EXPIRED);
         }
         return null;
     }

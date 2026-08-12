@@ -2,11 +2,16 @@ package com.bidforsure.tools.users.services;
 
 
 import com.bidforsure.tools.constant.AppConstant;
+import com.bidforsure.tools.settings.models.AppConfig;
+import com.bidforsure.tools.settings.repositories.AppConfigRepo;
+import com.bidforsure.tools.smsGateway.WhatsAppService;
 import com.bidforsure.tools.users.models.ProfileDto;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.repositories.UserRepo;
+import com.bidforsure.tools.utils.OtpUtils;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
 import org.springframework.data.domain.Page;
@@ -20,12 +25,19 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.util.Optional;
+
 @Service
 @AllArgsConstructor
+@Slf4j
 public class UserServiceImpl implements UserService {
+
     private UserRepo userRepository;
 
     private ModelMapper mapper;
+    private final WhatsAppService whatsAppService;
+    private final AppConfigRepo appConfigRepo;
 
 
     @Override
@@ -40,11 +52,11 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        User user = this.userRepository.findByEmail(username);
-        if (user == null) {
-            throw new UsernameNotFoundException(AppConstant.USER_NOT_FOUND);
+        Optional<User> user = this.userRepository.findByPhoneNumber(username);
+        if (username.isEmpty()) {
+            throw new UsernameNotFoundException("no user found!");
         }
-        return user;
+        return user.get();
     }
 
     @Override
@@ -74,7 +86,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Page<User> getAllUsersByRole(UserRole role, Integer start, Integer size) {
         Pageable pageable = PageRequest.of(start, size);
-        return this.userRepository.findAllByRole(role, pageable);
+        return this.userRepository.findAllByRolesContaining(role, pageable);
     }
 
     @Override
@@ -139,19 +151,44 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    @Override
-    public User findOrCreateOtpUser(String phoneNumber) {
-        return userRepository.getUserByPhoneNumber(phoneNumber)
-            .orElseGet(() -> {
-                User newUser = new User();
-                newUser.setPhoneNumber(phoneNumber);
-                newUser.setRole(UserRole.RENTER);
-                return newUser;
-            });
-    }
-
     private static String nullIfBlank(String value) {
         return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    @Override
+    public User createOrUpdateUserWithOtp(final String mobile, UserRole role) {
+        User user = userRepository.getUserByPhoneNumber(mobile)
+            .orElseGet(() -> {
+                User newUser = new User();
+                newUser.setPhoneNumber(mobile);
+                newUser.getRoles().add(role);
+                return newUser;
+            });
+        user.getRoles().add(role);
+        String otp = OtpUtils.generateOtp(4);
+        final LocalDateTime expiry = OtpUtils.getOtpExpiry(10);
+        Optional<AppConfig> sendOtpConfigDisabled = appConfigRepo.findByKey(AppConstant.SEND_OTP_DISABLED);
+        boolean sendOtpDisabled = sendOtpConfigDisabled.isPresent() && sendOtpConfigDisabled.get().getValue().equalsIgnoreCase("true");
+        if (sendOtpDisabled) {
+            otp = "1234"; // For testing purposes, if sending OTP is disabled, use a default OTP
+        }
+        user.setOtp(otp);
+        user.setOtpExpiry(expiry);
+        userRepository.save(user);
+        if (sendOtpDisabled) {
+            log.info("OTP sending is disabled");
+        } else {
+            whatsAppService.sendOtp(mobile, otp);
+        }
+        return user;
+    }
+
+    @Override
+    public boolean isvalidOtp(User user, String otp) {
+        if (user.getOtp() == null || user.getOtpExpiry() == null || !otp.equals(user.getOtp()) || user.getOtpExpiry().isBefore(LocalDateTime.now())) {
+            return false;
+        }
+        return true;
     }
 
 }
