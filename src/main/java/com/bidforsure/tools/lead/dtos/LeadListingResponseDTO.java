@@ -1,5 +1,6 @@
 package com.bidforsure.tools.lead.dtos;
 
+import com.bidforsure.tools.lead.enums.TenureUnit;
 import com.bidforsure.tools.products.enums.CapacityUnit;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
@@ -24,4 +25,6 @@ public class LeadListingResponseDTO {
     private String state;
     private CapacityUnit capacityUnit;
     private String createdAgo;
+    private Integer tenureValue;
+    private TenureUnit tenureUnit;
 }
