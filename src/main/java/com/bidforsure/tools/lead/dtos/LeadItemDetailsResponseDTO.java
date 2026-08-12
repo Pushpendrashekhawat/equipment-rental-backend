@@ -1,6 +1,7 @@
 package com.bidforsure.tools.lead.dtos;
 
 import com.bidforsure.tools.lead.enums.ItemStatus;
+import com.bidforsure.tools.lead.enums.TenureUnit;
 import com.bidforsure.tools.products.enums.CapacityUnit;
 import com.bidforsure.tools.supplier.enums.RentalUnit;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -70,5 +71,7 @@ public class LeadItemDetailsResponseDTO {
     //Master Info
     private String brand;
     private String model;
+    private Integer tenureValue;
+    private TenureUnit tenureUnit;
 
 }

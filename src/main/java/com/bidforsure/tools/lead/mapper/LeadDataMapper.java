@@ -56,6 +56,8 @@ public class LeadDataMapper {
             .state(jobsiteAddress != null ? jobsiteAddress.getState() : null)
             .brand(masterEquipment != null ? masterEquipment.getBrand() : null)
             .model(masterEquipment != null ? masterEquipment.getModel() : null)
+            .tenureUnit(leadItem.getTenureUnit())
+            .tenureValue(leadItem.getTenureValue())
             .createdAgo(LeadDataMapper.buildCreatedAgo(leadItem.getCreatedDate())).build();
     }
 
@@ -162,6 +164,8 @@ public class LeadDataMapper {
             .capacityUnit(effectiveCapacityUnit(leadItem))
             .brand(masterEquipment != null ? masterEquipment.getBrand() : null)
             .model(masterEquipment != null ? masterEquipment.getModel() : null)
+            .tenureValue(leadItem.getTenureValue())
+            .tenureUnit(leadItem.getTenureUnit())
             .build();
     }
 
