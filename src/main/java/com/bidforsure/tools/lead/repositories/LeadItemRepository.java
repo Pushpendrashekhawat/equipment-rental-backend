@@ -26,7 +26,7 @@ public interface LeadItemRepository extends JpaRepository<LeadItem, Long> {
     @Query("DELETE FROM LeadItem li WHERE li.lead.leadId = :leadId")
     void deleteByLeadId(@Param("leadId") Long leadId);
 
-    @Query("SELECT li FROM LeadItem li JOIN li.lead l " +
+    @Query("SELECT li FROM LeadItem li LEFT JOIN FETCH li.lead l " +
            "WHERE li.isDeleted = false " +
            "AND (li.matchingStopped = false OR li.matchingStopped IS NULL) " +
            "AND l.leadStatus IN :statuses " +
