@@ -17,8 +17,20 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class AdminLeadItemSummary {
     private Long leadItemId;
+    private Long productId;
     private String productName;
+    private Long categoryId;
+    private String categoryName;
+    private Long subcategoryId;
+    private String subcategoryName;
+    private Double minCapacity;
+    private Double maxCapacity;
+    private String capacityUnit;
+    private Double exactCapacity;
+    private String exactCapacityUnit;
     private Integer quantity;
+    private Integer tenureValue;
+    private String tenureUnit;
     private String itemStatus;
     private Integer matchRound;
     private String currentGeoRing;

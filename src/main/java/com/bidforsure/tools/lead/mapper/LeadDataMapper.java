@@ -34,8 +34,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import static com.bidforsure.tools.lead.constant.LeadConstants.LD;
-
 public class LeadDataMapper {
     private LeadDataMapper() {
 
@@ -177,9 +175,34 @@ public class LeadDataMapper {
     }
 
     public static Lead mapCreateLeadRequestToLead(User user, CreateLeadRequest request, Address jobsiteAddress, Address billingAddress) {
+        return mapCreateLeadRequestToLead(user, request, jobsiteAddress, billingAddress, null);
+    }
+
+    public static Lead mapCreateLeadRequestToLead(
+        User user,
+        CreateLeadRequest request,
+        Address jobsiteAddress,
+        Address billingAddress,
+        String leadNumber
+    ) {
         Lead lead = new Lead();
         lead.setUser(user);
-        lead.setLeadNumber(LD + System.currentTimeMillis());
+        lead.setLeadNumber(leadNumber);
+        applyLeadFields(lead, request, true);
+        lead.setJobsiteAddress(jobsiteAddress);
+        lead.setBillingAddress(billingAddress);
+        return lead;
+    }
+
+    public static void applyLeadFields(Lead lead, CreateLeadRequest request) {
+        applyLeadFields(lead, request, true);
+    }
+
+    /**
+     * @param overwriteUnsetFinancials when true (create), financial/booking fields are written even if null.
+     *                                 when false (admin update), null financial request fields are left unchanged.
+     */
+    public static void applyLeadFields(Lead lead, CreateLeadRequest request, boolean overwriteUnsetFinancials) {
         lead.setGstNumber(request.getGst());
         lead.setProjectName(request.getProjectName());
         lead.setProjectType(request.getProjectType());
@@ -193,28 +216,53 @@ public class LeadDataMapper {
         lead.setAdvanceRentMonths(request.getAdvanceRentMonths());
         lead.setIsAdvanceIncluded(request.getIsAdvanceIncluded());
         lead.setPaymentTermDays(request.getPaymentTermDays());
-        lead.setEstimatedRentalAmount(request.getRentalCharge());
-        lead.setEstimatedTotalGst(request.getTotalGst());
-        lead.setEstimatedSubTotal(request.getSubTotal());
         lead.setLeadTitle(request.getLeadTitle());
         lead.setLeadDescription(trimToNull(request.getLeadDescription()));
         lead.setRemarks(trimToNull(request.getRemarks()));
         lead.setLeadSource(request.getLeadSource());
-        lead.setEstimatedTotalAmount(request.getTotalAmountPay());
-        lead.setBookingAmount(request.getPartialAmount());
-        lead.setIsBookingAmountPaid(request.isPartial());
-        lead.setJobsiteAddress(jobsiteAddress);
-        lead.setBillingAddress(billingAddress);
-        return lead;
+
+        if (overwriteUnsetFinancials) {
+            lead.setEstimatedRentalAmount(request.getRentalCharge());
+            lead.setEstimatedTotalGst(request.getTotalGst());
+            lead.setEstimatedSubTotal(request.getSubTotal());
+            lead.setEstimatedTotalAmount(request.getTotalAmountPay());
+            lead.setBookingAmount(request.getPartialAmount());
+            lead.setIsBookingAmountPaid(request.isPartial());
+            return;
+        }
+
+        if (request.getRentalCharge() != null) {
+            lead.setEstimatedRentalAmount(request.getRentalCharge());
+        }
+        if (request.getTotalGst() != null) {
+            lead.setEstimatedTotalGst(request.getTotalGst());
+        }
+        if (request.getSubTotal() != null) {
+            lead.setEstimatedSubTotal(request.getSubTotal());
+        }
+        if (request.getTotalAmountPay() != null) {
+            lead.setEstimatedTotalAmount(request.getTotalAmountPay());
+        }
+        if (request.getPartialAmount() != null) {
+            lead.setBookingAmount(request.getPartialAmount());
+            lead.setIsBookingAmountPaid(request.isPartial());
+        }
     }
 
-    public static Address mapAddressRequestToAddress(AddressRequest request, AddressType addressType) {
-        Address address = new Address();
+    public static void applyAddressFields(Address address, AddressRequest request) {
+        if (address == null || request == null) {
+            return;
+        }
         address.setAddressLine(request.getAddressLine());
         address.setCity(request.getCity());
         address.setState(request.getState());
         address.setDistrict(request.getDistrict());
         address.setPincode(request.getPincode());
+    }
+
+    public static Address mapAddressRequestToAddress(AddressRequest request, AddressType addressType) {
+        Address address = new Address();
+        applyAddressFields(address, request);
         address.setAddressType(addressType);
         return address;
     }
@@ -222,6 +270,17 @@ public class LeadDataMapper {
     public static LeadItem mapToLeadItem(Lead lead, CreateLeadItemRequest request, Product product, MasterEquipment masterEquipment, CreateLeadRequest createLeadRequest) {
         LeadItem item = new LeadItem();
         item.setLead(lead);
+        applyLeadItemFields(item, request, product, masterEquipment, createLeadRequest);
+        return item;
+    }
+
+    public static void applyLeadItemFields(
+        LeadItem item,
+        CreateLeadItemRequest request,
+        Product product,
+        MasterEquipment masterEquipment,
+        CreateLeadRequest createLeadRequest
+    ) {
         item.setProduct(product);
         item.setMasterEquipment(masterEquipment);
         item.setQuantity(request.getQuantity());
@@ -269,7 +328,6 @@ public class LeadDataMapper {
             item.setEstimatedUnitRate(rentalAmount * item.getRentalDays() / item.getQuantity());
             item.setEstimatedTotalRate(rentalAmount * item.getRentalDays());
         }
-        return item;
     }
 
     private static String trimToNull(String value) {
@@ -366,6 +424,15 @@ public class LeadDataMapper {
      */
     public static AdminLeadDetailsResponse mapAdminLeadToResponseDTO(Lead lead, boolean includeMappings) {
         User user = lead.getUser();
+        String fullName = user != null ? user.getFullName() : null;
+        String firstName = null;
+        String lastName = null;
+        if (StringUtils.isNotBlank(fullName)) {
+            String[] parts = fullName.trim().split("\\s+", 2);
+            firstName = parts[0];
+            lastName = parts.length > 1 ? parts[1] : null;
+        }
+
         Address billingAddress = lead.getBillingAddress();
         Address jobsiteAddress = lead.getJobsiteAddress();
         AddressResponse billingAddressResponse = billingAddress != null ? AddressResponse.builder()
@@ -405,8 +472,11 @@ public class LeadDataMapper {
             .createdDate(lead.getCreatedDate() != null
                 ? lead.getCreatedDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
                 : null)
+            .firstName(firstName)
+            .lastName(lastName)
+            .fullName(fullName)
+            .companyName(user != null ? user.getBusinessName() : null)
             .email(user != null ? user.getEmail() : null)
-            .fullName(user != null ? user.getFullName() : null)
             .mobile(user != null ? user.getPhoneNumber() : null)
             .projectName(lead.getProjectName())
             .projectType(lead.getProjectType())
@@ -446,10 +516,28 @@ public class LeadDataMapper {
                 .map(LeadDataMapper::mapAdminLeadMapping)
                 .collect(Collectors.toList());
         }
+        Product product = item.getProduct();
+        Category category = product != null && !CollectionUtils.isEmpty(product.getCategories())
+            ? product.getCategories().get(0) : null;
+        Subcategory subcategory = product != null && !CollectionUtils.isEmpty(product.getSubcategories())
+            ? product.getSubcategories().get(0) : null;
         return AdminLeadItemSummary.builder()
             .leadItemId(item.getLeadItemId())
-            .productName(item.getProduct() != null ? item.getProduct().getName() : null)
+            .productId(product != null ? product.getId() : null)
+            .productName(product != null ? product.getName() : null)
+            .categoryId(category != null ? category.getId() : null)
+            .categoryName(category != null ? category.getName() : null)
+            .subcategoryId(subcategory != null ? subcategory.getId() : null)
+            .subcategoryName(subcategory != null ? subcategory.getName() : null)
+            .minCapacity(product != null ? product.getMinCapacity() : null)
+            .maxCapacity(product != null ? product.getMaxCapacity() : null)
+            .capacityUnit(product != null && product.getCapacityUnit() != null
+                ? product.getCapacityUnit().name() : null)
+            .exactCapacity(item.getExactCapacity())
+            .exactCapacityUnit(item.getExactCapacityUnit() != null ? item.getExactCapacityUnit().name() : null)
             .quantity(item.getQuantity())
+            .tenureValue(item.getTenureValue())
+            .tenureUnit(item.getTenureUnit() != null ? item.getTenureUnit().name() : null)
             .itemStatus(item.getItemStatus() != null ? item.getItemStatus().name() : null)
             .matchRound(Optional.ofNullable(item.getMatchRound()).orElse(0))
             .currentGeoRing(item.getCurrentGeoRing() != null ? item.getCurrentGeoRing().name() : null)

@@ -18,7 +18,10 @@ public class AdminLeadDetailsResponse {
     private String leadStatus;
     private Boolean adminCreated;
     private String createdDate;
+    private String firstName;
+    private String lastName;
     private String fullName;
+    private String companyName;
     private String email;
     private String mobile;
     private String gstPan;
@@ -48,5 +51,7 @@ public class AdminLeadDetailsResponse {
     private String leadDescription;
     private String remarks;
     private String leadSource;
+    /** Number of supplier quote rows on this lead (any status). */
+    private Long supplierQuoteCount;
     private List<AdminLeadItemSummary> items;
 }

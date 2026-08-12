@@ -40,7 +40,7 @@ public class Lead implements Serializable {
     // Lead Identification
     @Column(unique = true, length = 50, nullable = false)
     @NotBlank
-    private String leadNumber; // e.g., LD-20260418-001
+    private String leadNumber; // e.g., LD-20260812-001 (daily sequence)
 
     @Column(length = 100)
     private String leadTitle;

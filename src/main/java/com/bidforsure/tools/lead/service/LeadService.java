@@ -7,6 +7,7 @@ import com.bidforsure.tools.lead.dtos.CreateLeadResponse;
 import com.bidforsure.tools.lead.dtos.LeadItemDetailsResponseDTO;
 import com.bidforsure.tools.lead.dtos.LeadListingResponseDTO;
 import com.bidforsure.tools.lead.dtos.MatchActionResponse;
+import com.bidforsure.tools.lead.dtos.NonQualifyRequest;
 import com.bidforsure.tools.lead.enums.LeadStatus;
 import com.bidforsure.tools.users.models.User;
 import jakarta.validation.Valid;
@@ -36,8 +37,17 @@ public interface LeadService {
     /** Ops: mark lead QUALIFIED and kick off initial matching. */
     MatchActionResponse qualifyLead(Long leadId);
 
-    /** Ops: mark lead NON_QUALIFIED (stops matching). */
-    MatchActionResponse nonQualifyLead(Long leadId);
+    /** Ops: mark lead NON_QUALIFIED (stops matching). Allowed at any lifecycle stage. */
+    MatchActionResponse nonQualifyLead(Long leadId, NonQualifyRequest request);
+
+    /** Ops: update lead with create-form parity. Rematches when match-critical fields change. */
+    CreateLeadResponse updateLeadByAdmin(Long leadId, @Valid CreateLeadRequest request);
+
+    /**
+     * Ops: hard-delete lead. Blocked once any supplier quote exists —
+     * use non-qualify instead. Matched-only leads (no quotes) may be deleted.
+     */
+    void hardDeleteLeadByAdmin(Long leadId);
 
     /** Ops: force expand search for a lead item (hybrid rematch). */
     MatchActionResponse expandMatch(Long leadItemId);

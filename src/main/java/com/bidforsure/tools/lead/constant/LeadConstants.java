@@ -10,5 +10,7 @@ public class LeadConstants {
     public static final String MINUTES_AGO = "minutes ago";
     public static final String JUST_NOW = "Just now";
     public static final String LD = "LD-";
+    /** Asia/Kolkata — used for LD-YYYYMMDD-NNN daily sequence. */
+    public static final String LEAD_NUMBER_ZONE = "Asia/Kolkata";
     public static final String LEAD_PAYMENT_ID = "LEAD-PAYMENT-ID-";
 }

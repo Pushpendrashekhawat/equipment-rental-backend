@@ -6,6 +6,7 @@ import com.bidforsure.tools.lead.dtos.CreateLeadRequest;
 import com.bidforsure.tools.lead.dtos.LeadItemDetailsResponseDTO;
 import com.bidforsure.tools.lead.dtos.LeadListingResponseDTO;
 import com.bidforsure.tools.lead.dtos.MatchActionResponse;
+import com.bidforsure.tools.lead.dtos.NonQualifyRequest;
 import com.bidforsure.tools.lead.enums.LeadStatus;
 import com.bidforsure.tools.lead.service.LeadService;
 import com.bidforsure.tools.users.models.User;
@@ -84,6 +85,33 @@ public class LeadsController {
     }
 
     /**
+     * Ops: update lead (create-form parity). Rematches when match-critical fields change;
+     * existing supplier mappings are kept.
+     * PUT /api/v1/lead/admin/{leadId}
+     */
+    @Secured("ROLE_ADMIN")
+    @PutMapping("/admin/{leadId}")
+    public ResponseEntity<?> updateLeadAdmin(@PathVariable Long leadId,
+                                             @Valid @RequestBody CreateLeadRequest request) {
+        return ResponseEntity.ok(leadService.updateLeadByAdmin(leadId, request));
+    }
+
+    /**
+     * Ops: hard-delete lead when no supplier quotes exist.
+     * Matched-only leads may be deleted; quoted leads must use non-qualify.
+     * DELETE /api/v1/lead/admin/{leadId}
+     */
+    @Secured("ROLE_ADMIN")
+    @DeleteMapping("/admin/{leadId}")
+    public ResponseEntity<?> hardDeleteLeadAdmin(@PathVariable Long leadId) {
+        leadService.hardDeleteLeadByAdmin(leadId);
+        return ResponseEntity.ok(java.util.Map.of(
+            "message", "Lead permanently deleted",
+            "leadId", leadId
+        ));
+    }
+
+    /**
      * Ops: verify/qualify a lead and run initial nearest-first supplier matching.
      */
     @Secured("ROLE_ADMIN")
@@ -93,12 +121,15 @@ public class LeadsController {
     }
 
     /**
-     * Ops: mark lead as non-qualified (stops matching).
+     * Ops: mark lead as non-qualified at any lifecycle stage (stops matching).
+     * Optional body: {@code { "remarks": "..." }}.
      */
     @Secured("ROLE_ADMIN")
     @PostMapping("/{leadId}/non-qualify")
-    public ResponseEntity<MatchActionResponse> nonQualifyLead(@PathVariable Long leadId) {
-        return ResponseEntity.ok(leadService.nonQualifyLead(leadId));
+    public ResponseEntity<MatchActionResponse> nonQualifyLead(
+            @PathVariable Long leadId,
+            @RequestBody(required = false) NonQualifyRequest request) {
+        return ResponseEntity.ok(leadService.nonQualifyLead(leadId, request));
     }
 
     /**

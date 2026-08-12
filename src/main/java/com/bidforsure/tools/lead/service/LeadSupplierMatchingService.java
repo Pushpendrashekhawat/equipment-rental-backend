@@ -66,21 +66,31 @@ public class LeadSupplierMatchingService {
     @Async("leadMatchingExecutor")
     @Transactional
     public void matchLeadItemWithSuppliers(Long leadItemId) {
-        runMatch(leadItemId, false);
+        runMatch(leadItemId, false, false);
     }
 
     @Async("leadMatchingExecutor")
     @Transactional
     public void expandMatchForLeadItem(Long leadItemId) {
-        runMatch(leadItemId, true);
+        runMatch(leadItemId, true, false);
+    }
+
+    /**
+     * Rematch after admin update of match-critical fields.
+     * Keeps existing mappings (selectBatch skips them) and bypasses the quote-based matchingStopped gate.
+     */
+    @Async("leadMatchingExecutor")
+    @Transactional
+    public void rematchLeadItemKeepingMappings(Long leadItemId) {
+        runMatch(leadItemId, false, true);
     }
 
     @Transactional
     public MatchResult matchLeadItemSynchronously(Long leadItemId, boolean forceExpand) {
-        return runMatch(leadItemId, forceExpand);
+        return runMatch(leadItemId, forceExpand, false);
     }
 
-    private MatchResult runMatch(Long leadItemId, boolean forceExpand) {
+    private MatchResult runMatch(Long leadItemId, boolean forceExpand, boolean bypassQuoteStop) {
         if (!leadItemMatchLock.tryLock(leadItemId)) {
             log.info("Skipping match for lead item {}: another match/expand is already in flight", leadItemId);
             return MatchResult.empty("Match already in progress for this lead item");
@@ -103,13 +113,15 @@ public class LeadSupplierMatchingService {
             }
 
             refreshMatchingStoppedFromQuotes(leadItem);
-            if (!forceExpand && Boolean.TRUE.equals(leadItem.getMatchingStopped())) {
+            if (!forceExpand && !bypassQuoteStop && Boolean.TRUE.equals(leadItem.getMatchingStopped())) {
                 log.info("Matching stopped for lead item {} (enough quotes or closed)", leadItemId);
                 return MatchResult.empty("Matching already stopped");
             }
 
             if (forceExpand) {
                 advanceExpansionState(leadItem);
+                leadItem.setMatchingStopped(false);
+            } else if (bypassQuoteStop) {
                 leadItem.setMatchingStopped(false);
             }
 

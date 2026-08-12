@@ -10,6 +10,8 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CreateLeadItemRequest {
+    /** Present on admin update to target an existing lead item. */
+    private Long leadItemId;
     @NotNull
     private Long productId;
     /** Optional free-text brand preference (e.g. Hyundai). */

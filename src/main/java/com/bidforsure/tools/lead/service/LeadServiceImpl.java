@@ -5,6 +5,7 @@ import com.bidforsure.tools.lead.dtos.*;
 import com.bidforsure.tools.lead.enums.GeoRing;
 import com.bidforsure.tools.lead.enums.ItemStatus;
 import com.bidforsure.tools.lead.enums.LeadStatus;
+import com.bidforsure.tools.lead.constant.LeadConstants;
 import com.bidforsure.tools.lead.mapper.LeadDataMapper;
 import com.bidforsure.tools.lead.models.Lead;
 import com.bidforsure.tools.lead.models.LeadItem;
@@ -14,12 +15,14 @@ import com.bidforsure.tools.lead.repositories.LeadItemMappingRepository;
 import com.bidforsure.tools.lead.repositories.LeadItemRepository;
 import com.bidforsure.tools.lead.repositories.LeadPaymentRepository;
 import com.bidforsure.tools.lead.repositories.LeadRepository;
+import com.bidforsure.tools.lead.repositories.SupplierQuoteItemRepository;
 import com.bidforsure.tools.lead.service.matching.MatchingGeoHelper;
 import com.bidforsure.tools.payments.RazorpayService;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.products.models.Product;
 import com.bidforsure.tools.products.repositories.MasterEquipmentRepository;
 import com.bidforsure.tools.products.repositories.ProductRepo;
+import com.bidforsure.tools.settings.dtos.AddressRequest;
 import com.bidforsure.tools.settings.models.Address;
 import com.bidforsure.tools.settings.repositories.AddressRepository;
 import com.bidforsure.tools.supplier.enums.RentalUnit;
@@ -39,11 +42,15 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -60,6 +67,7 @@ public class LeadServiceImpl implements LeadService {
     private final SupplierRepository supplierRepository;
     private final SupplierEquipmentRepository supplierEquipmentRepository;
     private final LeadPaymentRepository leadPaymentRepository;
+    private final SupplierQuoteItemRepository supplierQuoteItemRepository;
     private final RazorpayService razorpayService;
     private final UserRepo userRepo;
     private final AddressRepository addressRepository;
@@ -106,12 +114,13 @@ public class LeadServiceImpl implements LeadService {
             billingAddress = LeadDataMapper.mapAddressRequestToAddress(request.getBillingAddress(), AddressType.BILLING);
         }
         addressRepository.saveAll(List.of(jobsiteAddress, billingAddress));
-        Lead lead = LeadDataMapper.mapCreateLeadRequestToLead(user, request, jobsiteAddress, billingAddress);
+        Lead lead = LeadDataMapper.mapCreateLeadRequestToLead(
+            user, request, jobsiteAddress, billingAddress, nextLeadNumber());
         List<LeadItem> leadItems = request.getItems().stream()
             .map(itemRequest -> createLeadItem(lead, itemRequest, request))
             .toList();
         lead.setItems(leadItems);
-        Lead savedLead = leadRepository.save(lead);
+        Lead savedLead = saveLeadWithLeadNumberRetry(lead);
         LeadPayment leadPayment = leadPaymentRepository.save(LeadDataMapper.mapToLeadPaymentInitialValues(savedLead, request));
         razorpayService.createPaymentLink(savedLead, leadPayment);
 
@@ -137,7 +146,8 @@ public class LeadServiceImpl implements LeadService {
             billingAddress = LeadDataMapper.mapAddressRequestToAddress(request.getBillingAddress(), AddressType.BILLING);
         }
         addressRepository.saveAll(List.of(jobsiteAddress, billingAddress));
-        Lead lead = LeadDataMapper.mapCreateLeadRequestToLead(renterUser, request, jobsiteAddress, billingAddress);
+        Lead lead = LeadDataMapper.mapCreateLeadRequestToLead(
+            renterUser, request, jobsiteAddress, billingAddress, nextLeadNumber());
         lead.setAdminCreated(true);
         lead.setLeadStatus(LeadStatus.QUALIFIED);
         lead.setVerified(true);
@@ -178,7 +188,7 @@ public class LeadServiceImpl implements LeadService {
                 lead.setEstimatedTotalAmount(totalAmount);
             }
         }
-        Lead savedLead = leadRepository.save(lead);
+        Lead savedLead = saveLeadWithLeadNumberRetry(lead);
 
         // Kick off matching only after this transaction commits — @Async runs in another
         // thread and would otherwise often miss the newly inserted lead item (READ COMMITTED).
@@ -213,7 +223,9 @@ public class LeadServiceImpl implements LeadService {
     public AdminLeadDetailsResponse getLeadAdminDetails(Long leadId) {
         Lead lead = leadRepository.findByLeadIdAndIsDeletedFalse(leadId)
             .orElseThrow(() -> new NoSuchElementException("Lead not found: " + leadId));
-        return LeadDataMapper.mapAdminLeadToResponseDTO(lead, true);
+        AdminLeadDetailsResponse response = LeadDataMapper.mapAdminLeadToResponseDTO(lead, true);
+        response.setSupplierQuoteCount(supplierQuoteItemRepository.countByLeadId(leadId));
+        return response;
     }
 
     @Override
@@ -276,14 +288,17 @@ public class LeadServiceImpl implements LeadService {
 
     @Override
     @Transactional
-    public MatchActionResponse nonQualifyLead(Long leadId) {
+    public MatchActionResponse nonQualifyLead(Long leadId, NonQualifyRequest request) {
         Lead lead = leadRepository.findById(leadId)
             .orElseThrow(() -> new NoSuchElementException("Lead not found: " + leadId));
-        if (lead.getLeadStatus() == LeadStatus.COMPLETED
-            || lead.getLeadStatus() == LeadStatus.CANCELLED
-            || lead.getLeadStatus() == LeadStatus.EXPIRED) {
-            throw new IllegalStateException("Cannot non-qualify a " + lead.getLeadStatus() + " lead");
+
+        String note = request != null ? StringUtils.trimToNull(request.getRemarks()) : null;
+        if (note != null) {
+            String stamped = "[Non-qualified] " + note;
+            String existing = StringUtils.trimToNull(lead.getRemarks());
+            lead.setRemarks(existing == null ? stamped : existing + "\n" + stamped);
         }
+
         lead.setLeadStatus(LeadStatus.NON_QUALIFIED);
         if (lead.getItems() != null) {
             for (LeadItem item : lead.getItems()) {
@@ -297,7 +312,9 @@ public class LeadServiceImpl implements LeadService {
         return MatchActionResponse.builder()
             .leadId(leadId)
             .leadStatus(LeadStatus.NON_QUALIFIED.name())
-            .message("Lead marked as non-qualified; matching stopped")
+            .message(note != null
+                ? "Lead marked as non-qualified; matching stopped; remarks saved"
+                : "Lead marked as non-qualified; matching stopped")
             .items(Collections.emptyList())
             .build();
     }
@@ -412,6 +429,225 @@ public class LeadServiceImpl implements LeadService {
             leadItem.setItemStatus(ItemStatus.QUOTED);
             leadItemRepository.save(leadItem);
         }
+    }
+
+    @Override
+    @Transactional
+    public CreateLeadResponse updateLeadByAdmin(Long leadId, CreateLeadRequest request) {
+        Lead lead = leadRepository.findByLeadIdAndIsDeletedFalse(leadId)
+            .orElseThrow(() -> new NoSuchElementException("Lead not found: " + leadId));
+        if (request.getItems() == null || request.getItems().isEmpty()) {
+            throw new IllegalArgumentException("At least one lead item is required");
+        }
+
+        updateLeadUser(lead.getUser(), request);
+        LeadDataMapper.applyLeadFields(lead, request, false);
+
+        Address jobsite = lead.getJobsiteAddress();
+        Address billing = lead.getBillingAddress();
+        String oldPincode = jobsite != null ? jobsite.getPincode() : null;
+        String oldCity = jobsite != null ? jobsite.getCity() : null;
+        String oldState = jobsite != null ? jobsite.getState() : null;
+
+        if (jobsite == null) {
+            jobsite = LeadDataMapper.mapAddressRequestToAddress(request.getJobsiteAddress(), AddressType.JOBSITE);
+            lead.setJobsiteAddress(jobsite);
+        } else {
+            LeadDataMapper.applyAddressFields(jobsite, request.getJobsiteAddress());
+        }
+
+        AddressRequest billingRequest = request.isSameBillAddress()
+            ? request.getJobsiteAddress()
+            : request.getBillingAddress();
+        if (billingRequest == null) {
+            billingRequest = request.getJobsiteAddress();
+        }
+        if (billing == null) {
+            billing = LeadDataMapper.mapAddressRequestToAddress(
+                billingRequest,
+                AddressType.BILLING);
+            lead.setBillingAddress(billing);
+        } else {
+            LeadDataMapper.applyAddressFields(billing, billingRequest);
+        }
+        addressRepository.saveAll(List.of(jobsite, billing));
+
+        boolean jobsiteMatchChanged = !Objects.equals(oldPincode, jobsite.getPincode())
+            || !Objects.equals(oldCity, jobsite.getCity())
+            || !Objects.equals(oldState, jobsite.getState());
+
+        CreateLeadItemRequest itemRequest = request.getItems().get(0);
+        LeadItem leadItem = resolveLeadItemForUpdate(lead, itemRequest);
+        boolean itemMatchChanged = isMatchCriticalItemChange(leadItem, itemRequest);
+
+        Product product = productRepo.findById(itemRequest.getProductId())
+            .orElseThrow(() -> new NoSuchElementException("Product not found"));
+        MasterEquipment masterEquipment = resolveMasterEquipment(product, itemRequest);
+        LeadDataMapper.applyLeadItemFields(leadItem, itemRequest, product, masterEquipment, request);
+        leadItemRepository.save(leadItem);
+        leadRepository.save(lead);
+
+        boolean shouldRematch = (jobsiteMatchChanged || itemMatchChanged)
+            && isLeadRematchEligible(lead.getLeadStatus());
+        if (shouldRematch) {
+            // Keep existing supplier mappings; rematch only adds new ones (matcher skips duplicates).
+            leadItem.setMatchingStopped(false);
+            leadItem.setMatchRound(0);
+            leadItem.setCurrentGeoRing(GeoRing.PINCODE);
+            leadItem.setBrandPreferenceRelaxed(false);
+            leadItemRepository.save(leadItem);
+            Long rematchItemId = leadItem.getLeadItemId();
+            runAfterCommit(() -> leadSupplierMatchingService.rematchLeadItemKeepingMappings(rematchItemId));
+        }
+
+        return CreateLeadResponse.builder()
+            .leadId(lead.getLeadId())
+            .leadNumber(lead.getLeadNumber())
+            .status(lead.getLeadStatus() != null ? lead.getLeadStatus().name() : null)
+            .message(shouldRematch
+                ? "Lead updated; rematch started (existing supplier mappings kept)"
+                : "Lead updated successfully")
+            .build();
+    }
+
+    @Override
+    @Transactional
+    public void hardDeleteLeadByAdmin(Long leadId) {
+        if (!leadRepository.existsById(leadId)) {
+            throw new NoSuchElementException("Lead not found: " + leadId);
+        }
+
+        long quoteCount = supplierQuoteItemRepository.countByLeadId(leadId);
+        if (quoteCount > 0) {
+            throw new IllegalStateException(
+                "Cannot hard-delete a lead after supplier quotes are submitted ("
+                    + quoteCount + "). Use non-qualify instead.");
+        }
+
+        // Delete dependents first to avoid FK violations (quotes have no cascade from lead item).
+        supplierQuoteItemRepository.deleteByLeadId(leadId);
+        leadItemMappingRepository.deleteByLeadId(leadId);
+        leadPaymentRepository.deleteByLeadId(leadId);
+        leadItemRepository.deleteByLeadId(leadId);
+        // Use deleteById after bulk deletes — persistence context was cleared by @Modifying queries.
+        leadRepository.deleteById(leadId);
+    }
+
+    /**
+     * Allocates {@code LD-YYYYMMDD-NNN} using Asia/Kolkata calendar day + daily sequence.
+     */
+    private String nextLeadNumber() {
+        String datePart = LocalDate.now(ZoneId.of(LeadConstants.LEAD_NUMBER_ZONE))
+            .format(DateTimeFormatter.BASIC_ISO_DATE);
+        String prefix = LeadConstants.LD + datePart + "-";
+        int nextSeq = 1;
+        Optional<String> maxNumber = leadRepository.findMaxLeadNumberByPrefix(prefix);
+        if (maxNumber.isPresent()) {
+            String current = maxNumber.get();
+            String seqPart = current.substring(prefix.length());
+            try {
+                nextSeq = Integer.parseInt(seqPart) + 1;
+            } catch (NumberFormatException ignored) {
+                nextSeq = 1;
+            }
+        }
+        return prefix + String.format("%03d", nextSeq);
+    }
+
+    private Lead saveLeadWithLeadNumberRetry(Lead lead) {
+        // Unique lead_number is the safety net for rare same-day races.
+        // Retry inside the same transaction is not reliable (session marked rollback-only),
+        // so allocate once; caller can retry the request if a conflict surfaces.
+        if (StringUtils.isBlank(lead.getLeadNumber())) {
+            lead.setLeadNumber(nextLeadNumber());
+        }
+        return leadRepository.save(lead);
+    }
+
+    private LeadItem resolveLeadItemForUpdate(Lead lead, CreateLeadItemRequest itemRequest) {
+        if (itemRequest.getLeadItemId() != null) {
+            LeadItem existing = leadItemRepository.findByLeadItemIdAndIsDeletedFalse(itemRequest.getLeadItemId())
+                .orElseThrow(() -> new NoSuchElementException(
+                    "Lead item not found: " + itemRequest.getLeadItemId()));
+            if (existing.getLead() == null || existing.getLead().getLeadId() != lead.getLeadId()) {
+                throw new IllegalArgumentException("Lead item does not belong to this lead");
+            }
+            return existing;
+        }
+        if (lead.getItems() != null) {
+            Optional<LeadItem> first = lead.getItems().stream()
+                .filter(item -> !Boolean.TRUE.equals(item.getIsDeleted()))
+                .findFirst();
+            if (first.isPresent()) {
+                return first.get();
+            }
+        }
+        LeadItem created = new LeadItem();
+        created.setLead(lead);
+        if (lead.getItems() == null) {
+            lead.setItems(new ArrayList<>());
+        }
+        lead.getItems().add(created);
+        return created;
+    }
+
+    private boolean isMatchCriticalItemChange(LeadItem current, CreateLeadItemRequest request) {
+        Long currentProductId = current.getProduct() != null ? current.getProduct().getId() : null;
+        if (!Objects.equals(currentProductId, request.getProductId())) {
+            return true;
+        }
+        if (!Objects.equals(current.getQuantity(), request.getQuantity())) {
+            return true;
+        }
+        if (!Objects.equals(current.getExactCapacity(), request.getExactCapacity())) {
+            return true;
+        }
+        String currentUnit = current.getExactCapacityUnit() != null
+            ? current.getExactCapacityUnit().name() : null;
+        String requestUnit = StringUtils.trimToNull(request.getExactCapacityUnit());
+        if (requestUnit != null) {
+            requestUnit = requestUnit.toUpperCase();
+        }
+        if (!Objects.equals(currentUnit, requestUnit)
+            && (current.getExactCapacity() != null || request.getExactCapacity() != null)) {
+            return true;
+        }
+        if (!Objects.equals(
+            StringUtils.trimToNull(current.getPreferredBrand()),
+            StringUtils.trimToNull(request.getPreferredBrand()))) {
+            return true;
+        }
+        if (!Objects.equals(
+            StringUtils.trimToNull(current.getPreferredModel()),
+            StringUtils.trimToNull(request.getPreferredModel()))) {
+            return true;
+        }
+        return false;
+    }
+
+    private boolean isLeadRematchEligible(LeadStatus status) {
+        return status == LeadStatus.QUALIFIED || status == LeadStatus.UNDER_NEGOTIATION;
+    }
+
+    private void updateLeadUser(User user, CreateLeadRequest request) {
+        if (user == null) {
+            return;
+        }
+        user.setEmail(request.getEmail());
+        user.setFullName(request.getFirstName()
+            + (StringUtils.isNotBlank(request.getLastName()) ? " " + request.getLastName() : StringUtils.EMPTY));
+        if (StringUtils.isNotBlank(request.getCompanyName())) {
+            user.setBusinessName(request.getCompanyName().trim());
+        }
+        if (StringUtils.isNotBlank(request.getMobile())
+            && !Objects.equals(user.getPhoneNumber(), request.getMobile())) {
+            Optional<User> existing = userRepo.getUserByPhoneNumber(request.getMobile());
+            if (existing.isPresent() && existing.get().getUserId() != user.getUserId()) {
+                throw new IllegalArgumentException("Mobile number already belongs to another user");
+            }
+            user.setPhoneNumber(request.getMobile());
+        }
+        userRepo.save(user);
     }
 
     private User createUserIfNotExists(CreateLeadRequest request) {
