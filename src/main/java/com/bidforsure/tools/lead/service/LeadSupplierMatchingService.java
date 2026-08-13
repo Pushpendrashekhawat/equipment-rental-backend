@@ -96,7 +96,7 @@ public class LeadSupplierMatchingService {
             return MatchResult.empty("Match already in progress for this lead item");
         }
         try {
-            LeadItem leadItem = leadItemRepository.findById(leadItemId).orElse(null);
+            LeadItem leadItem = leadItemRepository.findByIdWithLeadEagerLoaded(leadItemId).orElse(null);
             if (leadItem == null) {
                 log.warn("Lead item {} not found for matching", leadItemId);
                 return MatchResult.empty("Lead item not found");
@@ -220,9 +220,17 @@ public class LeadSupplierMatchingService {
         }
 
         List<MasterEquipment> productEquipments = masterEquipmentRepository.findByProduct(product);
+        
+        // Fallback: if no direct master equipment, search by similar subcategory and capacity range
         if (productEquipments.isEmpty()) {
-            log.warn("No master equipment for product {}", product.getId());
-            return List.of();
+            log.warn("No master equipment for product {}, attempting fallback search by subcategory and capacity", product.getId());
+            productEquipments = findFallbackMasterEquipment(product, leadItem);
+            if (productEquipments.isEmpty()) {
+                log.warn("Fallback search also failed for product {}", product.getId());
+                return List.of();
+            }
+            log.info("Fallback search found {} master equipment for product {} by subcategory and capacity", 
+                productEquipments.size(), product.getId());
         }
 
         Address jobsite = leadItem.getLead() != null ? leadItem.getLead().getJobsiteAddress() : null;
@@ -282,7 +290,7 @@ public class LeadSupplierMatchingService {
             .collect(Collectors.toMap(
                 c -> c.equipment().getEquipmentId(),
                 c -> c,
-                (a, b) -> a.rankScore() >= b.rankScore() ? a : b))
+                (a, b) -> a.rankScore() > b.rankScore() ? a : b))
             .values()
             .stream()
             .sorted(Comparator
@@ -368,6 +376,32 @@ public class LeadSupplierMatchingService {
         }
         return matchingGeoHelper.matchesBrandPreference(
             leadItem.getPreferredBrand(), leadItem.getPreferredModel(), masterEq);
+    }
+
+    /**
+     * Fallback: if product has no directly linked master equipment, search by:
+     * 1. Product's subcategories
+     * 2. Matching capacity unit
+     * 3. Capacity within product's min/max range
+     */
+    private List<MasterEquipment> findFallbackMasterEquipment(Product product, LeadItem leadItem) {
+        if (product == null || product.getSubcategories() == null || product.getSubcategories().isEmpty()) {
+            return List.of();
+        }
+        if (product.getCapacityUnit() == null || product.getMinCapacity() == null || product.getMaxCapacity() == null) {
+            return List.of();
+        }
+
+        Double targetCapacity = leadItem.getExactCapacity() != null ? leadItem.getExactCapacity() : 
+            (product.getMinCapacity() + product.getMaxCapacity()) / 2;
+
+        return masterEquipmentRepository.findBySimilarCapacityAndSubcategory(
+            product.getSubcategories(),
+            product.getCapacityUnit(),
+            product.getMinCapacity(),
+            product.getMaxCapacity(),
+            targetCapacity
+        );
     }
 
     private record RankedCandidate(SupplierEquipment equipment, GeoRing geoRing, int rankScore,

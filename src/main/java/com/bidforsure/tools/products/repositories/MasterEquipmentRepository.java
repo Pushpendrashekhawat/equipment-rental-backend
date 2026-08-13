@@ -1,5 +1,7 @@
 package com.bidforsure.tools.products.repositories;
 
+import com.bidforsure.tools.categories.models.Subcategory;
+import com.bidforsure.tools.products.enums.CapacityUnit;
 import com.bidforsure.tools.products.enums.MasterEquipmentStatus;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.products.models.Product;
@@ -29,4 +31,18 @@ public interface MasterEquipmentRepository extends JpaRepository<MasterEquipment
 
     // Find all models by subcategory id and brand name
     List<MasterEquipment> findBySubcategoryIdAndBrandAndStatus(Long subcategoryId, String brandName, MasterEquipmentStatus status);
+
+    @Query("SELECT me FROM MasterEquipment me " +
+        "WHERE me.subcategory IN :subcategories " +
+        "AND me.unit = :capacityUnit " +
+        "AND me.capacity >= :minCapacity " +
+        "AND me.capacity <= :maxCapacity " +
+        "AND me.isDeleted = false " +
+        "ORDER BY ABS(me.capacity - :targetCapacity) ASC")
+    List<MasterEquipment> findBySimilarCapacityAndSubcategory(
+        @Param("subcategories") List<Subcategory> subcategories,
+        @Param("capacityUnit") CapacityUnit capacityUnit,
+        @Param("minCapacity") Double minCapacity,
+        @Param("maxCapacity") Double maxCapacity,
+        @Param("targetCapacity") Double targetCapacity);
 }

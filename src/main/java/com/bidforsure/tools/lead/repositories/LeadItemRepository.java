@@ -22,6 +22,10 @@ public interface LeadItemRepository extends JpaRepository<LeadItem, Long> {
 
     Optional<LeadItem> findByLeadItemIdAndIsDeletedFalse(Long leadItemId);
 
+    @Query("SELECT li FROM LeadItem li LEFT JOIN FETCH li.lead " +
+           "WHERE li.leadItemId = :leadItemId")
+    Optional<LeadItem> findByIdWithLeadEagerLoaded(@Param("leadItemId") Long leadItemId);
+
     @Modifying(clearAutomatically = true)
     @Query("DELETE FROM LeadItem li WHERE li.lead.leadId = :leadId")
     void deleteByLeadId(@Param("leadId") Long leadId);
