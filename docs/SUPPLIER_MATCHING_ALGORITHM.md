@@ -59,9 +59,12 @@ Matched suppliers see the lead in their portal (`/supplier/all`). They can view 
 
 | Action | API | What it does |
 |---|---|---|
-| Qualify a lead | `POST /{leadId}/qualify` | Marks lead QUALIFIED and runs initial matching |
-| Force expand | `POST /items/{leadItemId}/expand-match` | Immediately expands the search (doesn't wait for 2h timeout) |
+| Qualify a lead | `POST /{leadId}/qualify` | Marks lead QUALIFIED and runs initial matching (per-item results; idempotent if `matchRound > 0`) |
+| Force expand | `POST /items/{leadItemId}/expand-match` | Immediately expands the search (doesn't wait for 2h timeout). **Requires** lead status `QUALIFIED` or `UNDER_NEGOTIATION` — throws if lead is still `NEW` |
 | Manual assign | `POST /items/{leadItemId}/assign-supplier` | Assigns a specific supplier to the lead (can be unverified) |
+| Admin update rematch | Admin update lead API | If match-critical fields change, triggers `rematchLeadItemKeepingMappings` — keeps existing mappings, adds new candidates, bypasses quote-stop |
+
+Ops action responses use `MatchActionResponse`: parent `leadId` / `leadStatus` / `message`, plus `items[]` of `MatchItemResult` (per lead item: mappedCount, matchRound, geoRing, brandRelaxed, message).
 
 ### Ranking within each round
 
@@ -69,9 +72,10 @@ When multiple suppliers qualify, they're ordered by preference:
 
 1. **Closer geography first** — same pincode beats same city, which beats same state, etc.
 2. **Exact model match first** — if the lead specified a brand/model, exact matches rank above alternatives
-3. **Full quantity first** — suppliers with enough units rank above partial-quantity suppliers
-4. **Capacity closeness** — equipment closer to the **effective** demand mid-point (lead-item override, else Product band) scores higher
-5. **Currently available** — suppliers who marked equipment as available get a small boost
+3. **Year preference match** — if `preferredYear` is set, matching manufacturing years rank above non-matches (never a hard exclude)
+4. **Full quantity first** — suppliers with enough units rank above partial-quantity suppliers
+5. **Capacity closeness** — equipment closer to the **effective** demand target (`exactCapacity` if set, else Product band mid-point) scores higher
+6. **Currently available** — suppliers who marked equipment as available get a small boost
 
 ### What "border states" means
 
@@ -103,27 +107,33 @@ LeadsController                    SupplierMatchingSchedulerService
              │
       LeadServiceImpl
              │
-      LeadSupplierMatchingService.runMatch(leadItemId, forceExpand)
+      LeadSupplierMatchingService.runMatch(leadItemId, forceExpand, bypassQuoteStop)
              │
-             ├─ Gate checks (status, deleted, quotes)
+             ├─ Gate checks (status QUALIFIED/UNDER_NEGOTIATION, deleted, quotes)
              ├─ Determine round rules (qty hard/soft, brand strict/relaxed)
              ├─ findAndRankCandidates() ─── MatchingGeoHelper
-             │    ├─ Product → MasterEquipment list
-             │    ├─ Capacity filter (LeadItem.exactCapacity if set, else Product min/max)
+             │    ├─ Product required → MasterEquipment list (empty list = no match)
+             │    ├─ Capacity filter:
+             │    │    • exactCapacity set → hard gate to that exact capacity (min=max)
+             │    │    • else Product.min/max band
              │    ├─ Brand preference filter (round 1 only)
-             │    ├─ DB query per master → SupplierEquipment (verified, qty, availability)
+             │    ├─ DB query per master → SupplierEquipment
+             │    │    (verified supplier, optional verified equipment, qty, availability)
              │    ├─ Classify each into GeoRing (PINCODE → NATIONAL)
              │    └─ Score and rank
              ├─ selectBatch() — take top 10 unused, within current max ring
              ├─ Expand rings in-run if batch < 10
              └─ Persist LeadItemMapping rows + update LeadItem state
+
+Admin create / rematch submit async match via runAfterCommit() so the lead transaction
+is visible before @Async matching loads the lead item.
 ```
 
 ### Key classes
 
 | Class | Purpose |
 |---|---|
-| `LeadSupplierMatchingService` | Core algorithm: `runMatch()`, `findAndRankCandidates()`, `selectBatch()` |
+| `LeadSupplierMatchingService` | Core algorithm: `runMatch()`, `findAndRankCandidates()`, `selectBatch()`, `rematchLeadItemKeepingMappings()` |
 | `MatchingGeoHelper` | Geo ring classification, state normalization, capacity range checks, brand matching |
 | `MatchingProperties` | All configurable knobs (`@ConfigurationProperties(prefix = "app.matching")`) |
 | `MatchingRulesLoader` | Loads `matching-rules.json` at startup (border states, state aliases) |
@@ -139,6 +149,7 @@ LeadsController                    SupplierMatchingSchedulerService
 | `app.matching.min-quotes-required` | `1` | Quotes needed to stop auto-expand |
 | `app.matching.response-timeout-hours` | `2` | Hours before auto-expand |
 | `app.matching.verified-suppliers-only` | `true` | Only verified suppliers in auto-match |
+| `app.matching.verified-equipment-only` | `false` | When true, only `supplierEquipment.isVerified=true` |
 | `app.matching.require-live-availability` | `false` | Treat availability as soft (stale data) |
 | `app.matching.relax-quantity-from-round` | `2` | Round at which partial qty is allowed |
 | `app.matching.relax-brand-from-round` | `2` | Round at which exact model opens to capacity range |
@@ -150,6 +161,9 @@ LeadsController                    SupplierMatchingSchedulerService
 
 | Field | Purpose |
 |---|---|
+| `product` | **Required** catalog product (capacity band). Matching loads candidates via `MasterEquipment` linked to this product |
+| `exactCapacity` | Optional exact demand. When set, capacity filter is **exact** (`min=max=exactCapacity`), not the product band |
+| `exactCapacityUnit` | Unit for exact demand; falls back to product unit when null |
 | `matchRound` | Current round number (0 = never matched) |
 | `currentGeoRing` | Farthest ring reached so far |
 | `lastMatchedAt` | When the last successful batch was created (drives 2h SLA) |
@@ -158,7 +172,7 @@ LeadsController                    SupplierMatchingSchedulerService
 | `preferredBrand` | Optional renter brand preference |
 | `preferredModel` | Optional renter model preference |
 | `preferredYear` | Optional year preference (`2020` / `2020+` / `2018-2022`) — ranking only |
-| `masterEquipment` | Optional linked catalog model (explicit id or unique brand+model resolve) |
+| `masterEquipment` | Optional linked catalog model (unique brand+model resolve under product) |
 
 **LeadItemMapping** (per supplier match):
 
@@ -182,6 +196,7 @@ Both accept:
 - `minQuantity` — lead's requested quantity
 - `requireMinQuantity` — when `false`, allows `qty < minQuantity`
 - `verifiedOnly` — when `true`, requires `supplier.verificationStatus = VERIFIED`
+- `verifiedEquipmentOnly` — when `true`, requires `supplierEquipment.isVerified = true`
 
 ### Ranking formula
 
@@ -189,7 +204,7 @@ Both accept:
 rankScore = (NATIONAL.ordinal - ring.ordinal) * 100   // geo dominance
            + exactModelBoost (50 if preferred brand/model / linked master matches)
            + yearBoost (30 if preferredYear matches manufacturingYear)
-           + capacityClosenessScore (0-20, closer to product mid = higher)
+           + capacityClosenessScore (0-20, closer to exactCapacity or product mid = higher)
            + availabilityBoost (5 if isAvailable = true)
            + quantityBoost (40 if qty >= lead qty, else min(supplierQty, 10))
 ```
@@ -206,14 +221,26 @@ Sort order for tie-breaking:
 | Trigger | Mechanism |
 |---|---|
 | Auto (SLA) | Scheduler every 15 min checks `lastMatchedAt + responseTimeoutHours < now` |
-| Ops manual | `POST /items/{leadItemId}/expand-match` calls `runMatch(id, forceExpand=true)` |
+| Ops manual | `POST /items/{leadItemId}/expand-match` calls `runMatch(id, forceExpand=true, bypassQuoteStop=false)` — overrides `matchingStopped` |
+| Admin rematch | After admin update of match-critical fields: `rematchLeadItemKeepingMappings` → `runMatch(id, forceExpand=false, bypassQuoteStop=true)` — keeps existing mappings |
 | No-result pass-through | If a round finds 0 suppliers, `lastMatchedAt` is NOT updated — scheduler retries sooner |
+
+### Capacity matching semantics
+
+| Lead item state | Eligibility |
+|---|---|
+| `exactCapacity` **null** | Master capacity must fall in Product `minCapacity`–`maxCapacity` (same unit) |
+| `exactCapacity` **set** | Master capacity must equal that exact value (unit from `exactCapacityUnit` or product) |
+
+Important: product band alone is not enough when exact capacity is set — a 45T machine will not match a lead with `exactCapacity=40` even if both sit under a `40–999` product.
+
+Matching also requires at least one `MasterEquipment` row with `product_id` set to the lead item's product. Orphan masters (`product_id` null) are invisible to the matcher.
 
 ### What changes per round
 
 | Dimension | Round 1 | Round 2+ |
 |---|---|---|
-| Brand/model | Exact only (if preferredBrand/Model or linked master set) | Full product capacity range; exact still ranked first |
+| Brand/model | Exact only (if preferredBrand/Model or linked master set) | Full product capacity range (subject to exactCapacity filter); exact still ranked first |
 | Year | Ranking only (never hard-excludes) | Ranking only |
 | Quantity | Hard: `qty >= lead qty` | Soft: partial allowed; full ranked first |
 | Geography | Expands within the run to fill batch | Continues from where the last round stopped |
@@ -224,6 +251,7 @@ Sort order for tie-breaking:
 - `LeadItemMatchLock` prevents concurrent `runMatch` calls for the same lead item (in-memory `ConcurrentHashMap`).
 - Runtime exceptions are re-thrown so `@Transactional` rolls back.
 - Scheduler uses a 20-minute safety timeout to prevent overlap with the next 15-minute tick.
+- `findMatchEligibleItems` uses `LEFT JOIN FETCH li.lead` so the scheduler can call `shouldAutoExpand` without a `LazyInitializationException` (scheduler loop is outside a transaction).
 
 ### Quote-stop lifecycle
 
@@ -245,7 +273,8 @@ src/main/java/com/bidforsure/tools/lead/
 │   └── LeadsController.java             # REST endpoints (qualify, expand, assign)
 ├── dtos/
 │   ├── AssignSupplierRequest.java       # Manual assign request body
-│   └── MatchActionResponse.java         # Response for ops actions
+│   ├── MatchActionResponse.java         # Ops response: leadId, leadStatus, items[]
+│   └── MatchItemResult.java             # Per lead-item match outcome
 ├── enums/
 │   └── GeoRing.java                     # PINCODE → NATIONAL progression
 ├── models/
