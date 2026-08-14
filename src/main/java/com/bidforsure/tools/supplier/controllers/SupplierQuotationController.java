@@ -1,12 +1,16 @@
 package com.bidforsure.tools.supplier.controllers;
 
 import com.bidforsure.tools.supplier.dtos.SupplierQuoteRequest;
+import com.bidforsure.tools.supplier.dtos.SupplierQuoteResponse;
 import com.bidforsure.tools.supplier.services.SupplierQuoteService;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.utils.ResponseModel;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.core.Authentication;
@@ -26,5 +30,11 @@ public class SupplierQuotationController {
     public ResponseEntity<?> submitQuote(Authentication authentication, @Valid @RequestBody SupplierQuoteRequest request) {
         supplierQuoteService.submitQuote((User) authentication.getPrincipal(), request);
         return ResponseModel.success("Quote submitted successfully");
+    }
+
+    @Secured("ROLE_SUPPLIER")
+    @GetMapping("/quotes")
+    public ResponseEntity<Page<SupplierQuoteResponse>> getSupplierQuotes(Authentication authentication, @PageableDefault(size = 10) Pageable pageable) {
+        return ResponseEntity.ok(supplierQuoteService.getSupplierQuotes((User) authentication.getPrincipal(), pageable));
     }
 }

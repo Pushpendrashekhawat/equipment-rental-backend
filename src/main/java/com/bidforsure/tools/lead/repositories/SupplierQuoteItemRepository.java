@@ -2,6 +2,9 @@ package com.bidforsure.tools.lead.repositories;
 
 import com.bidforsure.tools.lead.enums.BidStatus;
 import com.bidforsure.tools.lead.models.SupplierQuoteItem;
+import com.bidforsure.tools.supplier.models.Supplier;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -34,4 +37,6 @@ public interface SupplierQuoteItemRepository extends JpaRepository<SupplierQuote
             leadItemId,
             java.util.EnumSet.of(BidStatus.QUOTED, BidStatus.ACCEPTED));
     }
+
+    Page<SupplierQuoteItem> findBySupplier(Supplier supplierId, Pageable pageable);
 }

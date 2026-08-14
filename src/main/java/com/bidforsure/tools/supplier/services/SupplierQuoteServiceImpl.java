@@ -12,11 +12,14 @@ import com.bidforsure.tools.lead.service.LeadService;
 import com.bidforsure.tools.settings.models.Address;
 import com.bidforsure.tools.smsGateway.EmailService;
 import com.bidforsure.tools.supplier.dtos.SupplierQuoteRequest;
+import com.bidforsure.tools.supplier.dtos.SupplierQuoteResponse;
 import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.supplier.repositories.SupplierRepository;
 import com.bidforsure.tools.users.models.User;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -70,6 +73,41 @@ public class SupplierQuoteServiceImpl implements SupplierQuoteService {
         SupplierQuoteItem saved = supplierQuoteItemRepository.save(quote);
         leadService.onSupplierQuoteSubmitted(leadItem.getLeadItemId());
         notifyAdminOfQuote(saved, leadItem, supplier);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<SupplierQuoteResponse> getSupplierQuotes(User user, Pageable pageable) {
+        Supplier supplier = supplierRepository.findByUser(user).orElseThrow(() -> new BadRequestException("Supplier not found"));
+        Page<SupplierQuoteItem> quoteItems = supplierQuoteItemRepository.findBySupplier(supplier, pageable);
+        return quoteItems.map(this::mapToResponse);
+    }
+
+    private SupplierQuoteResponse mapToResponse(SupplierQuoteItem quote) {
+        return SupplierQuoteResponse.builder()
+            .supplierQuoteItemId(quote.getSupplierQuoteItemId())
+            .leadItemId(quote.getLeadItem() != null ? quote.getLeadItem().getLeadItemId() : null)
+            .supplierId(quote.getSupplier() != null ? quote.getSupplier().getSupplierId() : null)
+            .quantity(quote.getQuantity())
+            .unitRate(quote.getUnitRate())
+            .lineSubtotal(quote.getLineSubtotal())
+            .gstAmount(quote.getGstAmount())
+            .lineTotal(quote.getLineTotal())
+            .discountOffered(quote.getDiscountOffered())
+            .discountPercentage(quote.getDiscountPercentage())
+            .deliveryDays(quote.getDeliveryDays())
+            .paymentTerms(quote.getPaymentTerms())
+            .advancePercentage(quote.getAdvancePercentage())
+            .advanceAmount(quote.getAdvanceAmount())
+            .insuranceIncluded(quote.getInsuranceIncluded())
+            .maintenanceIncluded(quote.getMaintenanceIncluded())
+            .driverIncluded(quote.getDriverIncluded())
+            .additionalNotes(quote.getAdditionalNotes())
+            .bidStatus(quote.getBidStatus())
+            .acceptedDate(quote.getAcceptedDate())
+            .expiryDate(quote.getExpiryDate())
+            .submittedDate(quote.getSubmittedDate())
+            .createdDate(quote.getCreatedDate())
+            .build();
     }
 
     /**

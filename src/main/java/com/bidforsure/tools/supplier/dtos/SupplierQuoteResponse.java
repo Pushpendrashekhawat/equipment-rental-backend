@@ -1,0 +1,41 @@
+package com.bidforsure.tools.supplier.dtos;
+
+import com.bidforsure.tools.lead.enums.BidStatus;
+import com.bidforsure.tools.lead.enums.PaymentTerms;
+import lombok.Builder;
+import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Data
+@Builder
+@Getter
+@Setter
+public class SupplierQuoteResponse {
+
+    private Long supplierQuoteItemId;
+    private Long leadItemId;
+    private Long supplierId;
+    private Integer quantity;
+    private Double unitRate;
+    private Double lineSubtotal;
+    private Double gstAmount;
+    private Double lineTotal;
+    private Double discountOffered;
+    private Double discountPercentage;
+    private Integer deliveryDays;
+    private PaymentTerms paymentTerms;
+    private Double advancePercentage;
+    private Double advanceAmount;
+    private Boolean insuranceIncluded;
+    private Boolean maintenanceIncluded;
+    private Boolean driverIncluded;
+    private String additionalNotes;
+    private BidStatus bidStatus;
+    private LocalDateTime acceptedDate;
+    private LocalDateTime expiryDate;
+    private LocalDateTime submittedDate;
+    private LocalDateTime createdDate;
+}
