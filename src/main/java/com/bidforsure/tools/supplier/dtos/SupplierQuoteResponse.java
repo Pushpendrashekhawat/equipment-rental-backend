@@ -2,6 +2,7 @@ package com.bidforsure.tools.supplier.dtos;
 
 import com.bidforsure.tools.lead.enums.BidStatus;
 import com.bidforsure.tools.lead.enums.PaymentTerms;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Builder;
 import lombok.Data;
 import lombok.Getter;
@@ -13,6 +14,7 @@ import java.time.LocalDateTime;
 @Builder
 @Getter
 @Setter
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class SupplierQuoteResponse {
 
     private Long supplierQuoteItemId;

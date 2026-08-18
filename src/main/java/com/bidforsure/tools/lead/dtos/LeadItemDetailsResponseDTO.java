@@ -3,6 +3,7 @@ package com.bidforsure.tools.lead.dtos;
 import com.bidforsure.tools.lead.enums.ItemStatus;
 import com.bidforsure.tools.lead.enums.TenureUnit;
 import com.bidforsure.tools.products.enums.CapacityUnit;
+import com.bidforsure.tools.supplier.dtos.SupplierQuoteResponse;
 import com.bidforsure.tools.supplier.enums.RentalUnit;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.persistence.Column;
@@ -73,5 +74,6 @@ public class LeadItemDetailsResponseDTO {
     private String model;
     private Integer tenureValue;
     private TenureUnit tenureUnit;
+    private List<SupplierQuoteResponse> supplierQuoteResponse;
 
 }

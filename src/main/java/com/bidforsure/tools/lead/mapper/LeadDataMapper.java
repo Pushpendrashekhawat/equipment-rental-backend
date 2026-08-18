@@ -11,12 +11,14 @@ import com.bidforsure.tools.lead.enums.TenureUnit;
 import com.bidforsure.tools.lead.models.Lead;
 import com.bidforsure.tools.lead.models.LeadItem;
 import com.bidforsure.tools.lead.models.LeadPayment;
+import com.bidforsure.tools.lead.models.SupplierQuoteItem;
 import com.bidforsure.tools.products.enums.CapacityUnit;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.products.models.Product;
 import com.bidforsure.tools.settings.dtos.AddressRequest;
 import com.bidforsure.tools.settings.dtos.AddressResponse;
 import com.bidforsure.tools.settings.models.Address;
+import com.bidforsure.tools.supplier.dtos.SupplierQuoteResponse;
 import com.bidforsure.tools.supplier.enums.RentalUnit;
 import com.bidforsure.tools.supplier.enums.ShiftType;
 import com.bidforsure.tools.users.models.User;
@@ -172,10 +174,24 @@ public class LeadDataMapper {
     public static LeadItemDetailsResponseDTO mapLeadItemDetailsToMyLeadDetailsResponseDTO(LeadItem leadItem) {
         LeadItemDetailsResponseDTO leadItemDetailsResponseDTO = mapLeadItemDetailsToResponseDTO(leadItem);
         Lead lead = leadItem.getLead();
+        List<SupplierQuoteItem> supplierQuoteItems = leadItem.getSupplierQuoteItems();
         leadItemDetailsResponseDTO.setContractType(lead != null ? lead.getContractType() : null);
         leadItemDetailsResponseDTO.setProjectName(lead != null ? lead.getProjectName() : null);
         leadItemDetailsResponseDTO.setProjectType(lead != null ? lead.getProjectType() : null);
+        if (supplierQuoteItems != null && !supplierQuoteItems.isEmpty()) {
+            leadItemDetailsResponseDTO.setSupplierQuoteResponse(supplierQuoteItems.stream().map(LeadDataMapper::mapToSupplierQuoteResponse).collect(Collectors.toList()));
+        }
         return leadItemDetailsResponseDTO;
+    }
+
+    public static SupplierQuoteResponse mapToSupplierQuoteResponse(SupplierQuoteItem quote) {
+        return SupplierQuoteResponse.builder()
+            .supplierQuoteItemId(quote.getSupplierQuoteItemId())
+            .leadItemId(quote.getLeadItem() != null ? quote.getLeadItem().getLeadItemId() : null)
+            .supplierId(quote.getSupplier() != null ? quote.getSupplier().getSupplierId() : null)
+            .quantity(quote.getQuantity())
+            .unitRate(quote.getUnitRate())
+            .build();
     }
 
     public static Lead mapCreateLeadRequestToLead(User user, CreateLeadRequest request, Address jobsiteAddress, Address billingAddress) {
