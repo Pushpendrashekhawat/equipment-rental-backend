@@ -45,9 +45,9 @@ public class LeadsController {
 
     @Secured("ROLE_SUPPLIER")
     @GetMapping("/items/{leadItemId}")
-    public ResponseEntity<LeadItemDetailsResponseDTO> getLeadItemDetails(@PathVariable Long leadItemId,
+    public ResponseEntity<LeadItemDetailsResponseDTO> getLeadItemDetails(Authentication authentication, @PathVariable Long leadItemId,
                                                                          @RequestParam(defaultValue = "false") boolean myLead) {
-        return ResponseEntity.ok(leadService.getLeadItemDetails(leadItemId, myLead));
+        return ResponseEntity.ok(leadService.getLeadItemDetails((User) authentication.getPrincipal(), leadItemId, myLead));
     }
 
     @Secured("ROLE_RENTER")

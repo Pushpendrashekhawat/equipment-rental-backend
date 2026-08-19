@@ -21,6 +21,7 @@ import com.bidforsure.tools.settings.models.Address;
 import com.bidforsure.tools.supplier.dtos.SupplierQuoteResponse;
 import com.bidforsure.tools.supplier.enums.RentalUnit;
 import com.bidforsure.tools.supplier.enums.ShiftType;
+import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.utils.DateTimeUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -41,11 +42,20 @@ public class LeadDataMapper {
 
     }
 
-    public static LeadListingResponseDTO mapLeadItemToResponseDTO(LeadItem leadItem) {
+    public static LeadListingResponseDTO mapLeadItemToResponseDTO(Supplier supplier, LeadItem leadItem) {
         Lead lead = leadItem.getLead();
         Product product = leadItem.getProduct();
         Address jobsiteAddress = lead != null ? lead.getJobsiteAddress() : null;
         MasterEquipment masterEquipment = leadItem.getMasterEquipment();
+        List<SupplierQuoteItem> supplierQuoteItems = null;
+        if (supplier != null) {
+            supplierQuoteItems = Optional.ofNullable(leadItem.getSupplierQuoteItems())
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(item -> item.getSupplier().getSupplierId() == supplier.getSupplierId())
+                .toList();
+
+        }
         return LeadListingResponseDTO.builder()
             .leadItemId(leadItem.getLeadItemId())
             .productName(product != null ? product.getName() : null)
@@ -60,6 +70,9 @@ public class LeadDataMapper {
             .model(masterEquipment != null ? masterEquipment.getModel() : null)
             .tenureUnit(leadItem.getTenureUnit())
             .tenureValue(leadItem.getTenureValue())
+            .supplierQuoteResponse(supplierQuoteItems != null && !supplierQuoteItems.isEmpty()
+                ? supplierQuoteItems.stream().map(LeadDataMapper::mapToSupplierQuoteResponse).collect(Collectors.toList())
+                : null)
             .createdAgo(LeadDataMapper.buildCreatedAgo(leadItem.getCreatedDate())).build();
     }
 
@@ -171,10 +184,14 @@ public class LeadDataMapper {
             .build();
     }
 
-    public static LeadItemDetailsResponseDTO mapLeadItemDetailsToMyLeadDetailsResponseDTO(LeadItem leadItem) {
+    public static LeadItemDetailsResponseDTO mapLeadItemDetailsToMyLeadDetailsResponseDTO(Supplier supplier, LeadItem leadItem) {
         LeadItemDetailsResponseDTO leadItemDetailsResponseDTO = mapLeadItemDetailsToResponseDTO(leadItem);
         Lead lead = leadItem.getLead();
-        List<SupplierQuoteItem> supplierQuoteItems = leadItem.getSupplierQuoteItems();
+        List<SupplierQuoteItem> supplierQuoteItems = Optional.ofNullable(leadItem.getSupplierQuoteItems())
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(item -> item.getSupplier().getSupplierId() == supplier.getSupplierId())
+                .toList();
         leadItemDetailsResponseDTO.setContractType(lead != null ? lead.getContractType() : null);
         leadItemDetailsResponseDTO.setProjectName(lead != null ? lead.getProjectName() : null);
         leadItemDetailsResponseDTO.setProjectType(lead != null ? lead.getProjectType() : null);

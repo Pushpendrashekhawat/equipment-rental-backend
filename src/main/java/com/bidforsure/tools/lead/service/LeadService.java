@@ -17,7 +17,7 @@ import org.springframework.data.domain.Pageable;
 public interface LeadService {
     Page<LeadListingResponseDTO> getAllLeads(Pageable pageable);
 
-    LeadItemDetailsResponseDTO getLeadItemDetails(Long leadItemId, boolean isMyLeadItem);
+    LeadItemDetailsResponseDTO getLeadItemDetails(User principal, Long leadItemId, boolean isMyLeadItem);
 
     Page<LeadListingResponseDTO> getSupplierLeads(User user, Pageable pageable);
 

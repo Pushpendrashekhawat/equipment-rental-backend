@@ -78,16 +78,18 @@ public class LeadServiceImpl implements LeadService {
     @Transactional(readOnly = true)
     public Page<LeadListingResponseDTO> getAllLeads(Pageable pageable) {
         return leadItemRepository.findByIsDeletedFalseAndLeadLeadStatusAndLeadIsDeletedFalseOrderByCreatedDateDesc(LeadStatus.QUALIFIED, pageable)
-            .map(LeadDataMapper::mapLeadItemToResponseDTO);
+            .map(leadItem -> LeadDataMapper.mapLeadItemToResponseDTO(null, leadItem));
     }
 
     @Transactional(readOnly = true)
     @Override
-    public LeadItemDetailsResponseDTO getLeadItemDetails(Long leadItemId, boolean isMyLeadItem) {
+    public LeadItemDetailsResponseDTO getLeadItemDetails(User user, Long leadItemId, boolean isMyLeadItem) {
         LeadItem leadItem = leadItemRepository.findByLeadItemIdAndIsDeletedFalse(leadItemId)
             .orElseThrow(() -> new NoSuchElementException("Lead Item Not Found with id: " + leadItemId));
+        Supplier supplier = supplierRepository.findByUser(user)
+            .orElseThrow(() -> new RuntimeException("Supplier not found"));
         return isMyLeadItem
-            ? LeadDataMapper.mapLeadItemDetailsToMyLeadDetailsResponseDTO(leadItem)
+            ? LeadDataMapper.mapLeadItemDetailsToMyLeadDetailsResponseDTO(supplier, leadItem)
             : LeadDataMapper.mapLeadItemDetailsToResponseDTO(leadItem);
     }
 
@@ -98,7 +100,7 @@ public class LeadServiceImpl implements LeadService {
             .orElseThrow(() -> new RuntimeException("Supplier not found"));
         return leadItemMappingRepository.findBySupplierEquipment_Supplier(supplier, pageable)
             .map(LeadItemMapping::getLeadItem)
-            .map(LeadDataMapper::mapLeadItemToResponseDTO);
+            .map(leadItem -> LeadDataMapper.mapLeadItemToResponseDTO(supplier, leadItem));
     }
 
     @Transactional
