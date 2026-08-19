@@ -98,7 +98,7 @@ public class LeadServiceImpl implements LeadService {
     public Page<LeadListingResponseDTO> getSupplierLeads(User user, Pageable pageable) {
         Supplier supplier = supplierRepository.findByUser(user)
             .orElseThrow(() -> new RuntimeException("Supplier not found"));
-        return leadItemMappingRepository.findBySupplierEquipment_Supplier(supplier, pageable)
+        return leadItemMappingRepository.findBySupplierEquipment_SupplierOrderByLeadItem_CreatedDateDesc(supplier, pageable)
             .map(LeadItemMapping::getLeadItem)
             .map(leadItem -> LeadDataMapper.mapLeadItemToResponseDTO(supplier, leadItem));
     }

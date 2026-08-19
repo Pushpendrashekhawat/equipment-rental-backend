@@ -17,7 +17,7 @@ import java.util.Set;
 
 @Repository
 public interface LeadItemMappingRepository extends JpaRepository<LeadItemMapping, Long> {
-    Page<LeadItemMapping> findBySupplierEquipment_Supplier(Supplier supplier, Pageable pageable);
+    Page<LeadItemMapping> findBySupplierEquipment_SupplierOrderByLeadItem_CreatedDateDesc(Supplier supplier, Pageable pageable);
     Set<LeadItemMapping> findByLeadItem(LeadItem leadItem);
     List<LeadItemMapping> findBySupplierEquipment(SupplierEquipment supplierEquipment);
 
