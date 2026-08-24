@@ -13,6 +13,7 @@ public class DateTimeUtils {
     private static final Logger LOG = LoggerFactory.getLogger(DateTimeUtils.class);
     public static String DATE_FORMAT_1 = "dd MMM yyyy";
     public static String DATE_FORMAT_2 = "yyyy-MM-dd";
+    public static String DATE_FORMAT_3 = "yyyy-MM-dd HH:mm:ss";
     public static String dateToken() {
         DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd-hh:mm:ss:SSS");
         LocalDateTime now = LocalDateTime.now();
@@ -40,6 +41,19 @@ public class DateTimeUtils {
             return date.format(formatter);
         } catch (IllegalArgumentException e) {
             LOG.error("Invalid date format pattern: {} {} ", format, e);
+            return null;
+        }
+    }
+
+    public static String formatDate(LocalDateTime date, String format) {
+        if (date == null) {
+            return null;
+        }
+        try {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(format);
+            return date.format(formatter);
+        } catch (IllegalArgumentException e) {
+            LOG.error("Invalid date time format pattern: {} {} ", format, e);
             return null;
         }
     }

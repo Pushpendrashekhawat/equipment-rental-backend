@@ -9,6 +9,8 @@ import com.bidforsure.tools.supplier.enums.*;
 import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.supplier.models.SupplierEquipment;
 import com.bidforsure.tools.supplier.models.SupplierEquipmentImages;
+import com.bidforsure.tools.utils.DateDurationUtil;
+import com.bidforsure.tools.utils.DateTimeUtils;
 import org.springframework.util.CollectionUtils;
 
 import java.util.Collections;
@@ -170,7 +172,7 @@ public class SupplierDataMapper {
             .phoneNumber(supplier.getUser().getPhoneNumber())
             .email(supplier.getUser().getEmail())
             .fullName(supplier.getUser().getFullName())
-            .createdDate(supplier.getCreatedDate())
+            .createdDate(supplier.getCreatedDate() != null ? DateTimeUtils.formatDate(supplier.getCreatedDate(), DateTimeUtils.DATE_FORMAT_3) : null)
             .build();
     }
 

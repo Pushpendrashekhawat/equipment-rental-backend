@@ -38,7 +38,7 @@ public class SupplierResponseDTO {
     private String email;
     private String fullName;
     private String token;
-    private LocalDateTime createdDate;
+    private String createdDate;
     private List<SupplierSubCategoryDTO> subcategoryList;
     private SupplierBankDetailsResponseDTO supplierBankDetailsDTO;
     private List<SupplierEquipmentDTO> equipmentList;
