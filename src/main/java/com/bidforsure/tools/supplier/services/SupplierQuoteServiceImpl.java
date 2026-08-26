@@ -2,10 +2,14 @@ package com.bidforsure.tools.supplier.services;
 
 import com.bidforsure.tools.constant.AppConstant;
 import com.bidforsure.tools.exceptions.BadRequestException;
+import com.bidforsure.tools.lead.dtos.LeadItemDetailsResponseDTO;
 import com.bidforsure.tools.lead.enums.BidStatus;
+import com.bidforsure.tools.lead.mapper.LeadDataMapper;
 import com.bidforsure.tools.lead.models.Lead;
 import com.bidforsure.tools.lead.models.LeadItem;
+import com.bidforsure.tools.lead.models.LeadItemMapping;
 import com.bidforsure.tools.lead.models.SupplierQuoteItem;
+import com.bidforsure.tools.lead.repositories.LeadItemMappingRepository;
 import com.bidforsure.tools.lead.repositories.LeadItemRepository;
 import com.bidforsure.tools.lead.repositories.SupplierQuoteItemRepository;
 import com.bidforsure.tools.lead.service.LeadService;
@@ -16,6 +20,7 @@ import com.bidforsure.tools.supplier.dtos.SupplierQuoteResponse;
 import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.supplier.repositories.SupplierRepository;
 import com.bidforsure.tools.users.models.User;
+import com.bidforsure.tools.utils.DateTimeUtils;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -25,7 +30,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @AllArgsConstructor
 @Service
@@ -36,6 +43,7 @@ public class SupplierQuoteServiceImpl implements SupplierQuoteService {
     private final SupplierRepository supplierRepository;
     private final LeadService leadService;
     private final EmailService emailService;
+    private final LeadItemMappingRepository leadItemMappingRepository;
 
     @Transactional
     public void submitQuote(User user, SupplierQuoteRequest request) {
@@ -83,6 +91,7 @@ public class SupplierQuoteServiceImpl implements SupplierQuoteService {
     }
 
     private SupplierQuoteResponse mapToResponse(SupplierQuoteItem quote) {
+        LeadItemMapping leadItemMapping = leadItemMappingRepository.findByLeadItemAndSupplierEquipment_Supplier(quote.getLeadItem(), quote.getSupplier()).stream().findFirst().orElse(null);
         return SupplierQuoteResponse.builder()
             .supplierQuoteItemId(quote.getSupplierQuoteItemId())
             .leadItemId(quote.getLeadItem() != null ? quote.getLeadItem().getLeadItemId() : null)
@@ -103,10 +112,12 @@ public class SupplierQuoteServiceImpl implements SupplierQuoteService {
             .driverIncluded(quote.getDriverIncluded())
             .additionalNotes(quote.getAdditionalNotes())
             .bidStatus(quote.getBidStatus())
-            .acceptedDate(quote.getAcceptedDate())
-            .expiryDate(quote.getExpiryDate())
-            .submittedDate(quote.getSubmittedDate())
-            .createdDate(quote.getCreatedDate())
+            .acceptedDate(quote.getAcceptedDate() != null ? DateTimeUtils.formatDate(quote.getAcceptedDate(), DateTimeUtils.DATE_FORMAT_3) : null)
+            .expiryDate(quote.getExpiryDate() != null ? DateTimeUtils.formatDate(quote.getExpiryDate(), DateTimeUtils.DATE_FORMAT_3) : null)
+            .submittedDate(quote.getSubmittedDate() != null ? DateTimeUtils.formatDate(quote.getSubmittedDate(), DateTimeUtils.DATE_FORMAT_3) : null)
+            .createdDate(quote.getCreatedDate() != null ? DateTimeUtils.formatDate(quote.getCreatedDate(), DateTimeUtils.DATE_FORMAT_3) : null)
+            .supplierEquipmentId(leadItemMapping != null && leadItemMapping.getSupplierEquipment() != null ? leadItemMapping.getSupplierEquipment().getEquipmentId() : null)
+            .leadItemDetailsResponseDTO(quote.getLeadItem() != null ? LeadDataMapper.mapLeadItemDetailsToResponseDTO(quote.getLeadItem()) : null)
             .build();
     }
 

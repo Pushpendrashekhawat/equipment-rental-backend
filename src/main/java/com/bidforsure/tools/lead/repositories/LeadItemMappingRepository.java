@@ -24,4 +24,6 @@ public interface LeadItemMappingRepository extends JpaRepository<LeadItemMapping
     @Modifying(clearAutomatically = true)
     @Query("DELETE FROM LeadItemMapping m WHERE m.leadItem.lead.leadId = :leadId")
     void deleteByLeadId(@Param("leadId") Long leadId);
+
+    List<LeadItemMapping> findByLeadItemAndSupplierEquipment_Supplier(LeadItem leadItem, Supplier supplier);
 }

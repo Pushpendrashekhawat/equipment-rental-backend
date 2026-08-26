@@ -1,5 +1,6 @@
 package com.bidforsure.tools.supplier.dtos;
 
+import com.bidforsure.tools.lead.dtos.LeadItemDetailsResponseDTO;
 import com.bidforsure.tools.lead.enums.BidStatus;
 import com.bidforsure.tools.lead.enums.PaymentTerms;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -36,8 +37,10 @@ public class SupplierQuoteResponse {
     private Boolean driverIncluded;
     private String additionalNotes;
     private BidStatus bidStatus;
-    private LocalDateTime acceptedDate;
-    private LocalDateTime expiryDate;
-    private LocalDateTime submittedDate;
-    private LocalDateTime createdDate;
+    private String acceptedDate;
+    private String expiryDate;
+    private String submittedDate;
+    private String createdDate;
+    private Long supplierEquipmentId;
+    private LeadItemDetailsResponseDTO leadItemDetailsResponseDTO;
 }
