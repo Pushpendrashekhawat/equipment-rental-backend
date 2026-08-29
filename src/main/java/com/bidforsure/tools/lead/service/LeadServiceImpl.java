@@ -15,6 +15,7 @@ import com.bidforsure.tools.lead.repositories.LeadItemMappingRepository;
 import com.bidforsure.tools.lead.repositories.LeadItemRepository;
 import com.bidforsure.tools.lead.repositories.LeadPaymentRepository;
 import com.bidforsure.tools.lead.repositories.LeadRepository;
+import com.bidforsure.tools.lead.repositories.LeadItemSearchSpecification;
 import com.bidforsure.tools.lead.repositories.SupplierQuoteItemRepository;
 import com.bidforsure.tools.lead.service.matching.MatchingGeoHelper;
 import com.bidforsure.tools.payments.RazorpayService;
@@ -76,8 +77,8 @@ public class LeadServiceImpl implements LeadService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<LeadListingResponseDTO> getAllLeads(Pageable pageable) {
-        return leadItemRepository.findByIsDeletedFalseAndLeadLeadStatusAndLeadIsDeletedFalseOrderByCreatedDateDesc(LeadStatus.QUALIFIED, pageable)
+    public Page<LeadListingResponseDTO> getAllLeads(LeadSearchFilterDTO filter, Pageable pageable) {
+        return leadItemRepository.findAll(LeadItemSearchSpecification.buildSearchSpec(filter), pageable)
             .map(leadItem -> LeadDataMapper.mapLeadItemToResponseDTO(null, leadItem));
     }
 
@@ -95,12 +96,39 @@ public class LeadServiceImpl implements LeadService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<LeadListingResponseDTO> getSupplierLeads(User user, Pageable pageable) {
+    public Page<LeadListingResponseDTO> getSupplierLeads(User user, LeadSearchFilterDTO filter, Pageable pageable) {
         Supplier supplier = supplierRepository.findByUser(user)
             .orElseThrow(() -> new RuntimeException("Supplier not found"));
-        return leadItemMappingRepository.findBySupplierEquipment_SupplierOrderByLeadItem_CreatedDateDesc(supplier, pageable)
-            .map(LeadItemMapping::getLeadItem)
+        
+        // If no filters, use the mapped leads for suppliers
+        if (isFilterEmpty(filter)) {
+            return leadItemMappingRepository.findBySupplierEquipment_SupplierOrderByLeadItem_CreatedDateDesc(supplier, pageable)
+                .map(LeadItemMapping::getLeadItem)
+                .map(leadItem -> LeadDataMapper.mapLeadItemToResponseDTO(supplier, leadItem));
+        }
+        
+        // Apply filters to mapped leads only
+        return leadItemRepository.findAll(LeadItemSearchSpecification.buildSupplierSearchSpec(filter, supplier), pageable)
             .map(leadItem -> LeadDataMapper.mapLeadItemToResponseDTO(supplier, leadItem));
+    }
+
+    /**
+     * Check if filter is empty (no filters applied)
+     */
+    private boolean isFilterEmpty(LeadSearchFilterDTO filter) {
+        return filter == null || (
+            filter.getLeadId() == null &&
+            filter.getCategoryId() == null &&
+            filter.getSubcategoryId() == null &&
+            filter.getProductName() == null &&
+            filter.getLocation() == null &&
+            filter.getLeadNumber() == null &&
+            filter.getLeadTitle() == null &&
+            filter.getCity() == null &&
+            filter.getState() == null &&
+            filter.getBrand() == null &&
+            filter.getModel() == null
+        );
     }
 
     @Transactional

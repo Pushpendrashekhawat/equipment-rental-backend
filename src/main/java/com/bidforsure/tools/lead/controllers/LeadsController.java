@@ -5,6 +5,7 @@ import com.bidforsure.tools.lead.dtos.AssignSupplierRequest;
 import com.bidforsure.tools.lead.dtos.CreateLeadRequest;
 import com.bidforsure.tools.lead.dtos.LeadItemDetailsResponseDTO;
 import com.bidforsure.tools.lead.dtos.LeadListingResponseDTO;
+import com.bidforsure.tools.lead.dtos.LeadSearchFilterDTO;
 import com.bidforsure.tools.lead.dtos.MatchActionResponse;
 import com.bidforsure.tools.lead.dtos.NonQualifyRequest;
 import com.bidforsure.tools.lead.enums.LeadStatus;
@@ -32,15 +33,76 @@ public class LeadsController {
 
     @Secured("ROLE_SUPPLIER")
     @GetMapping("/all")
-    public ResponseEntity<Page<LeadListingResponseDTO>> getAllLeads(@PageableDefault(size = 10) Pageable pageable) {
-        return ResponseEntity.ok(leadService.getAllLeads(pageable));
+    public ResponseEntity<Page<LeadListingResponseDTO>> getAllLeads(
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Long subcategoryId,
+            @RequestParam(required = false) String categoryName,
+            @RequestParam(required = false) String subCategoryName,
+            @RequestParam(required = false) String location,
+            @RequestParam(required = false) String productName,
+            @RequestParam(required = false) Long leadId,
+            @RequestParam(required = false) String leadNumber,
+            @RequestParam(required = false) String leadTitle,
+            @RequestParam(required = false) String city,
+            @RequestParam(required = false) String state,
+            @RequestParam(required = false) String brand,
+            @RequestParam(required = false) String model,
+            @PageableDefault(size = 10) Pageable pageable) {
+
+        LeadSearchFilterDTO filter = LeadSearchFilterDTO.builder()
+                .categoryId(categoryId)
+                .categoryName(categoryName)
+                .subcategoryName(subCategoryName)
+                .subcategoryId(subcategoryId)
+                .location(location)
+                .productName(productName)
+                .leadId(leadId)
+                .leadNumber(leadNumber)
+                .leadTitle(leadTitle)
+                .city(city)
+                .state(state)
+                .brand(brand)
+                .model(model)
+                .build();
+
+        return ResponseEntity.ok(leadService.getAllLeads(filter, pageable));
     }
 
     @Secured("ROLE_SUPPLIER")
     @GetMapping("/supplier/all")
     public ResponseEntity<Page<LeadListingResponseDTO>> getSupplierLeads(Authentication authentication,
-                                                                         @PageableDefault(size = 10) Pageable pageable) {
-        return ResponseEntity.ok(leadService.getSupplierLeads((User) authentication.getPrincipal(), pageable));
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Long subcategoryId,
+            @RequestParam(required = false) String categoryName,
+            @RequestParam(required = false) String subCategoryName,
+            @RequestParam(required = false) String location,
+            @RequestParam(required = false) String productName,
+            @RequestParam(required = false) Long leadId,
+            @RequestParam(required = false) String leadNumber,
+            @RequestParam(required = false) String leadTitle,
+            @RequestParam(required = false) String city,
+            @RequestParam(required = false) String state,
+            @RequestParam(required = false) String brand,
+            @RequestParam(required = false) String model,
+            @PageableDefault(size = 10) Pageable pageable) {
+
+        LeadSearchFilterDTO filter = LeadSearchFilterDTO.builder()
+            .categoryId(categoryId)
+            .subcategoryId(subcategoryId)
+            .categoryName(categoryName)
+            .subcategoryName(subCategoryName)
+            .location(location)
+            .productName(productName)
+            .leadId(leadId)
+            .leadNumber(leadNumber)
+            .leadTitle(leadTitle)
+            .city(city)
+            .state(state)
+            .brand(brand)
+            .model(model)
+            .build();
+
+        return ResponseEntity.ok(leadService.getSupplierLeads((User) authentication.getPrincipal(), filter, pageable));
     }
 
     @Secured("ROLE_SUPPLIER")

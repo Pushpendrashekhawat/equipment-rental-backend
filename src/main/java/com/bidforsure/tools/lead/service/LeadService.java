@@ -6,6 +6,7 @@ import com.bidforsure.tools.lead.dtos.CreateLeadRequest;
 import com.bidforsure.tools.lead.dtos.CreateLeadResponse;
 import com.bidforsure.tools.lead.dtos.LeadItemDetailsResponseDTO;
 import com.bidforsure.tools.lead.dtos.LeadListingResponseDTO;
+import com.bidforsure.tools.lead.dtos.LeadSearchFilterDTO;
 import com.bidforsure.tools.lead.dtos.MatchActionResponse;
 import com.bidforsure.tools.lead.dtos.NonQualifyRequest;
 import com.bidforsure.tools.lead.enums.LeadStatus;
@@ -15,11 +16,17 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 public interface LeadService {
-    Page<LeadListingResponseDTO> getAllLeads(Pageable pageable);
+    /**
+     * Get all qualified leads with optional filtering.
+     */
+    Page<LeadListingResponseDTO> getAllLeads(LeadSearchFilterDTO filter, Pageable pageable);
 
     LeadItemDetailsResponseDTO getLeadItemDetails(User principal, Long leadItemId, boolean isMyLeadItem);
 
-    Page<LeadListingResponseDTO> getSupplierLeads(User user, Pageable pageable);
+    /**
+     * Get supplier's matched leads with optional filtering.
+     */
+    Page<LeadListingResponseDTO> getSupplierLeads(User user, LeadSearchFilterDTO filter, Pageable pageable);
 
     CreateLeadResponse createLead(User user, CreateLeadRequest request);
 
