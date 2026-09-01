@@ -5,6 +5,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
+import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import com.bidforsure.tools.whatsapp.WhatsAppProperties;
@@ -22,6 +23,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @EnableAsync   // Enables @Async on WhatsAppService.sendOtp()
 @EnableRetry   // Enables @Retryable on WhatsAppService.sendOtp()
 @EnableScheduling // Enables @Scheduled methods for periodic lead-supplier matching
+@EnableCaching
 public class ToolsApplication extends SpringBootServletInitializer {
 	public static void main(String[] args) {
 		SpringApplication.run(ToolsApplication.class, args);

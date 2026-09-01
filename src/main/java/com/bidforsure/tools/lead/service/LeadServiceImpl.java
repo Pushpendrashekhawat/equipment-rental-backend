@@ -36,6 +36,7 @@ import com.bidforsure.tools.users.models.UserRole;
 import com.bidforsure.tools.users.repositories.UserRepo;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -77,6 +78,15 @@ public class LeadServiceImpl implements LeadService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(
+        value = "leads",
+        key = "new com.bidforsure.tools.lead.cache.LeadCacheKey(" +
+            "#filter, " +
+            "#pageable.pageNumber, " +
+            "#pageable.pageSize, " +
+            "#pageable.sort.toString()" +
+            ")"
+    )
     public Page<LeadListingResponseDTO> getAllLeads(LeadSearchFilterDTO filter, Pageable pageable) {
         return leadItemRepository.findAll(LeadItemSearchSpecification.buildSearchSpec(filter), pageable)
             .map(leadItem -> LeadDataMapper.mapLeadItemToResponseDTO(null, leadItem));
@@ -99,14 +109,14 @@ public class LeadServiceImpl implements LeadService {
     public Page<LeadListingResponseDTO> getSupplierLeads(User user, LeadSearchFilterDTO filter, Pageable pageable) {
         Supplier supplier = supplierRepository.findByUser(user)
             .orElseThrow(() -> new RuntimeException("Supplier not found"));
-        
+
         // If no filters, use the mapped leads for suppliers
         if (isFilterEmpty(filter)) {
             return leadItemMappingRepository.findBySupplierEquipment_SupplierOrderByLeadItem_CreatedDateDesc(supplier, pageable)
                 .map(LeadItemMapping::getLeadItem)
                 .map(leadItem -> LeadDataMapper.mapLeadItemToResponseDTO(supplier, leadItem));
         }
-        
+
         // Apply filters to mapped leads only
         return leadItemRepository.findAll(LeadItemSearchSpecification.buildSupplierSearchSpec(filter, supplier), pageable)
             .map(leadItem -> LeadDataMapper.mapLeadItemToResponseDTO(supplier, leadItem));
