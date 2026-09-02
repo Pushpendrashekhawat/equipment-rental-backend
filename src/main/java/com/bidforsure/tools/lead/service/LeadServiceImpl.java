@@ -129,6 +129,8 @@ public class LeadServiceImpl implements LeadService {
         return filter == null || (
             filter.getLeadId() == null &&
             filter.getCategoryId() == null &&
+            filter.getCategoryName() ==  null &&
+            filter.getSubcategoryName() == null  &&
             filter.getSubcategoryId() == null &&
             filter.getProductName() == null &&
             filter.getLocation() == null &&
