@@ -89,6 +89,8 @@ public class AppConstant {
     public static final String PRODUCT_ENQUIRY_TEMPLATE = "product-enquiry";
     public static final String NEW_SUPPLIER_QUOTE_SUBJECT = "New Supplier Quote - ";
     public static final String ADMIN_SUPPLIER_QUOTE_TEMPLATE = "admin-supplier-quote-notification";
+    public static final String SUPPLIER_LEAD_ENQUIRY_TEMPLATE = "supplier-lead-enquiry-notification";
+    public static final String NEW_SUPPLIER_ENQUIRY_SUBJECT = "New Supplier Enquiry For lead reference - ";
     public static final String PRODUCT_NAMES = "productNames";
     public static final String INVALID_CART_ID = "Invalid CartId";
     public static final String NEW_CHECKOUT_SUBMITTED = "New Checkout Submitted - ";

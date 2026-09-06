@@ -3,12 +3,16 @@ package com.bidforsure.tools.supplier.controllers;
 import com.bidforsure.tools.constant.AppConstant;
 import com.bidforsure.tools.smsGateway.EmailService;
 import com.bidforsure.tools.supplier.models.SupplierQuery;
+import com.bidforsure.tools.supplier.services.SupplierLeadEnquiryService;
 import com.bidforsure.tools.supplier.services.SupplierQueryServices;
+import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.utils.ResponseModel;
 import com.bidforsure.tools.utils.SearchRequestModel;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -20,6 +24,7 @@ import java.util.Map;
 public class SupplierController {
     private SupplierQueryServices supplierQueryServices;
     private EmailService emailService;
+    private SupplierLeadEnquiryService supplierLeadEnquiryService;
 
     @PostMapping("newQuery")
     ResponseEntity<?> newQuery(@RequestBody SupplierQuery supplierQuery) {
@@ -53,5 +58,19 @@ public class SupplierController {
     ResponseEntity<?> deleteQuery(@PathVariable long id) {
         this.supplierQueryServices.delete(id);
         return ResponseModel.deleted();
+    }
+
+    @PostMapping("/{leadItemId}/enquiry")
+    @Secured("ROLE_SUPPLIER")
+    public ResponseEntity<?> createEnquiry(@PathVariable Long leadItemId, Authentication authentication) {
+        String response = supplierLeadEnquiryService.createEnquiry(leadItemId, (User) authentication.getPrincipal());
+        return ResponseModel.success(AppConstant.QUERY_SUBMITTED_SUCCESS, response);
+    }
+
+    @GetMapping("/{leadItemId}/enquiry/check")
+    @Secured("ROLE_SUPPLIER")
+    public ResponseEntity<?> checkEnquiry(@PathVariable Long leadItemId, Authentication authentication) {
+        boolean alreadySent = supplierLeadEnquiryService.isEnquiryAlreadySent(leadItemId, (User) authentication.getPrincipal());
+        return ResponseModel.success("Fetched Successfully", Map.of("alreadySent", alreadySent));
     }
 }
