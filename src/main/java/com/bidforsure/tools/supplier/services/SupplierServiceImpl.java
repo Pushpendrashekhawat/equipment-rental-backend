@@ -5,6 +5,8 @@ import com.bidforsure.tools.categories.models.Subcategory;
 import com.bidforsure.tools.categories.repositories.SubcategoryRepo;
 import com.bidforsure.tools.constant.AppConstant;
 import com.bidforsure.tools.enums.AddressType;
+import com.bidforsure.tools.lead.models.LeadItemMapping;
+import com.bidforsure.tools.lead.repositories.LeadItemMappingRepository;
 import com.bidforsure.tools.security.JwtService;
 import com.bidforsure.tools.settings.models.Address;
 import com.bidforsure.tools.settings.models.AppConfig;
@@ -49,6 +51,7 @@ public class SupplierServiceImpl implements SupplierService {
     private final GstVerificationService gstVerificationService;
     private final AppConfigRepo appConfigRepo;
     private final SupplierEquipmentImagesRepository supplierEquipmentImagesRepository;
+    private final LeadItemMappingRepository leadItemMappingRepository;
 
     @Override
     @Transactional
@@ -348,7 +351,10 @@ public class SupplierServiceImpl implements SupplierService {
     @Transactional
     public SupplierResponseDTO getSupplierDetails(User user) {
         Supplier supplier = supplierRepository.findByUser(user).orElseThrow(() -> new RuntimeException("Supplier not found"));
-        return SupplierDataMapper.mapSupplierDashboardDetailsToResponseDTO(supplier);
+        long unreadCount = leadItemMappingRepository.countBySupplierEquipment_SupplierAndIsReadFalse(supplier);
+        SupplierResponseDTO supplierResponseDTO = SupplierDataMapper.mapSupplierDashboardDetailsToResponseDTO(supplier);
+        supplierResponseDTO.setSupplierUnreadLeadsCount(unreadCount);
+        return supplierResponseDTO;
     }
     private BusinessType mapToBusinessType(String ctb) {
         String upper = ctb.toUpperCase();
@@ -359,6 +365,18 @@ public class SupplierServiceImpl implements SupplierService {
         if (upper.contains("PARTNER"))
             return BusinessType.PARTNERSHIP;
         return BusinessType.INDIVIDUAL;
+    }
+
+    @Transactional
+    @Override
+    public boolean markLeadAsRead(User user, Long leadItemId) {
+        Supplier supplier = supplierRepository.findByUser(user).orElseThrow(() -> new RuntimeException("Supplier not found"));
+        LeadItemMapping mapping = leadItemMappingRepository.findByLeadItem_LeadItemIdAndSupplierEquipment_Supplier(leadItemId, supplier).orElseThrow(() -> new RuntimeException("Lead not found"));
+        if (mapping.getIsRead() == null || !mapping.getIsRead()) {
+            mapping.setIsRead(true);
+            leadItemMappingRepository.save(mapping);
+        }
+        return true;
     }
 }
 

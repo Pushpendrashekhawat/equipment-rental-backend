@@ -13,6 +13,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @Repository
@@ -26,4 +27,6 @@ public interface LeadItemMappingRepository extends JpaRepository<LeadItemMapping
     void deleteByLeadId(@Param("leadId") Long leadId);
 
     List<LeadItemMapping> findByLeadItemAndSupplierEquipment_Supplier(LeadItem leadItem, Supplier supplier);
+    Optional<LeadItemMapping> findByLeadItem_LeadItemIdAndSupplierEquipment_Supplier(Long id, Supplier supplier);
+    long countBySupplierEquipment_SupplierAndIsReadFalse(Supplier supplier);
 }

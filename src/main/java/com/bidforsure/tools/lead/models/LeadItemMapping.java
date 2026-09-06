@@ -62,6 +62,9 @@ public class LeadItemMapping implements Serializable {
     @Column
     private LocalDateTime notifiedAt;
 
+    @Column
+    private Boolean isRead = false; // whether supplier has read the lead item mapping notification
+
     @CreatedDate
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdDate;

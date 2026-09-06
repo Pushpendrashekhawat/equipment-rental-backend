@@ -33,6 +33,7 @@ public class SupplierResponseDTO {
     private Boolean isEquipmentAdded;
     private Boolean isEquipmentDocumentsAdded;
     private Boolean isEquipmentImagesAdded;
+    private Long supplierUnreadLeadsCount;
     private RegistrationStep currentStep;
     private String phoneNumber;
     private String email;

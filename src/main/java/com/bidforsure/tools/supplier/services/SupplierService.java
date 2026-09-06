@@ -6,6 +6,7 @@ import com.bidforsure.tools.supplier.enums.VerificationStatus;
 import com.bidforsure.tools.supplier.models.Supplier;
 import com.bidforsure.tools.supplier.models.SupplierEquipmentImages;
 import com.bidforsure.tools.users.models.User;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -42,5 +43,8 @@ public interface SupplierService {
     SupplierOnboardingStepDTO getOnboardingProgress(long supplierId);
 
     SupplierResponseDTO getSupplierDetails(User user);
+
+    @Transactional
+    boolean markLeadAsRead(User user, Long mappingId);
 }
 
