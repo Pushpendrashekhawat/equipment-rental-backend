@@ -12,7 +12,9 @@ import com.bidforsure.tools.supplier.repositories.SupplierLeadEnquiryRepository;
 import com.bidforsure.tools.supplier.repositories.SupplierRepository;
 import com.bidforsure.tools.users.models.User;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,13 +23,23 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Service
-@AllArgsConstructor
 @Slf4j
 public class SupplierLeadEnquiryServiceImpl implements SupplierLeadEnquiryService {
     private final SupplierLeadEnquiryRepository enquiryRepository;
     private final LeadItemRepository leadItemRepository;
     private final EmailService emailService;
     private final SupplierRepository supplierRepository;
+
+    @Getter
+    @Value("${app.mail.siteName}")
+    private String siteName;
+
+    public SupplierLeadEnquiryServiceImpl(SupplierLeadEnquiryRepository enquiryRepository, LeadItemRepository leadItemRepository, EmailService emailService, SupplierRepository supplierRepository) {
+        this.enquiryRepository = enquiryRepository;
+        this.leadItemRepository = leadItemRepository;
+        this.emailService = emailService;
+        this.supplierRepository = supplierRepository;
+    }
 
     @Transactional
     @Override
@@ -72,6 +84,7 @@ public class SupplierLeadEnquiryServiceImpl implements SupplierLeadEnquiryServic
             mailData.put("rentalStartDate", leadItem.getRentalStartDate());
             mailData.put("rentalEndDate", leadItem.getRentalEndDate());
             mailData.put("leadStatus", lead != null && lead.getLeadStatus() != null ? lead.getLeadStatus().name() : "-");
+            mailData.put("siteName", siteName);
             // Jobsite
             mailData.put("jobsiteLocation", getJobsiteLocation(lead));
             // Supplier details
