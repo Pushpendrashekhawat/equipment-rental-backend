@@ -2,6 +2,7 @@ package com.bidforsure.tools.lead.models;
 
 import com.bidforsure.tools.lead.enums.GeoRing;
 import com.bidforsure.tools.lead.enums.ItemStatus;
+import com.bidforsure.tools.lead.enums.MatchingStopReason;
 import com.bidforsure.tools.lead.enums.TenureUnit;
 import com.bidforsure.tools.products.enums.CapacityUnit;
 import com.bidforsure.tools.products.models.MasterEquipment;
@@ -129,9 +130,14 @@ public class LeadItem implements Serializable {
     @Column
     private Boolean brandPreferenceRelaxed = false;
 
-    /** When true, auto-expansion stops (enough quotes or ops closed matching). */
+    /** When true, auto-expansion stops (quotes, exhausted search, round cap, or ops closed). */
     @Column
     private Boolean matchingStopped = false;
+
+    /** Why {@link #matchingStopped} is true. Null while auto-matching is still active. */
+    @Column(length = 32)
+    @Enumerated(EnumType.STRING)
+    private MatchingStopReason matchingStopReason;
 
     @OneToMany(mappedBy = "leadItem", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<LeadItemMapping> equipmentMappings;

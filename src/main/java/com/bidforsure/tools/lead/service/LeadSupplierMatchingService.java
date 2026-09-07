@@ -4,6 +4,7 @@ import com.bidforsure.tools.lead.config.MatchingProperties;
 import com.bidforsure.tools.lead.enums.GeoRing;
 import com.bidforsure.tools.lead.enums.ItemStatus;
 import com.bidforsure.tools.lead.enums.LeadStatus;
+import com.bidforsure.tools.lead.enums.MatchingStopReason;
 import com.bidforsure.tools.lead.models.Lead;
 import com.bidforsure.tools.lead.models.LeadItem;
 import com.bidforsure.tools.lead.models.LeadItemMapping;
@@ -27,11 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -120,9 +117,9 @@ public class LeadSupplierMatchingService {
 
             if (forceExpand) {
                 advanceExpansionState(leadItem);
-                leadItem.setMatchingStopped(false);
+                clearMatchingStop(leadItem);
             } else if (bypassQuoteStop) {
-                leadItem.setMatchingStopped(false);
+                clearMatchingStop(leadItem);
             }
 
             GeoRing maxRing = Optional.ofNullable(leadItem.getCurrentGeoRing()).orElse(GeoRing.PINCODE);
@@ -155,10 +152,20 @@ public class LeadSupplierMatchingService {
                 // Persist round/geo progress without starting the 2h SLA clock.
                 leadItem.setCurrentGeoRing(maxRing);
                 leadItem.setMatchRound(nextRound);
-                leadItemRepository.save(leadItem);
-                log.info("No suppliers matched for lead item {} (round={}, maxRing={}, brandRelaxed={}, requireMinQty={}) — lastMatchedAt unchanged",
-                    leadItemId, nextRound, maxRing, brandRelaxed, requireMinQuantity);
-                return new MatchResult(0, nextRound, maxRing, brandRelaxed, "No suppliers found");
+                String message = "No suppliers found";
+                if (maxRing == GeoRing.NATIONAL) {
+                    parkForOps(leadItem, MatchingStopReason.NO_SUPPLIERS_FOUND);
+                    message = "No suppliers found — auto-matching parked by system";
+                } else if (!forceExpand && !bypassQuoteStop
+                    && nextRound >= matchingProperties.getMaxAutoExpandRounds()) {
+                    parkForOps(leadItem, MatchingStopReason.MAX_AUTO_ROUNDS);
+                    message = "Auto-matching round cap reached — parked by system";
+                } else {
+                    leadItemRepository.save(leadItem);
+                }
+                log.info("No suppliers matched for lead item {} (round={}, maxRing={}, brandRelaxed={}, requireMinQty={}, parked={}) — lastMatchedAt unchanged",
+                    leadItemId, nextRound, maxRing, brandRelaxed, requireMinQuantity, leadItem.getMatchingStopped());
+                return toResult(0, nextRound, maxRing, brandRelaxed, message, leadItem);
             }
 
             List<LeadItemMapping> mappings = new ArrayList<>();
@@ -184,12 +191,21 @@ public class LeadSupplierMatchingService {
             leadItem.setMatchRound(nextRound);
             leadItem.setCurrentGeoRing(maxRing);
             leadItem.setLastMatchedAt(now);
-            leadItemRepository.save(leadItem);
+            if (!forceExpand && !bypassQuoteStop
+                && nextRound >= matchingProperties.getMaxAutoExpandRounds()) {
+                parkForOps(leadItem, MatchingStopReason.MAX_AUTO_ROUNDS);
+            } else {
+                leadItemRepository.save(leadItem);
+            }
 
             log.info("Matched {} suppliers for lead item {} (round={}, maxRing={}, brandRelaxed={}, requireMinQty={})",
                 mappings.size(), leadItemId, nextRound, maxRing, brandRelaxed, requireMinQuantity);
 
-            return new MatchResult(mappings.size(), nextRound, maxRing, brandRelaxed, null);
+            String message = Boolean.TRUE.equals(leadItem.getMatchingStopped())
+                && leadItem.getMatchingStopReason() == MatchingStopReason.MAX_AUTO_ROUNDS
+                ? "Matched suppliers; auto-matching round cap reached — parked by system"
+                : null;
+            return toResult(mappings.size(), nextRound, maxRing, brandRelaxed, message, leadItem);
         } catch (RuntimeException e) {
             log.error("Error matching lead item {}", leadItemId, e);
             throw e;
@@ -220,8 +236,7 @@ public class LeadSupplierMatchingService {
         }
 
         List<MasterEquipment> productEquipments = masterEquipmentRepository.findByProduct(product);
-        
-        // Fallback: if no direct master equipment, search by similar subcategory and capacity range
+
         if (productEquipments.isEmpty()) {
             log.warn("No master equipment for product {}, attempting fallback search by subcategory and capacity", product.getId());
             productEquipments = findFallbackMasterEquipment(product, leadItem);
@@ -229,7 +244,7 @@ public class LeadSupplierMatchingService {
                 log.warn("Fallback search also failed for product {}", product.getId());
                 return List.of();
             }
-            log.info("Fallback search found {} master equipment for product {} by subcategory and capacity", 
+            log.info("Fallback search found {} master equipment for product {} by subcategory and capacity",
                 productEquipments.size(), product.getId());
         }
 
@@ -316,6 +331,7 @@ public class LeadSupplierMatchingService {
         long quoteCount = supplierQuoteItemRepository.countResponsesByLeadItemId(leadItem.getLeadItemId());
         if (quoteCount >= matchingProperties.getMinQuotesRequired()) {
             leadItem.setMatchingStopped(true);
+            leadItem.setMatchingStopReason(MatchingStopReason.QUOTES_RECEIVED);
             leadItemRepository.save(leadItem);
         }
     }
@@ -330,6 +346,18 @@ public class LeadSupplierMatchingService {
         }
         refreshMatchingStoppedFromQuotes(leadItem);
         if (Boolean.TRUE.equals(leadItem.getMatchingStopped())) {
+            return false;
+        }
+        int round = Optional.ofNullable(leadItem.getMatchRound()).orElse(0);
+        // Already fully expanded with no successful batch — park leftover infinite-retry items.
+        if (leadItem.getLastMatchedAt() == null
+            && leadItem.getCurrentGeoRing() == GeoRing.NATIONAL
+            && round > 0) {
+            parkForOps(leadItem, MatchingStopReason.NO_SUPPLIERS_FOUND);
+            return false;
+        }
+        if (round >= matchingProperties.getMaxAutoExpandRounds()) {
+            parkForOps(leadItem, MatchingStopReason.MAX_AUTO_ROUNDS);
             return false;
         }
         LocalDateTime lastMatched = leadItem.getLastMatchedAt();
@@ -391,8 +419,8 @@ public class LeadSupplierMatchingService {
         if (product.getCapacityUnit() == null || product.getMinCapacity() == null || product.getMaxCapacity() == null) {
             return List.of();
         }
-
-        Double targetCapacity = leadItem.getExactCapacity() != null ? leadItem.getExactCapacity() : 
+        //fallback cannot be on (product.getMinCapacity() + product.getMaxCapacity()) / 2, think of better fallback
+        Double targetCapacity = leadItem.getExactCapacity() != null ? leadItem.getExactCapacity() :
             (product.getMinCapacity() + product.getMaxCapacity()) / 2;
 
         return masterEquipmentRepository.findBySimilarCapacityAndSubcategory(
@@ -404,13 +432,42 @@ public class LeadSupplierMatchingService {
         );
     }
 
+    private void clearMatchingStop(LeadItem leadItem) {
+        leadItem.setMatchingStopped(false);
+        leadItem.setMatchingStopReason(null);
+    }
+
+    private void parkForOps(LeadItem leadItem, MatchingStopReason reason) {
+        leadItem.setMatchingStopped(true);
+        leadItem.setMatchingStopReason(reason);
+        leadItemRepository.save(leadItem);
+        log.info("Parked lead item {} for ops (reason={}, round={}, geoRing={})",
+            leadItem.getLeadItemId(),
+            reason,
+            leadItem.getMatchRound(),
+            leadItem.getCurrentGeoRing());
+    }
+
+    private MatchResult toResult(int mappedCount, int matchRound, GeoRing geoRing,
+                                 boolean brandRelaxed, String message, LeadItem leadItem) {
+        return new MatchResult(
+            mappedCount,
+            matchRound,
+            geoRing,
+            brandRelaxed,
+            message,
+            Boolean.TRUE.equals(leadItem.getMatchingStopped()),
+            leadItem.getMatchingStopReason());
+    }
+
     private record RankedCandidate(SupplierEquipment equipment, GeoRing geoRing, int rankScore,
                                    boolean exactModelMatch, boolean yearMatch) {}
 
     public record MatchResult(int mappedCount, int matchRound, GeoRing geoRing,
-                              boolean brandRelaxed, String message) {
+                              boolean brandRelaxed, String message,
+                              boolean matchingStopped, MatchingStopReason matchingStopReason) {
         static MatchResult empty(String message) {
-            return new MatchResult(0, 0, null, false, message);
+            return new MatchResult(0, 0, null, false, message, false, null);
         }
     }
 }

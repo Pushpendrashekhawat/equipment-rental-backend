@@ -43,13 +43,17 @@ If the first batch doesn't yield enough quotes after 2 hours, the system automat
 - Allows suppliers with **fewer units than requested** (partial quantity), though full-quantity suppliers are still ranked first
 - Continues expanding geographically if needed
 
-#### Round 3+ — keep expanding
+#### Round 3+ — keep expanding (until park or quotes)
 
-Subsequent rounds continue searching for new (not previously matched) suppliers. The same relaxation rules apply. The search keeps going until:
+Subsequent rounds continue searching for new (not previously matched) suppliers. The same relaxation rules apply. **Automatic** matching stops when any of these is true:
 
-- At least **1 supplier quote** is received (configurable), or
-- Ops manually stops the search, or
-- The lead is cancelled / fulfilled / accepted
+- At least **1 supplier quote** is received (`QUOTES_RECEIVED`)
+- A pass maps **0** new suppliers and the search has already reached **NATIONAL** (`NO_SUPPLIERS_FOUND`) — parked by the **system**, not by ops
+- `matchRound` reaches `app.matching.max-auto-expand-rounds` (default **5**) (`MAX_AUTO_ROUNDS`) — also a **system** park
+- Ops marks the lead non-qualified (`NON_QUALIFIED`)
+- The lead/item is cancelled / fulfilled / accepted
+
+Empty passes still increment `matchRound` but do **not** set `lastMatchedAt`. They no longer retry forever: once NATIONAL + 0 mapped, auto-matching is parked.
 
 ### What suppliers see
 
@@ -60,11 +64,13 @@ Matched suppliers see the lead in their portal (`/supplier/all`). They can view 
 | Action | API | What it does |
 |---|---|---|
 | Qualify a lead | `POST /{leadId}/qualify` | Marks lead QUALIFIED and runs initial matching (per-item results; idempotent if `matchRound > 0`) |
-| Force expand | `POST /items/{leadItemId}/expand-match` | Immediately expands the search (doesn't wait for 2h timeout). **Requires** lead status `QUALIFIED` or `UNDER_NEGOTIATION` — throws if lead is still `NEW` |
-| Manual assign | `POST /items/{leadItemId}/assign-supplier` | Assigns a specific supplier to the lead (can be unverified) |
-| Admin update rematch | Admin update lead API | If match-critical fields change, triggers `rematchLeadItemKeepingMappings` — keeps existing mappings, adds new candidates, bypasses quote-stop |
+| Force expand | `POST /items/{leadItemId}/expand-match` | Clears system park, then runs one more match pass from the **last round/ring** (does not reset to round 0). Requires `QUALIFIED` or `UNDER_NEGOTIATION` |
+| Manual assign | `POST /items/{leadItemId}/assign-supplier` | Maps a specific supplier (`matchRound` null on the mapping). **Does not** clear system park — auto-matching stays stopped |
+| Admin update rematch | Admin update lead API | Match-critical field change: reset round/ring, clear park, rematch keeping existing mappings |
 
-Ops action responses use `MatchActionResponse`: parent `leadId` / `leadStatus` / `message`, plus `items[]` of `MatchItemResult` (per lead item: mappedCount, matchRound, geoRing, brandRelaxed, message).
+Ops action responses use `MatchActionResponse`: parent `leadId` / `leadStatus` / `message`, plus `items[]` of `MatchItemResult` (per lead item: mappedCount, matchRound, geoRing, brandRelaxed, matchingStopped, matchingStopReason, message).
+
+**System park vs ops:** `NO_SUPPLIERS_FOUND` and `MAX_AUTO_ROUNDS` mean the **matcher** stopped auto-expand. They are independent of Assign. Ops mappings can exist while the item remains parked.
 
 ### Ranking within each round
 
@@ -112,7 +118,8 @@ LeadsController                    SupplierMatchingSchedulerService
              ├─ Gate checks (status QUALIFIED/UNDER_NEGOTIATION, deleted, quotes)
              ├─ Determine round rules (qty hard/soft, brand strict/relaxed)
              ├─ findAndRankCandidates() ─── MatchingGeoHelper
-             │    ├─ Product required → MasterEquipment list (empty list = no match)
+             │    ├─ Product required → MasterEquipment list
+             │    │    (empty → fallback by subcategory + capacity range; still empty = no match)
              │    ├─ Capacity filter:
              │    │    • exactCapacity set → hard gate to that exact capacity (min=max)
              │    │    • else Product.min/max band
@@ -123,7 +130,8 @@ LeadsController                    SupplierMatchingSchedulerService
              │    └─ Score and rank
              ├─ selectBatch() — take top 10 unused, within current max ring
              ├─ Expand rings in-run if batch < 10
-             └─ Persist LeadItemMapping rows + update LeadItem state
+             ├─ Persist LeadItemMapping rows + update LeadItem state
+             └─ Park auto-matching if NATIONAL+0 mapped, or auto round cap hit
 
 Admin create / rematch submit async match via runAfterCommit() so the lead transaction
 is visible before @Async matching loads the lead item.
@@ -153,6 +161,7 @@ is visible before @Async matching loads the lead item.
 | `app.matching.require-live-availability` | `false` | Treat availability as soft (stale data) |
 | `app.matching.relax-quantity-from-round` | `2` | Round at which partial qty is allowed |
 | `app.matching.relax-brand-from-round` | `2` | Round at which exact model opens to capacity range |
+| `app.matching.max-auto-expand-rounds` | `5` | Auto park when `matchRound` reaches this cap (ops Expand is not capped) |
 | `app.matching.rules-resource` | `classpath:matching-rules.json` | Border states and aliases |
 
 ### Data model
@@ -168,7 +177,8 @@ is visible before @Async matching loads the lead item.
 | `currentGeoRing` | Farthest ring reached so far |
 | `lastMatchedAt` | When the last successful batch was created (drives 2h SLA) |
 | `brandPreferenceRelaxed` | Whether exact model has been opened to capacity range |
-| `matchingStopped` | True when enough quotes received or ops closed matching |
+| `matchingStopped` | True when auto-expand is parked (quotes, system exhaust/cap, or non-qualified) |
+| `matchingStopReason` | `QUOTES_RECEIVED` / `NO_SUPPLIERS_FOUND` / `MAX_AUTO_ROUNDS` / `NON_QUALIFIED` |
 | `preferredBrand` | Optional renter brand preference |
 | `preferredModel` | Optional renter model preference |
 | `preferredYear` | Optional year preference (`2020` / `2020+` / `2018-2022`) — ranking only |
@@ -220,10 +230,13 @@ Sort order for tie-breaking:
 
 | Trigger | Mechanism |
 |---|---|
-| Auto (SLA) | Scheduler every 15 min checks `lastMatchedAt + responseTimeoutHours < now` |
-| Ops manual | `POST /items/{leadItemId}/expand-match` calls `runMatch(id, forceExpand=true, bypassQuoteStop=false)` — overrides `matchingStopped` |
-| Admin rematch | After admin update of match-critical fields: `rematchLeadItemKeepingMappings` → `runMatch(id, forceExpand=false, bypassQuoteStop=true)` — keeps existing mappings |
-| No-result pass-through | If a round finds 0 suppliers, `lastMatchedAt` is NOT updated — scheduler retries sooner |
+| Auto (SLA) | Scheduler every 15 min: skip if parked; else `lastMatchedAt + responseTimeoutHours < now` (or never successfully matched) |
+| Ops Expand | `forceExpand=true`: **clears** park, continues from last `matchRound` / `currentGeoRing` (bumps ring one step if not already NATIONAL) |
+| Ops Assign | Adds mapping; **does not** clear park or change round |
+| Admin rematch | Clears park, `matchRound=0`, ring PINCODE, keeps mappings, `bypassQuoteStop=true` |
+| System park: no suppliers | Last pass mapped 0 **and** ring is NATIONAL → `NO_SUPPLIERS_FOUND` (scheduler will not retry) |
+| System park: round cap | Auto path when `matchRound >= max-auto-expand-rounds` → `MAX_AUTO_ROUNDS` |
+| Legacy leftovers | Scheduler parks NATIONAL + `lastMatchedAt` null + `matchRound > 0` without running another match |
 
 ### Capacity matching semantics
 
@@ -234,7 +247,7 @@ Sort order for tie-breaking:
 
 Important: product band alone is not enough when exact capacity is set — a 45T machine will not match a lead with `exactCapacity=40` even if both sit under a `40–999` product.
 
-Matching also requires at least one `MasterEquipment` row with `product_id` set to the lead item's product. Orphan masters (`product_id` null) are invisible to the matcher.
+If `findByProduct` returns no masters, matching falls back to subcategory + unit + product min/max (ordered by closeness to `exactCapacity` or band midpoint). Orphan masters (`product_id` null) can be picked up by that fallback; overlapping bands in the same subcategory can also pull masters linked to another product.
 
 ### What changes per round
 
@@ -252,14 +265,16 @@ Matching also requires at least one `MasterEquipment` row with `product_id` set 
 - Runtime exceptions are re-thrown so `@Transactional` rolls back.
 - Scheduler uses a 20-minute safety timeout to prevent overlap with the next 15-minute tick.
 - `findMatchEligibleItems` uses `LEFT JOIN FETCH li.lead` so the scheduler can call `shouldAutoExpand` without a `LazyInitializationException` (scheduler loop is outside a transaction).
+- `runMatch` loads the item via `findByIdWithLeadEagerLoaded`.
 
-### Quote-stop lifecycle
+### Quote-stop and system-park lifecycle
 
-1. Supplier submits a quote → `SupplierQuoteItem` with `bidStatus = QUOTED` is persisted
-2. `LeadService.onSupplierQuoteSubmitted(leadItemId)` should be called from the quote submission path
-3. This checks quote count against `minQuotesRequired`; if met, sets `matchingStopped = true`
-4. Scheduler and auto-expand skip stopped items
-5. Ops can still force-expand via API (overrides `matchingStopped`)
+1. Supplier submits a quote → `onSupplierQuoteSubmitted` → `matchingStopped` + `QUOTES_RECEIVED` if quote count ≥ `minQuotesRequired`
+2. System park (`NO_SUPPLIERS_FOUND` / `MAX_AUTO_ROUNDS`) also sets `matchingStopped` — **auto** expand stops; this is not an ops action
+3. Scheduler skips parked items
+4. Ops Expand clears park and runs one more automated pass from last round/ring
+5. Ops Assign does not change park flags
+6. No email is sent on park — ops see `matchingStopReason` on the admin lead UI
 
 ### Files reference
 
@@ -276,7 +291,8 @@ src/main/java/com/bidforsure/tools/lead/
 │   ├── MatchActionResponse.java         # Ops response: leadId, leadStatus, items[]
 │   └── MatchItemResult.java             # Per lead-item match outcome
 ├── enums/
-│   └── GeoRing.java                     # PINCODE → NATIONAL progression
+│   ├── GeoRing.java                     # PINCODE → NATIONAL progression
+│   └── MatchingStopReason.java          # Why auto-matching is parked
 ├── models/
 │   ├── LeadItem.java                    # Match state fields (round, ring, stopped)
 │   └── LeadItemMapping.java             # Per-supplier match record

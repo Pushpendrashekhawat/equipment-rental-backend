@@ -5,6 +5,7 @@ import com.bidforsure.tools.lead.dtos.*;
 import com.bidforsure.tools.lead.enums.GeoRing;
 import com.bidforsure.tools.lead.enums.ItemStatus;
 import com.bidforsure.tools.lead.enums.LeadStatus;
+import com.bidforsure.tools.lead.enums.MatchingStopReason;
 import com.bidforsure.tools.lead.constant.LeadConstants;
 import com.bidforsure.tools.lead.mapper.LeadDataMapper;
 import com.bidforsure.tools.lead.models.Lead;
@@ -300,6 +301,8 @@ public class LeadServiceImpl implements LeadService {
                         .matchRound(Optional.ofNullable(item.getMatchRound()).orElse(0))
                         .geoRing(item.getCurrentGeoRing())
                         .brandRelaxed(Boolean.TRUE.equals(item.getBrandPreferenceRelaxed()))
+                        .matchingStopped(Boolean.TRUE.equals(item.getMatchingStopped()))
+                        .matchingStopReason(item.getMatchingStopReason())
                         .message("Already matched; use expand-match to widen search")
                         .build());
                     continue;
@@ -312,6 +315,8 @@ public class LeadServiceImpl implements LeadService {
                     .matchRound(result.matchRound())
                     .geoRing(result.geoRing())
                     .brandRelaxed(result.brandRelaxed())
+                    .matchingStopped(result.matchingStopped())
+                    .matchingStopReason(result.matchingStopReason())
                     .message(result.message())
                     .build());
             }
@@ -348,6 +353,7 @@ public class LeadServiceImpl implements LeadService {
             for (LeadItem item : lead.getItems()) {
                 if (!Boolean.TRUE.equals(item.getIsDeleted())) {
                     item.setMatchingStopped(true);
+                    item.setMatchingStopReason(MatchingStopReason.NON_QUALIFIED);
                     leadItemRepository.save(item);
                 }
             }
@@ -387,6 +393,8 @@ public class LeadServiceImpl implements LeadService {
                 .matchRound(result.matchRound())
                 .geoRing(result.geoRing())
                 .brandRelaxed(result.brandRelaxed())
+                .matchingStopped(result.matchingStopped())
+                .matchingStopReason(result.matchingStopReason())
                 .message(result.message())
                 .build()))
             .build();
@@ -421,6 +429,8 @@ public class LeadServiceImpl implements LeadService {
                     .matchRound(Optional.ofNullable(leadItem.getMatchRound()).orElse(0))
                     .geoRing(leadItem.getCurrentGeoRing())
                     .brandRelaxed(Boolean.TRUE.equals(leadItem.getBrandPreferenceRelaxed()))
+                    .matchingStopped(Boolean.TRUE.equals(leadItem.getMatchingStopped()))
+                    .matchingStopReason(leadItem.getMatchingStopReason())
                     .message("Supplier equipment already mapped to this lead item")
                     .build()))
                 .build();
@@ -455,7 +465,9 @@ public class LeadServiceImpl implements LeadService {
                 .matchRound(Optional.ofNullable(leadItem.getMatchRound()).orElse(0))
                 .geoRing(mapping.getGeoRing())
                 .brandRelaxed(Boolean.TRUE.equals(leadItem.getBrandPreferenceRelaxed()))
-                .message("Supplier assigned by ops")
+                .matchingStopped(Boolean.TRUE.equals(leadItem.getMatchingStopped()))
+                .matchingStopReason(leadItem.getMatchingStopReason())
+                .message("Supplier assigned by ops; system park unchanged")
                 .build()))
             .build();
     }
@@ -536,6 +548,7 @@ public class LeadServiceImpl implements LeadService {
         if (shouldRematch) {
             // Keep existing supplier mappings; rematch only adds new ones (matcher skips duplicates).
             leadItem.setMatchingStopped(false);
+            leadItem.setMatchingStopReason(null);
             leadItem.setMatchRound(0);
             leadItem.setCurrentGeoRing(GeoRing.PINCODE);
             leadItem.setBrandPreferenceRelaxed(false);

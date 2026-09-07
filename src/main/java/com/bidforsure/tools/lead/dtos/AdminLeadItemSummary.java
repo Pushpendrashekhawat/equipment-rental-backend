@@ -36,6 +36,7 @@ public class AdminLeadItemSummary {
     private String currentGeoRing;
     private Boolean brandPreferenceRelaxed;
     private Boolean matchingStopped;
+    private String matchingStopReason;
     private String jobStartDate;
     private String jobEndDate;
     private Double rentalCharge;

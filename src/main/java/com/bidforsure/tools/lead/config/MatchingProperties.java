@@ -54,6 +54,12 @@ public class MatchingProperties {
      */
     private int relaxBrandFromRound = 2;
 
+    /**
+     * Max automated match/expand rounds (including empty passes). Scheduler parks
+     * the item for ops when {@code matchRound} reaches this cap. Ops expand is not capped.
+     */
+    private int maxAutoExpandRounds = 5;
+
     /** Path to JSON rules for border states, density bias, capacity equivalence. */
     private String rulesResource = "classpath:matching-rules.json";
 }

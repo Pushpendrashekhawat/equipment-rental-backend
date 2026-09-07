@@ -579,6 +579,7 @@ public class LeadDataMapper {
             .currentGeoRing(item.getCurrentGeoRing() != null ? item.getCurrentGeoRing().name() : null)
             .brandPreferenceRelaxed(Boolean.TRUE.equals(item.getBrandPreferenceRelaxed()))
             .matchingStopped(Boolean.TRUE.equals(item.getMatchingStopped()))
+            .matchingStopReason(item.getMatchingStopReason() != null ? item.getMatchingStopReason().name() : null)
             .jobStartDate(DateTimeUtils.formatDate(item.getRentalStartDate(), DateTimeUtils.DATE_FORMAT_2))
             .jobEndDate(DateTimeUtils.formatDate(item.getRentalEndDate(), DateTimeUtils.DATE_FORMAT_2))
             .rentalCharge(item.getRentalUnitRate())
