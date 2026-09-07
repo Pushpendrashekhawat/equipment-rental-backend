@@ -89,7 +89,7 @@ public class LeadServiceImpl implements LeadService {
     )
     public Page<LeadListingResponseDTO> getAllLeads(LeadSearchFilterDTO filter, Pageable pageable) {
         return leadItemRepository.findAll(LeadItemSearchSpecification.buildSearchSpec(filter), pageable)
-            .map(leadItem -> LeadDataMapper.mapLeadItemToResponseDTO(null, leadItem));
+            .map(leadItem -> LeadDataMapper.mapLeadItemToResponseDTO(null, leadItem, null));
     }
 
     @Transactional(readOnly = true)
@@ -113,13 +113,15 @@ public class LeadServiceImpl implements LeadService {
         // If no filters, use the mapped leads for suppliers
         if (isFilterEmpty(filter)) {
             return leadItemMappingRepository.findBySupplierEquipment_SupplierOrderByLeadItem_CreatedDateDesc(supplier, pageable)
-                .map(LeadItemMapping::getLeadItem)
-                .map(leadItem -> LeadDataMapper.mapLeadItemToResponseDTO(supplier, leadItem));
+                .map(leadItemMapping -> LeadDataMapper.mapLeadItemToResponseDTO(supplier, leadItemMapping.getLeadItem(), leadItemMapping));
         }
 
         // Apply filters to mapped leads only
         return leadItemRepository.findAll(LeadItemSearchSpecification.buildSupplierSearchSpec(filter, supplier), pageable)
-            .map(leadItem -> LeadDataMapper.mapLeadItemToResponseDTO(supplier, leadItem));
+            .map(leadItem -> {
+                LeadItemMapping leadItemMapping = leadItemMappingRepository.findByLeadItemAndSupplierEquipment_Supplier(leadItem, supplier).stream().findFirst().orElse(null);
+                return LeadDataMapper.mapLeadItemToResponseDTO(supplier, leadItem, leadItemMapping);
+            });
     }
 
     /**

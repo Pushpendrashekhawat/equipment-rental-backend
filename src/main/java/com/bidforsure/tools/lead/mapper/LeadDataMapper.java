@@ -8,10 +8,7 @@ import com.bidforsure.tools.lead.dtos.*;
 import com.bidforsure.tools.lead.enums.PaymentStatus;
 import com.bidforsure.tools.lead.enums.PaymentType;
 import com.bidforsure.tools.lead.enums.TenureUnit;
-import com.bidforsure.tools.lead.models.Lead;
-import com.bidforsure.tools.lead.models.LeadItem;
-import com.bidforsure.tools.lead.models.LeadPayment;
-import com.bidforsure.tools.lead.models.SupplierQuoteItem;
+import com.bidforsure.tools.lead.models.*;
 import com.bidforsure.tools.products.enums.CapacityUnit;
 import com.bidforsure.tools.products.models.MasterEquipment;
 import com.bidforsure.tools.products.models.Product;
@@ -42,7 +39,7 @@ public class LeadDataMapper {
 
     }
 
-    public static LeadListingResponseDTO mapLeadItemToResponseDTO(Supplier supplier, LeadItem leadItem) {
+    public static LeadListingResponseDTO mapLeadItemToResponseDTO(Supplier supplier, LeadItem leadItem, LeadItemMapping leadItemMapping) {
         Lead lead = leadItem.getLead();
         Product product = leadItem.getProduct();
         Address jobsiteAddress = lead != null ? lead.getJobsiteAddress() : null;
@@ -73,7 +70,9 @@ public class LeadDataMapper {
             .supplierQuoteResponse(supplierQuoteItems != null && !supplierQuoteItems.isEmpty()
                 ? supplierQuoteItems.stream().map(LeadDataMapper::mapToSupplierQuoteResponse).collect(Collectors.toList())
                 : null)
-            .createdAgo(LeadDataMapper.buildCreatedAgo(leadItem.getCreatedDate())).build();
+            .createdAgo(LeadDataMapper.buildCreatedAgo(leadItem.getCreatedDate()))
+            .viewed(leadItemMapping != null ? leadItemMapping.getIsRead() : null)
+            .build();
     }
 
     /** Prefer exact demand; else Product band. */

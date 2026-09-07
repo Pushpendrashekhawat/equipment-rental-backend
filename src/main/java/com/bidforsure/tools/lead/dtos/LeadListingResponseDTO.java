@@ -30,5 +30,6 @@ public class LeadListingResponseDTO {
     private String createdAgo;
     private Integer tenureValue;
     private TenureUnit tenureUnit;
+    private Boolean viewed;
     private List<SupplierQuoteResponse> supplierQuoteResponse;
 }
