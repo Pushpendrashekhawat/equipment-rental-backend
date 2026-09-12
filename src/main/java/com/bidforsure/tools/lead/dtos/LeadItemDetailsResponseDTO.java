@@ -74,6 +74,8 @@ public class LeadItemDetailsResponseDTO {
     private String model;
     private Integer tenureValue;
     private TenureUnit tenureUnit;
+    private Long supplierEquipmentId;
+    private Boolean isSupplierEquipmentImageAvailable;
     private List<SupplierQuoteResponse> supplierQuoteResponse;
 
 }

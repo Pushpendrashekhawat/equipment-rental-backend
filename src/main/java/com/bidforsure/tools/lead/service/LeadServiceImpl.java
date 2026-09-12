@@ -100,8 +100,12 @@ public class LeadServiceImpl implements LeadService {
             .orElseThrow(() -> new NoSuchElementException("Lead Item Not Found with id: " + leadItemId));
         Supplier supplier = supplierRepository.findByUser(user)
             .orElseThrow(() -> new RuntimeException("Supplier not found"));
+        LeadItemMapping leadItemMapping = null;
+        if (isMyLeadItem) {
+            leadItemMapping = leadItemMappingRepository.findByLeadItemAndSupplierEquipment_Supplier(leadItem, supplier).stream().findFirst().orElse(null);
+        }
         return isMyLeadItem
-            ? LeadDataMapper.mapLeadItemDetailsToMyLeadDetailsResponseDTO(supplier, leadItem)
+            ? LeadDataMapper.mapLeadItemDetailsToMyLeadDetailsResponseDTO(supplier, leadItem, leadItemMapping)
             : LeadDataMapper.mapLeadItemDetailsToResponseDTO(leadItem);
     }
 

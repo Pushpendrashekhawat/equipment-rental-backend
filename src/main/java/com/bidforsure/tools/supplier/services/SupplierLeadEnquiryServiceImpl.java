@@ -11,7 +11,6 @@ import com.bidforsure.tools.supplier.models.SupplierLeadEnquiry;
 import com.bidforsure.tools.supplier.repositories.SupplierLeadEnquiryRepository;
 import com.bidforsure.tools.supplier.repositories.SupplierRepository;
 import com.bidforsure.tools.users.models.User;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -33,6 +32,10 @@ public class SupplierLeadEnquiryServiceImpl implements SupplierLeadEnquiryServic
     @Getter
     @Value("${app.mail.siteName}")
     private String siteName;
+
+    @Getter
+    @Value("${app.mail.supplierPortal}")
+    private String supplierPortal;
 
     public SupplierLeadEnquiryServiceImpl(SupplierLeadEnquiryRepository enquiryRepository, LeadItemRepository leadItemRepository, EmailService emailService, SupplierRepository supplierRepository) {
         this.enquiryRepository = enquiryRepository;
@@ -94,12 +97,13 @@ public class SupplierLeadEnquiryServiceImpl implements SupplierLeadEnquiryServic
             mailData.put("supplierPhone", supplierUser != null && supplierUser.getPhoneNumber() != null ? supplierUser.getPhoneNumber() : "-");
             mailData.put("supplierEmail", supplierUser != null && supplierUser.getEmail() != null ? supplierUser.getEmail() : "-");
             mailData.put("supplierVerificationStatus", supplier.getVerificationStatus() != null ? supplier.getVerificationStatus().name() : "-");
+            mailData.put("supplierPortal", supplierPortal);
             // Enquiry details
             mailData.put("enquiryId", enquiry.getId());
             mailData.put("enquiredAt", enquiry.getCreatedDate() != null ? enquiry.getCreatedDate() : LocalDateTime.now());
             String leadReference = lead != null && lead.getLeadNumber() != null ? lead.getLeadNumber() : String.valueOf(leadItem.getLeadItemId());
             String supplierName = supplier.getBusinessName() != null && !supplier.getBusinessName().isBlank() ? supplier.getBusinessName() : "Supplier #" + supplier.getSupplierId();
-            String subject = AppConstant.NEW_SUPPLIER_ENQUIRY_SUBJECT + leadReference + " Supplier - " + supplierName;
+            String subject = AppConstant.NEW_SUPPLIER_ENQUIRY_SUBJECT + leadReference + ", Supplier - " + supplierName;
             boolean sent = emailService.sendMail(adminTo.trim(), subject, AppConstant.SUPPLIER_LEAD_ENQUIRY_TEMPLATE, mailData, null);
             if (!sent) {
                 log.warn("supplier Lead enquiry email failed: enquiryId={}, leadItemId={}, supplierId={}", enquiry.getId(), leadItem.getLeadItemId(), supplier.getSupplierId());

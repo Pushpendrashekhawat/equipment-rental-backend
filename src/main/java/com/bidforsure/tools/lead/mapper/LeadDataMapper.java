@@ -16,9 +16,11 @@ import com.bidforsure.tools.settings.dtos.AddressRequest;
 import com.bidforsure.tools.settings.dtos.AddressResponse;
 import com.bidforsure.tools.settings.models.Address;
 import com.bidforsure.tools.supplier.dtos.SupplierQuoteResponse;
+import com.bidforsure.tools.supplier.enums.ImageType;
 import com.bidforsure.tools.supplier.enums.RentalUnit;
 import com.bidforsure.tools.supplier.enums.ShiftType;
 import com.bidforsure.tools.supplier.models.Supplier;
+import com.bidforsure.tools.supplier.models.SupplierEquipment;
 import com.bidforsure.tools.users.models.User;
 import com.bidforsure.tools.utils.DateTimeUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -31,6 +33,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -183,7 +186,7 @@ public class LeadDataMapper {
             .build();
     }
 
-    public static LeadItemDetailsResponseDTO mapLeadItemDetailsToMyLeadDetailsResponseDTO(Supplier supplier, LeadItem leadItem) {
+    public static LeadItemDetailsResponseDTO mapLeadItemDetailsToMyLeadDetailsResponseDTO(Supplier supplier, LeadItem leadItem, LeadItemMapping leadItemMapping) {
         LeadItemDetailsResponseDTO leadItemDetailsResponseDTO = mapLeadItemDetailsToResponseDTO(leadItem);
         Lead lead = leadItem.getLead();
         List<SupplierQuoteItem> supplierQuoteItems = Optional.ofNullable(leadItem.getSupplierQuoteItems())
@@ -194,7 +197,9 @@ public class LeadDataMapper {
         leadItemDetailsResponseDTO.setContractType(lead != null ? lead.getContractType() : null);
         leadItemDetailsResponseDTO.setProjectName(lead != null ? lead.getProjectName() : null);
         leadItemDetailsResponseDTO.setProjectType(lead != null ? lead.getProjectType() : null);
-        if (supplierQuoteItems != null && !supplierQuoteItems.isEmpty()) {
+        leadItemDetailsResponseDTO.setSupplierEquipmentId(leadItemMapping != null && leadItemMapping.getSupplierEquipment() != null ? leadItemMapping.getSupplierEquipment().getEquipmentId() : null);
+        leadItemDetailsResponseDTO.setIsSupplierEquipmentImageAvailable(leadItemMapping != null && leadItemMapping.getSupplierEquipment() != null && !CollectionUtils.isEmpty(leadItemMapping.getSupplierEquipment().getImages()) && leadItemMapping.getSupplierEquipment().getImages().stream().anyMatch(image -> ImageType.PRODUCT.equals(image.getImageType())));
+        if (!supplierQuoteItems.isEmpty()) {
             leadItemDetailsResponseDTO.setSupplierQuoteResponse(supplierQuoteItems.stream().map(LeadDataMapper::mapToSupplierQuoteResponse).collect(Collectors.toList()));
         }
         return leadItemDetailsResponseDTO;
