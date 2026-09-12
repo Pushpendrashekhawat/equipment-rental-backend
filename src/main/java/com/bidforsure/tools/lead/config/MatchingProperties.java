@@ -17,7 +17,7 @@ public class MatchingProperties {
     /** Max new supplier mappings created in a single match/expand round. */
     private int maxMatchedSupplierCount = 10;
 
-    /** Portal quotes required before auto-expansion stops. */
+    /** Submitted-quote count is informational only; receiving quotes never parks auto-match. */
     private int minQuotesRequired = 1;
 
     /** Hours to wait after a match round before auto-expanding. */

@@ -10,7 +10,6 @@ import com.bidforsure.tools.lead.models.LeadItem;
 import com.bidforsure.tools.lead.models.LeadItemMapping;
 import com.bidforsure.tools.lead.repositories.LeadItemMappingRepository;
 import com.bidforsure.tools.lead.repositories.LeadItemRepository;
-import com.bidforsure.tools.lead.repositories.SupplierQuoteItemRepository;
 import com.bidforsure.tools.lead.service.matching.LeadItemMatchLock;
 import com.bidforsure.tools.lead.service.matching.MatchingGeoHelper;
 import com.bidforsure.tools.products.models.MasterEquipment;
@@ -46,7 +45,6 @@ public class LeadSupplierMatchingService {
     private final MasterEquipmentRepository masterEquipmentRepository;
     private final LeadItemMappingRepository leadItemMappingRepository;
     private final LeadItemRepository leadItemRepository;
-    private final SupplierQuoteItemRepository supplierQuoteItemRepository;
     private final MatchingProperties matchingProperties;
     private final MatchingGeoHelper matchingGeoHelper;
     private final LeadItemMatchLock leadItemMatchLock;
@@ -109,17 +107,15 @@ public class LeadSupplierMatchingService {
                 return MatchResult.empty("Lead item not eligible");
             }
 
-            refreshMatchingStoppedFromQuotes(leadItem);
-            if (!forceExpand && !bypassQuoteStop && Boolean.TRUE.equals(leadItem.getMatchingStopped())) {
-                log.info("Matching stopped for lead item {} (enough quotes or closed)", leadItemId);
+            refreshMatchingStopForRun(leadItem, forceExpand, bypassQuoteStop);
+            if (leadItem.getMatchingStopReason() == MatchingStopReason.QUOTE_ACCEPTED
+                || (Boolean.TRUE.equals(leadItem.getMatchingStopped()) && !forceExpand && !bypassQuoteStop)) {
+                log.info("Matching stopped for lead item {} (reason={})", leadItemId, leadItem.getMatchingStopReason());
                 return MatchResult.empty("Matching already stopped");
             }
 
             if (forceExpand) {
                 advanceExpansionState(leadItem);
-                clearMatchingStop(leadItem);
-            } else if (bypassQuoteStop) {
-                clearMatchingStop(leadItem);
             }
 
             GeoRing maxRing = Optional.ofNullable(leadItem.getCurrentGeoRing()).orElse(GeoRing.PINCODE);
@@ -327,12 +323,33 @@ public class LeadSupplierMatchingService {
         }
     }
 
-    public void refreshMatchingStoppedFromQuotes(LeadItem leadItem) {
-        long quoteCount = supplierQuoteItemRepository.countResponsesByLeadItemId(leadItem.getLeadItemId());
-        if (quoteCount >= matchingProperties.getMinQuotesRequired()) {
-            leadItem.setMatchingStopped(true);
-            leadItem.setMatchingStopReason(MatchingStopReason.QUOTES_RECEIVED);
+    /**
+     * Parks auto-matching after ops accepts a quote. Does not inspect submitted-quote volume.
+     */
+    public void parkMatchingOnQuoteAccepted(LeadItem leadItem) {
+        leadItem.setMatchingStopped(true);
+        leadItem.setMatchingStopReason(MatchingStopReason.QUOTE_ACCEPTED);
+        leadItemRepository.save(leadItem);
+    }
+
+    /**
+     * Legacy rows parked on quote submit ({@link MatchingStopReason#QUOTES_RECEIVED})
+     * resume auto-match. Never clears {@link MatchingStopReason#QUOTE_ACCEPTED}.
+     */
+    public void clearLegacyQuotesReceivedPark(LeadItem leadItem) {
+        if (leadItem.getMatchingStopReason() == MatchingStopReason.QUOTES_RECEIVED) {
+            clearMatchingStop(leadItem);
             leadItemRepository.save(leadItem);
+        }
+    }
+
+    private void refreshMatchingStopForRun(LeadItem leadItem, boolean forceExpand, boolean bypassQuoteStop) {
+        clearLegacyQuotesReceivedPark(leadItem);
+        if (forceExpand || bypassQuoteStop) {
+            if (leadItem.getMatchingStopReason() != MatchingStopReason.QUOTE_ACCEPTED
+                && leadItem.getItemStatus() != ItemStatus.ACCEPTED) {
+                clearMatchingStop(leadItem);
+            }
         }
     }
 
@@ -344,7 +361,7 @@ public class LeadSupplierMatchingService {
         if (!isLeadMatchEligible(lead)) {
             return false;
         }
-        refreshMatchingStoppedFromQuotes(leadItem);
+        clearLegacyQuotesReceivedPark(leadItem);
         if (Boolean.TRUE.equals(leadItem.getMatchingStopped())) {
             return false;
         }

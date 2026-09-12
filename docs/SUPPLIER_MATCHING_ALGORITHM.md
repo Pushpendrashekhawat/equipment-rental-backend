@@ -43,21 +43,23 @@ If the first batch doesn't yield enough quotes after 2 hours, the system automat
 - Allows suppliers with **fewer units than requested** (partial quantity), though full-quantity suppliers are still ranked first
 - Continues expanding geographically if needed
 
-#### Round 3+ — keep expanding (until park or quotes)
+#### Round 3+ — keep expanding (until park)
 
 Subsequent rounds continue searching for new (not previously matched) suppliers. The same relaxation rules apply. **Automatic** matching stops when any of these is true:
 
-- At least **1 supplier quote** is received (`QUOTES_RECEIVED`)
+- Ops **accepts** a quote on the item (`QUOTE_ACCEPTED`). Submitted quotes never park matching — more quotes is better.
 - A pass maps **0** new suppliers and the search has already reached **NATIONAL** (`NO_SUPPLIERS_FOUND`) — parked by the **system**, not by ops
 - `matchRound` reaches `app.matching.max-auto-expand-rounds` (default **5**) (`MAX_AUTO_ROUNDS`) — also a **system** park
 - Ops marks the lead non-qualified (`NON_QUALIFIED`)
 - The lead/item is cancelled / fulfilled / accepted
 
+`QUOTES_RECEIVED` is a **legacy** stop reason only. Scheduler / expand clears it so matching can resume. It is not written by current quote-submit.
+
 Empty passes still increment `matchRound` but do **not** set `lastMatchedAt`. They no longer retry forever: once NATIONAL + 0 mapped, auto-matching is parked.
 
 ### What suppliers see
 
-Matched suppliers see the lead in their portal (`/supplier/all`). They can view lead details and submit a quote. The first quote stops further automatic expansion (ops can still force-expand if needed).
+Matched suppliers see the lead in their portal (`/supplier/all`). They can view lead details and submit a quote. Auto-matching keeps running after quotes are received so additional suppliers can still quote. It parks when ops accepts a quote (`QUOTE_ACCEPTED`); ops expand does not unpark that reason.
 
 ### Ops controls
 
@@ -154,7 +156,7 @@ is visible before @Async matching loads the lead item.
 | Property | Default | Meaning |
 |---|---|---|
 | `app.matching.max-matched-supplier-count` | `10` | Suppliers per round |
-| `app.matching.min-quotes-required` | `1` | Quotes needed to stop auto-expand |
+| `app.matching.min-quotes-required` | `1` | **Unused.** Not a matching stop or cap. Receiving quotes never parks auto-match. |
 | `app.matching.response-timeout-hours` | `2` | Hours before auto-expand |
 | `app.matching.verified-suppliers-only` | `true` | Only verified suppliers in auto-match |
 | `app.matching.verified-equipment-only` | `false` | When true, only `supplierEquipment.isVerified=true` |
@@ -177,8 +179,8 @@ is visible before @Async matching loads the lead item.
 | `currentGeoRing` | Farthest ring reached so far |
 | `lastMatchedAt` | When the last successful batch was created (drives 2h SLA) |
 | `brandPreferenceRelaxed` | Whether exact model has been opened to capacity range |
-| `matchingStopped` | True when auto-expand is parked (quotes, system exhaust/cap, or non-qualified) |
-| `matchingStopReason` | `QUOTES_RECEIVED` / `NO_SUPPLIERS_FOUND` / `MAX_AUTO_ROUNDS` / `NON_QUALIFIED` |
+| `matchingStopped` | True when auto-expand is parked (quote accepted, system exhaust/cap, or non-qualified) |
+| `matchingStopReason` | `QUOTE_ACCEPTED` / `NO_SUPPLIERS_FOUND` / `MAX_AUTO_ROUNDS` / `NON_QUALIFIED` (`QUOTES_RECEIVED` legacy only) |
 | `preferredBrand` | Optional renter brand preference |
 | `preferredModel` | Optional renter model preference |
 | `preferredYear` | Optional year preference (`2020` / `2020+` / `2018-2022`) — ranking only |
@@ -269,12 +271,14 @@ If `findByProduct` returns no masters, matching falls back to subcategory + unit
 
 ### Quote-stop and system-park lifecycle
 
-1. Supplier submits a quote → `onSupplierQuoteSubmitted` → `matchingStopped` + `QUOTES_RECEIVED` if quote count ≥ `minQuotesRequired`
-2. System park (`NO_SUPPLIERS_FOUND` / `MAX_AUTO_ROUNDS`) also sets `matchingStopped` — **auto** expand stops; this is not an ops action
-3. Scheduler skips parked items
-4. Ops Expand clears park and runs one more automated pass from last round/ring
-5. Ops Assign does not change park flags
-6. No email is sent on park — ops see `matchingStopReason` on the admin lead UI
+1. Supplier submits a quote → `onSupplierQuoteSubmitted` sets item `QUOTED` only. Matching is **not** parked. `minQuotesRequired` is unused.
+2. Ops accepts a quote → `onSupplierQuoteAccepted` → `parkMatchingOnQuoteAccepted` (`QUOTE_ACCEPTED`). Force-expand does not clear this park.
+3. System park (`NO_SUPPLIERS_FOUND` / `MAX_AUTO_ROUNDS`) also sets `matchingStopped` — **auto** expand stops; this is not an ops action
+4. Scheduler skips parked items. Legacy `QUOTES_RECEIVED` rows are unparked on expand/scheduler (`clearLegacyQuotesReceivedPark`).
+5. Ops Expand clears system parks (not `QUOTE_ACCEPTED`) and runs one more automated pass from last round/ring
+6. Ops Assign does not change park flags
+7. Admin list/detail GET is read-only — no park migration on GET
+8. No email is sent on park — ops see `matchingStopReason` on the admin lead UI
 
 ### Files reference
 

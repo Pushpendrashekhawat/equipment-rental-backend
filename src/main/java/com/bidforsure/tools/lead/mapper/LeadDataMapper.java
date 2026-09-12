@@ -547,9 +547,23 @@ public class LeadDataMapper {
     private static AdminLeadItemSummary mapAdminLeadItem(LeadItem item, boolean includeMappings) {
         int mappingCount = item.getEquipmentMappings() == null ? 0 : item.getEquipmentMappings().size();
         List<AdminLeadMappingSummary> mappings = null;
+        List<SupplierQuoteResponse> quotes = null;
         if (includeMappings && item.getEquipmentMappings() != null) {
             mappings = item.getEquipmentMappings().stream()
                 .map(LeadDataMapper::mapAdminLeadMapping)
+                .collect(Collectors.toList());
+        }
+        if (includeMappings && item.getSupplierQuoteItems() != null) {
+            quotes = item.getSupplierQuoteItems().stream()
+                .sorted((a, b) -> {
+                    java.time.LocalDateTime aDate = a.getSubmittedDate() != null ? a.getSubmittedDate() : a.getCreatedDate();
+                    java.time.LocalDateTime bDate = b.getSubmittedDate() != null ? b.getSubmittedDate() : b.getCreatedDate();
+                    if (aDate == null && bDate == null) return 0;
+                    if (aDate == null) return 1;
+                    if (bDate == null) return -1;
+                    return bDate.compareTo(aDate);
+                })
+                .map(LeadDataMapper::mapToAdminSupplierQuoteResponse)
                 .collect(Collectors.toList());
         }
         Product product = item.getProduct();
@@ -589,6 +603,59 @@ public class LeadDataMapper {
             .preferredYear(item.getPreferredYear())
             .mappingCount(mappingCount)
             .mappings(mappings)
+            .quotes(quotes)
+            .build();
+    }
+
+    /** Admin detail quote summary (no nested lead-item recursion). */
+    public static SupplierQuoteResponse mapToAdminSupplierQuoteResponse(SupplierQuoteItem quote) {
+        Supplier supplier = quote.getSupplier();
+        User supplierUser = supplier != null ? supplier.getUser() : null;
+        Lead lead = quote.getLeadItem() != null ? quote.getLeadItem().getLead() : null;
+        Long equipmentId = null;
+        if (quote.getLeadItem() != null && quote.getLeadItem().getEquipmentMappings() != null && supplier != null) {
+            equipmentId = quote.getLeadItem().getEquipmentMappings().stream()
+                .filter(m -> m.getSupplierEquipment() != null
+                    && m.getSupplierEquipment().getSupplier() != null
+                    && m.getSupplierEquipment().getSupplier().getSupplierId() == supplier.getSupplierId())
+                .map(m -> m.getSupplierEquipment().getEquipmentId())
+                .findFirst()
+                .orElse(null);
+        }
+        return SupplierQuoteResponse.builder()
+            .supplierQuoteItemId(quote.getSupplierQuoteItemId())
+            .leadId(lead != null ? lead.getLeadId() : null)
+            .leadNumber(lead != null ? lead.getLeadNumber() : null)
+            .leadItemId(quote.getLeadItem() != null ? quote.getLeadItem().getLeadItemId() : null)
+            .supplierId(supplier != null ? supplier.getSupplierId() : null)
+            .supplierBusinessName(supplier != null ? supplier.getBusinessName() : null)
+            .supplierContactName(supplierUser != null ? supplierUser.getFullName() : null)
+            .supplierPhone(supplierUser != null ? supplierUser.getPhoneNumber() : null)
+            .quantity(quote.getQuantity())
+            .unitRate(quote.getUnitRate())
+            .lineSubtotal(quote.getLineSubtotal())
+            .gstAmount(quote.getGstAmount())
+            .lineTotal(quote.getLineTotal())
+            .discountOffered(quote.getDiscountOffered())
+            .discountPercentage(quote.getDiscountPercentage())
+            .deliveryDays(quote.getDeliveryDays())
+            .paymentTerms(quote.getPaymentTerms())
+            .advancePercentage(quote.getAdvancePercentage())
+            .advanceAmount(quote.getAdvanceAmount())
+            .insuranceIncluded(quote.getInsuranceIncluded())
+            .maintenanceIncluded(quote.getMaintenanceIncluded())
+            .driverIncluded(quote.getDriverIncluded())
+            .additionalNotes(quote.getAdditionalNotes())
+            .quoteStatus(quote.getQuoteStatus())
+            .acceptedDate(quote.getAcceptedDate() != null
+                ? DateTimeUtils.formatDate(quote.getAcceptedDate(), DateTimeUtils.DATE_FORMAT_3) : null)
+            .expiryDate(quote.getExpiryDate() != null
+                ? DateTimeUtils.formatDate(quote.getExpiryDate(), DateTimeUtils.DATE_FORMAT_3) : null)
+            .submittedDate(quote.getSubmittedDate() != null
+                ? DateTimeUtils.formatDate(quote.getSubmittedDate(), DateTimeUtils.DATE_FORMAT_3) : null)
+            .createdDate(quote.getCreatedDate() != null
+                ? DateTimeUtils.formatDate(quote.getCreatedDate(), DateTimeUtils.DATE_FORMAT_3) : null)
+            .supplierEquipmentId(equipmentId)
             .build();
     }
 

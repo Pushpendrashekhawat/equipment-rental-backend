@@ -107,9 +107,17 @@
         </tr>
     </table>
 
-    <p style="margin-top:24px; color:#555;">
-        <strong>Next:</strong> Review the quote in admin and follow up with the supplier / renter as needed.
-        <!-- Admin supplier page deep-link to be added later -->
+    <p style="margin-top:24px;">
+        <a th:href="${reviewUrl}"
+           th:text="'Review lead in admin'"
+           style="display:inline-block;background:#14213D;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:6px;font-weight:bold;">
+            Review lead in admin
+        </a>
+    </p>
+    <p style="margin-top:12px; color:#555; font-size:13px;">
+        Or open: <a th:href="${reviewUrl}" th:text="${reviewUrl}">https://offleet.com/admin/leads/…</a>
+        <br/>
+        <span style="color:#888;">Notification from <span th:text="${siteName}">offleet.com</span></span>
     </p>
 
 </div>

@@ -62,6 +62,9 @@ public interface LeadService {
     /** Ops: manually assign a supplier equipment (may be unverified). */
     MatchActionResponse assignSupplier(Long leadItemId, AssignSupplierRequest request);
 
-    /** Called when a supplier quote is submitted — may stop auto-expand. */
+    /** Called when a supplier quote is submitted — marks item QUOTED; does not park matching. */
     void onSupplierQuoteSubmitted(Long leadItemId);
+
+    /** Called when ops accepts a quote — parks auto-matching for that lead item. */
+    void onSupplierQuoteAccepted(Long leadItemId);
 }

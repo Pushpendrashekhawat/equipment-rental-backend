@@ -1,5 +1,6 @@
 package com.bidforsure.tools.supplier.controllers;
 
+import com.bidforsure.tools.supplier.dtos.AdminQuoteDecisionRequest;
 import com.bidforsure.tools.supplier.dtos.SupplierQuoteRequest;
 import com.bidforsure.tools.supplier.dtos.SupplierQuoteResponse;
 import com.bidforsure.tools.supplier.services.SupplierQuoteService;
@@ -36,5 +37,29 @@ public class SupplierQuotationController {
     @GetMapping("/quotes")
     public ResponseEntity<Page<SupplierQuoteResponse>> getSupplierQuotes(Authentication authentication, @PageableDefault(size = 10) Pageable pageable) {
         return ResponseEntity.ok(supplierQuoteService.getSupplierQuotes((User) authentication.getPrincipal(), pageable));
+    }
+
+    /**
+     * Ops: accept a winning quote. Sibling SUBMITTED/DRAFT quotes on the same item are rejected.
+     * PUT /api/v1/supplier-quotation/admin/{quoteId}/accept
+     */
+    @Secured("ROLE_ADMIN")
+    @PutMapping("/admin/{quoteId}/accept")
+    public ResponseEntity<?> acceptQuote(@PathVariable Long quoteId,
+                                         @RequestBody(required = false) AdminQuoteDecisionRequest request) {
+        SupplierQuoteResponse quote = supplierQuoteService.acceptQuote(quoteId, request);
+        return ResponseModel.success("Quote accepted successfully", quote);
+    }
+
+    /**
+     * Ops: reject a quote.
+     * PUT /api/v1/supplier-quotation/admin/{quoteId}/reject
+     */
+    @Secured("ROLE_ADMIN")
+    @PutMapping("/admin/{quoteId}/reject")
+    public ResponseEntity<?> rejectQuote(@PathVariable Long quoteId,
+                                         @RequestBody(required = false) AdminQuoteDecisionRequest request) {
+        SupplierQuoteResponse quote = supplierQuoteService.rejectQuote(quoteId, request);
+        return ResponseModel.success("Quote rejected successfully", quote);
     }
 }

@@ -1,7 +1,7 @@
 package com.bidforsure.tools.supplier.dtos;
 
 import com.bidforsure.tools.lead.dtos.LeadItemDetailsResponseDTO;
-import com.bidforsure.tools.lead.enums.BidStatus;
+import com.bidforsure.tools.lead.enums.SupplierQuoteStatus;
 import com.bidforsure.tools.lead.enums.PaymentTerms;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Builder;
@@ -19,8 +19,13 @@ import java.time.LocalDateTime;
 public class SupplierQuoteResponse {
 
     private Long supplierQuoteItemId;
+    private Long leadId;
+    private String leadNumber;
     private Long leadItemId;
     private Long supplierId;
+    private String supplierBusinessName;
+    private String supplierContactName;
+    private String supplierPhone;
     private Integer quantity;
     private Double unitRate;
     private Double lineSubtotal;
@@ -36,7 +41,7 @@ public class SupplierQuoteResponse {
     private Boolean maintenanceIncluded;
     private Boolean driverIncluded;
     private String additionalNotes;
-    private BidStatus bidStatus;
+    private SupplierQuoteStatus quoteStatus;
     private String acceptedDate;
     private String expiryDate;
     private String submittedDate;

@@ -1,6 +1,7 @@
 package com.bidforsure.tools.lead.models;
 
-import com.bidforsure.tools.lead.enums.BidStatus;
+import com.bidforsure.tools.lead.enums.SupplierQuoteStatus;
+import com.bidforsure.tools.lead.enums.SupplierQuoteStatusConverter;
 import com.bidforsure.tools.lead.enums.PaymentTerms;
 import com.bidforsure.tools.supplier.models.Supplier;
 import jakarta.persistence.*;
@@ -95,10 +96,10 @@ public class SupplierQuoteItem implements Serializable {
     @Column(columnDefinition = "TEXT")
     private String additionalNotes;
 
-    @Column(nullable = false)
-    @Enumerated(EnumType.STRING)
+    @Column(name = "bid_status", nullable = false)
+    @Convert(converter = SupplierQuoteStatusConverter.class)
     @Builder.Default
-    private BidStatus bidStatus = BidStatus.PENDING;
+    private SupplierQuoteStatus quoteStatus = SupplierQuoteStatus.DRAFT;
 
     @Column
     private LocalDateTime acceptedDate;

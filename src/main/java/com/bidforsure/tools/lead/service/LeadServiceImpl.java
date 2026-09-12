@@ -479,12 +479,22 @@ public class LeadServiceImpl implements LeadService {
         if (leadItem == null) {
             return;
         }
-        leadSupplierMatchingService.refreshMatchingStoppedFromQuotes(leadItem);
-        if (Boolean.TRUE.equals(leadItem.getMatchingStopped())
-            && leadItem.getItemStatus() == ItemStatus.MATCHED) {
+        // Submitted quotes never park auto-matching.
+        if (leadItem.getItemStatus() == ItemStatus.MATCHED
+            || leadItem.getItemStatus() == ItemStatus.REQUESTED) {
             leadItem.setItemStatus(ItemStatus.QUOTED);
             leadItemRepository.save(leadItem);
         }
+    }
+
+    @Override
+    @Transactional
+    public void onSupplierQuoteAccepted(Long leadItemId) {
+        LeadItem leadItem = leadItemRepository.findById(leadItemId).orElse(null);
+        if (leadItem == null) {
+            return;
+        }
+        leadSupplierMatchingService.parkMatchingOnQuoteAccepted(leadItem);
     }
 
     @Override
