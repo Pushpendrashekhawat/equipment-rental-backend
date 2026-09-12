@@ -1,5 +1,6 @@
 package com.bidforsure.tools.lead.dtos;
 
+import com.bidforsure.tools.supplier.dtos.SupplierQuoteResponse;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -46,4 +47,6 @@ public class AdminLeadItemSummary {
     private String preferredYear;
     private Integer mappingCount;
     private List<AdminLeadMappingSummary> mappings;
+    /** Populated on admin detail (includeMappings); newest first. */
+    private List<SupplierQuoteResponse> quotes;
 }

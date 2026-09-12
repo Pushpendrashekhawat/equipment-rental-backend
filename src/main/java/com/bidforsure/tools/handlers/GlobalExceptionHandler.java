@@ -137,12 +137,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Object> handleNoSuchElementException(NoSuchElementException exception) {
         Map<String, Object> response = new HashMap<>();
         response.put("status", "fail");
-        response.put("message", "ITEM NOT FOUND");
+        response.put("message", exception.getMessage() != null ? exception.getMessage() : "ITEM NOT FOUND");
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
     @ExceptionHandler(BadRequestException.class)
-    public ResponseEntity<Object> handleNoSuchElementException(BadRequestException exception) {
+    public ResponseEntity<Object> handleBadRequestException(BadRequestException exception) {
         Map<String, Object> response = new HashMap<>();
         response.put("status", "BAD REQUEST");
         response.put("message", exception.getMessage());

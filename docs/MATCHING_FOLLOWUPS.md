@@ -32,9 +32,9 @@ Track deferred work from the matching rewrite review. Address these after the co
 - **Open:** Product rules for how ops-assigned suppliers interact with SLA expand, batch caps, and quote-stop.
 
 ### 5. Quote counting semantics
-- **Status:** TBD
-- **Issue:** Stop condition counts quote rows (`QUOTED`/`ACCEPTED`), not distinct suppliers.
-- **Decide:** `COUNT(*)` vs `COUNT(DISTINCT supplier_id)`; whether ops-recorded quotes count.
+- **Status:** Done (product: do not park on received quotes)
+- **Done:** Auto-match parks only on **accept** (`QUOTE_ACCEPTED`). Submitted-quote volume and `min-quotes-required` do not stop expand.
+- **Open:** If a received-quote cap is needed later, define count semantics (`COUNT(*)` vs distinct supplier) then — not as a matching stop today.
 
 ### 6. Candidate loading / memory
 - **Status:** TBD (explain done; optimize later)
@@ -61,5 +61,5 @@ Track deferred work from the matching rewrite review. Address these after the co
 - Speculative density/capacity JSON removed — Product min/max only
 - Empty rounds do not set `lastMatchedAt` (no false 2h wait)
 - Qualify idempotent once `matchRound > 0`
-- Quote submit → `QUOTED` + `onSupplierQuoteSubmitted` stop signal
+- Quote submit → item `QUOTED` only (does not park). Quote accept → `QUOTE_ACCEPTED` park
 - Match exceptions rethrown (transaction rollback)
