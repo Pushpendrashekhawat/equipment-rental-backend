@@ -1,5 +1,7 @@
 package com.bidforsure.tools.lead.service;
 
+import com.bidforsure.tools.cartCheckout.repositories.CartRepo;
+import com.bidforsure.tools.cartCheckout.services.CartService;
 import com.bidforsure.tools.enums.AddressType;
 import com.bidforsure.tools.lead.dtos.*;
 import com.bidforsure.tools.lead.enums.GeoRing;
@@ -76,6 +78,8 @@ public class LeadServiceImpl implements LeadService {
     private final AddressRepository addressRepository;
     private final LeadSupplierMatchingService leadSupplierMatchingService;
     private final MatchingGeoHelper matchingGeoHelper;
+    private final CartRepo cartRepo;
+    private final CartService cartService;
 
     @Override
     @Transactional(readOnly = true)
@@ -171,6 +175,7 @@ public class LeadServiceImpl implements LeadService {
         lead.setItems(leadItems);
         Lead savedLead = saveLeadWithLeadNumberRetry(lead);
         LeadPayment leadPayment = leadPaymentRepository.save(LeadDataMapper.mapToLeadPaymentInitialValues(savedLead, request));
+        cartRepo.findByUser(user).ifPresent(cartService::clearCart);
         razorpayService.createPaymentLink(savedLead, leadPayment);
 
         // Matching is gated on QUALIFIED — ops must qualify the lead first.

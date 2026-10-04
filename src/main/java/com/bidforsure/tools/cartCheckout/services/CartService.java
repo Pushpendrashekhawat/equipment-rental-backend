@@ -1,25 +1,22 @@
 package com.bidforsure.tools.cartCheckout.services;
 
+import com.bidforsure.tools.cartCheckout.dto.AddCartItemRequest;
+import com.bidforsure.tools.cartCheckout.dto.UpdateCartItemRequest;
 import com.bidforsure.tools.cartCheckout.models.Cart;
-
-import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
 
 public interface CartService {
-    void addToCart(Cart cart);
 
-    void updateCount(Cart cart);
+    Cart addToCart(AddCartItemRequest request, String guestCartId);
 
-    void remove(long cartId);
+    Cart updateCartItem(Long cartItemId, UpdateCartItemRequest request, String guestCartId);
 
-    List<Cart> cartByUserId(long userId);
+    void removeCartItem(Long cartItemId, String guestCartId);
 
-    void updateCart(Cart existingCart);
+    Cart getCurrentUserCart(String guestCartId);
 
-    Cart getById(long cartId);
+    void clearCart(String guestCartId);
 
-    List<Cart> getByIds(List<Long> cartIds);
-
-    void updateAll(List<Cart> updatedCart);
-
-    Cart saveCart(Cart cart);
+    @Transactional
+    void clearCart(Cart cart);
 }

@@ -50,33 +50,34 @@ public class CheckoutServiceImpl implements CheckoutService {
     @Transactional
     @Override
     public CheckoutDetails saveCheckout(CheckoutDetails checkoutDetails) {
-        CheckoutValidation.validateCheckoutRequest(checkoutDetails);
-        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        List<Cart> carts = cartService.getByIds(checkoutDetails.getCartIds());
-        if (carts == null || carts.isEmpty()) {
-            throw new IllegalStateException(AppConstant.INVALID_CART_ID);
-        }
-        carts.forEach(cart -> cart.setCheckout(true));
-
-        List<Long> cartIds = carts.stream().map(Cart::getCartId).toList();
-        List<CartItemProjection> cartItems = productRepo.findCartItemsByCartIds(cartIds);
-        checkoutDetails.setCartDetails(carts);
-
-        updateUserDetails(user, checkoutDetails);
-        userService.updateUser(user);
-        CheckoutDetails saved = checkoutRepository.save(checkoutDetails);
-        cartService.updateAll(carts);
-        double amount = saved.isPartial() ? saved.getPartialAmount() : saved.getSubTotal();
-        String paymentLink = razorpayService.createLink(saved, amount);
-        saved.setBankPaymentLink(paymentLink);
-        saved.setTotalAmountPay(amount);
-        checkoutRepository.save(saved);
-
-        Map<String, Object> mailData = new HashMap<>();
-        mailData.put(AppConstant.CHECKOUT, saved);
-        mailData.put("cartItems", cartItems);
-        emailService.sendMail(emailService.getSalesEmail().trim(), AppConstant.NEW_CHECKOUT_SUBMITTED + saved.getPhoneNumber(), "order-create-notification", mailData, null);
-        return saved;
+//        CheckoutValidation.validateCheckoutRequest(checkoutDetails);
+//        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+//        List<Cart> carts = cartService.getByIds(checkoutDetails.getCartIds());
+//        if (carts == null || carts.isEmpty()) {
+//            throw new IllegalStateException(AppConstant.INVALID_CART_ID);
+//        }
+//        carts.forEach(cart -> cart.setCheckout(true));
+//
+//        List<Long> cartIds = carts.stream().map(Cart::getCartId).toList();
+//        List<CartItemProjection> cartItems = productRepo.findCartItemsByCartIds(cartIds);
+//        checkoutDetails.setCartDetails(carts);
+//
+//        updateUserDetails(user, checkoutDetails);
+//        userService.updateUser(user);
+//        CheckoutDetails saved = checkoutRepository.save(checkoutDetails);
+//        cartService.updateAll(carts);
+//        double amount = saved.isPartial() ? saved.getPartialAmount() : saved.getSubTotal();
+//        String paymentLink = razorpayService.createLink(saved, amount);
+//        saved.setBankPaymentLink(paymentLink);
+//        saved.setTotalAmountPay(amount);
+//        checkoutRepository.save(saved);
+//
+//        Map<String, Object> mailData = new HashMap<>();
+//        mailData.put(AppConstant.CHECKOUT, saved);
+//        mailData.put("cartItems", cartItems);
+//        emailService.sendMail(emailService.getSalesEmail().trim(), AppConstant.NEW_CHECKOUT_SUBMITTED + saved.getPhoneNumber(), "order-create-notification", mailData, null);
+//        return saved;
+        return null;
     }
 
 

@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 public class DateTimeUtils {
     private static final Logger LOG = LoggerFactory.getLogger(DateTimeUtils.class);
@@ -54,6 +55,19 @@ public class DateTimeUtils {
             return date.format(formatter);
         } catch (IllegalArgumentException e) {
             LOG.error("Invalid date time format pattern: {} {} ", format, e);
+            return null;
+        }
+    }
+
+    public static LocalDateTime parseDate(String date, String format) {
+        if (date == null || date.isBlank()) {
+            return null;
+        }
+        try {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(format);
+            return LocalDateTime.parse(date, formatter);
+        } catch (DateTimeParseException | IllegalArgumentException e) {
+            LOG.error("Invalid date/time value or format: date={}, format={}", date, format, e);
             return null;
         }
     }

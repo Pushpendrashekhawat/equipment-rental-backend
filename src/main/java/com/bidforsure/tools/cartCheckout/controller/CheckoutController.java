@@ -77,7 +77,7 @@ public class CheckoutController {
     public ResponseEntity<?> getCheckoutById(@PathVariable long checkoutId) {
         try {
             CheckoutDetails checkout = this.checkoutService.getById(checkoutId);
-            checkout.setCartDetails(this.cartService.getByIds(checkout.getCartIds()));
+//            checkout.setCartDetails(this.cartService.getByIds(checkout.getCartIds()));
             return ResponseModel.success(AppConstant.CHECKOUT_FETCHED, checkout);
         } catch (Exception e) {
             throw new RuntimeException(AppConstant.CHECKOUT_ID_NOT_FOUND);

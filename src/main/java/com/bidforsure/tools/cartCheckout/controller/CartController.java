@@ -1,83 +1,83 @@
 package com.bidforsure.tools.cartCheckout.controller;
 
+import com.bidforsure.tools.cartCheckout.dto.AddCartItemRequest;
+import com.bidforsure.tools.cartCheckout.dto.UpdateCartItemRequest;
 import com.bidforsure.tools.cartCheckout.models.Cart;
 import com.bidforsure.tools.cartCheckout.services.CartService;
 import com.bidforsure.tools.constant.AppConstant;
-import com.bidforsure.tools.products.services.ProductServices;
 import com.bidforsure.tools.utils.ResponseModel;
-import lombok.AllArgsConstructor;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @RestController
-@CrossOrigin
-@RequestMapping("cart")
-@AllArgsConstructor
+@RequestMapping("/cart")
+@RequiredArgsConstructor
 @Slf4j
+@CrossOrigin
 public class CartController {
 
-    private CartService cartService;
-    private ProductServices productServices;
+    private final CartService cartService;
 
-
-    @PostMapping("add")
-    ResponseEntity<?> addProductInCart(@RequestBody Cart cart) {
-
-        try {
-            if (cart.getUserId() < 1) return ResponseModel.error(AppConstant.USER_ID_REQUIRED);
-            if (cart.getProductId() < 1) return ResponseModel.error(AppConstant.PRODUCT_ID_REQUIRED);
-            if (cart.getStartDate() == null) return ResponseModel.error(AppConstant.START_DATE_REQUIRED);
-            if (cart.getEndDate() == null) return ResponseModel.error(AppConstant.END_DATE_REQUIRED);
-            if (cart.getLocation() == null || cart.getLocation().isEmpty())
-                return ResponseModel.error(AppConstant.LOCATION_REQUIRED);
-
-            cart.setCount(Math.max(cart.getCount(), 1));
-            this.cartService.addToCart(cart);
-
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        return ResponseModel.created(AppConstant.PRODUCT_ADD_TO_CART);
+    /**
+     * Add a product to the authenticated user's cart.
+     */
+    @PostMapping("/items")
+    public ResponseEntity<?> addToCart(@Valid @RequestBody AddCartItemRequest request, @RequestParam(value = "Guest-Cart-Id", required = false) String guestCartId) {
+        log.info("Adding product {} to cart", request.getProductId());
+        Cart cart = cartService.addToCart(request, guestCartId);
+        return ResponseModel.success(AppConstant.PRODUCT_ADD_TO_CART, cart);
     }
 
-    @PostMapping("updateCount")
-    ResponseEntity<?> updateProductCountInCart(@RequestBody Cart cart) {
-        if (cart.getCartId() < 1) return ResponseModel.error(AppConstant.CART_ID_REQUIRED);
-        else if (cart.getCount() < 1) return ResponseModel.error(AppConstant.COUNT_REQUIRED);
-        else {
-            this.cartService.updateCount(cart);
-            return ResponseModel.created(AppConstant.COUNT_UPDATED);
+    /**
+     * Update an existing cart item.
+     */
+    @PutMapping("/items/{cartItemId}")
+    public ResponseEntity<?> updateCartItem(@PathVariable Long cartItemId, @Valid @RequestBody UpdateCartItemRequest request, @RequestParam(value = "Guest-Cart-Id", required = false) String guestCartId) {
+        if (cartItemId == null || cartItemId < 1) {
+            return ResponseModel.error(AppConstant.CART_ITEM_ID_REQUIRED);
         }
+        log.info("Updating cart item {}", cartItemId);
+        Cart cart = cartService.updateCartItem(cartItemId, request, guestCartId);
+        return ResponseModel.success(AppConstant.CART_UPDATED, cart);
     }
 
-    @DeleteMapping("remove/{cartId}")
-    ResponseEntity<?> removeCart(@PathVariable long cartId) {
-        try {
-            this.cartService.remove(cartId);
-            return ResponseModel.success(AppConstant.PRODUCT_REMOVED);
-        } catch (Exception e) {
-            throw new RuntimeException(AppConstant.CART_ID_NOT_FOUND);
+    /**
+     * Remove a specific item from the authenticated user's cart.
+     */
+    @DeleteMapping("/items/{cartItemId}")
+    public ResponseEntity<?> removeCartItem(@PathVariable Long cartItemId, @RequestParam(value = "Guest-Cart-Id", required = false) String guestCartId) {
+        if (cartItemId == null || cartItemId < 1) {
+            return ResponseModel.error(AppConstant.CART_ITEM_ID_REQUIRED);
         }
+        log.info("Removing cart item {}", cartItemId);
+        cartService.removeCartItem(cartItemId, guestCartId);
+
+        return ResponseModel.success(AppConstant.PRODUCT_REMOVED);
     }
 
-    @GetMapping("list/{userId}")
-    ResponseEntity<?> cartByUserId(@PathVariable long userId) {
-        try {
-            List<Cart> cartList = this.cartService.cartByUserId(userId);
-            List<Cart> cartListWithPro = new ArrayList<>();
-            for (Cart item : cartList) {
-                item.setProduct(this.productServices.getById(item.getProductId()));
-                cartListWithPro.add(item);
-            }
-            return ResponseModel.success(AppConstant.CARTS_LIST, cartListWithPro);
-        } catch (Exception e) {
-            throw new RuntimeException(AppConstant.CART_ID_NOT_FOUND);
+    /**
+     * Get the authenticated user's cart.
+     */
+    @PostMapping
+    public ResponseEntity<?> getCart(@RequestParam(value = "Guest-Cart-Id", required = false) String guestCartId) {
+        log.debug("Fetching cart for authenticated user");
+        Cart cart = cartService.getCurrentUserCart(guestCartId);
+        if (cart.getUser() == null) {
+            return ResponseModel.success(AppConstant.GUEST_CART, cart);
         }
+        return ResponseModel.success(AppConstant.CART_REGISTERED, cart);
     }
 
-
+    /**
+     * Clear all items from the authenticated user's cart.
+     */
+    @DeleteMapping("/clear")
+    public ResponseEntity<?> clearCart(@RequestParam(value = "Guest-Cart-Id", required = false) String guestCartId) {
+        log.info("Clearing authenticated user's cart");
+        cartService.clearCart(guestCartId);
+        return ResponseModel.success(AppConstant.CART_CLEARED);
+    }
 }

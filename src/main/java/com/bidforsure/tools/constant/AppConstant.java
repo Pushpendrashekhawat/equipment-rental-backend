@@ -1,6 +1,11 @@
 package com.bidforsure.tools.constant;
 
 public class AppConstant {
+    public static final String CART_UPDATED = "Cart updated successfully";
+    public static final String CART_ITEM_ID_REQUIRED = "Cart item ID is required for update";
+    public static final String GUEST_CART = "Guest cart";
+    public static final String CART_CLEARED = "Cart cleared successfully";
+
     private AppConstant() {
     }
     public static final String SEND_OTP_DISABLED = "send.otp.disabled";
@@ -105,7 +110,7 @@ public class AppConstant {
     public static final String COUNT_UPDATED = "count updated";
     public static final String PRODUCT_REMOVED = "Product removed";
     public static final String CART_ID_NOT_FOUND = "CartId not found";
-    public static final String CARTS_LIST = "Carts List";
+    public static final String CART_REGISTERED = "Registered Cart";
     public static final String CONTACT_US_SEARCH_LIST = "ContactUs search List";
     public static final String PRICES_REQUIRED = "Prices are required for rental products";
     public static final String PRODUCT_ADD_SUCCESS = "Product added successfully";
