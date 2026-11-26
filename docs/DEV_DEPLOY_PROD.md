@@ -191,13 +191,23 @@ ssh offleet-prod-fe 'pm2 logs frontend --lines 50 --nostream'
 
 ---
 
+## Tomcat JVM memory (ops)
+
+Prod OOM (Nov 2026) was **`OutOfMemoryError: Metaspace`**, not heap. `jcmd <pid> VM.metaspace` showed ~118 MB used against `MaxMetaspaceSize=128m`.
+
+Required flags (see [deploy/tomcat-setenv.sh.example](../deploy/tomcat-setenv.sh.example)):
+
+`-Xms256m -Xmx512m -XX:+UseG1GC -XX:MetaspaceSize=128m -XX:MaxMetaspaceSize=256m`
+
+Apply on the server, then restart a **single** JVM as `tomcat`. Do not run `startup.sh` while another Bootstrap process is still alive.
+
 ## Do not change (contact ops)
 
 - `/etc/offleet-backend.env` (DB, JWT, Razorpay **live** keys, mail)
-- `/opt/tomcat/bin/setenv.sh`
 - Nginx / Certbot / firewall
 - PostgreSQL
 - DNS records
+- `/opt/tomcat/bin/setenv.sh` secrets/profile wiring — **except** the memory flags above when ops is applying the Metaspace fix
 
 ---
 
@@ -206,6 +216,7 @@ ssh offleet-prod-fe 'pm2 logs frontend --lines 50 --nostream'
 | Symptom | Check |
 |---------|--------|
 | API `502` | Tomcat down — BE deploy step 3 + `catalina.out` |
+| `OutOfMemoryError: Metaspace` | Raise `MaxMetaspaceSize` to 256m in `setenv.sh` (see JVM memory section). Kill duplicate `java` processes before restart. |
 | Site `502` | `ssh offleet-prod-fe 'pm2 ls'` — frontend on port 3000 |
 | FE hits UAT API | Wrong `API_DOMAIN` — rebuild with prod URL |
 | Payments wrong env | Backend env / Razorpay keys — **ops only** |

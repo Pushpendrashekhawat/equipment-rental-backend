@@ -35,6 +35,7 @@ import java.util.stream.Collectors;
 public class ProductController {
     private ProductServices productServices;
     private ModelMapper mapper;
+    private ObjectMapper objectMapper;
 
     /**
      * Convert Product entity to ProductResponseModel with category and subcategory IDs
@@ -109,9 +110,8 @@ public class ProductController {
                 }
             }
             product.setImages(productImages);
-            ObjectMapper mapper = new ObjectMapper();
             if (!request.isEnquiry()) {
-                List<ProductPrice> pricesList = mapper.readValue(request.getPrices(), new TypeReference<List<ProductPrice>>() {});
+                List<ProductPrice> pricesList = objectMapper.readValue(request.getPrices(), new TypeReference<List<ProductPrice>>() {});
                 pricesList.forEach(item -> item.setProduct(product));
                 product.setPrices(pricesList);
             } else {
@@ -254,8 +254,7 @@ public class ProductController {
             product.setId(productId);
             applyWriteRequestFields(product, request);
 
-            ObjectMapper mapper = new ObjectMapper();
-            List<ProductPrice> pricesList = mapper.readValue(
+            List<ProductPrice> pricesList = objectMapper.readValue(
                 request.getPrices() != null ? request.getPrices() : "[]",
                 new TypeReference<>() {});
             if (pricesList == null || pricesList.isEmpty()) {

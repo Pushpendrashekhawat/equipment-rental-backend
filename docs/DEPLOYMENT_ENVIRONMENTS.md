@@ -136,16 +136,18 @@ Tomcat’s `catalina.sh` uses **`/bin/sh`**, not bash. Use POSIX syntax:
 
 **File:** `{tomcat}/bin/setenv.sh`
 
+Canonical example: [deploy/tomcat-setenv.sh.example](../deploy/tomcat-setenv.sh.example).
+
 ```sh
 #!/bin/sh
-. /home/tomact10/.env
-export CATALINA_OPTS="-Dspring.profiles.active=uat"
+. /etc/offleet-backend.env
+export CATALINA_OPTS="-Dspring.profiles.active=prod -Dspring.mail.test-connection=false -Xms256m -Xmx512m -XX:+UseG1GC -XX:MetaspaceSize=128m -XX:MaxMetaspaceSize=256m -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/opt/tomcat/logs"
 ```
 
-- Replace `uat` with `prod` on production.
-- Use **`.`** to load `.env`, not `source`.
-- Optional: add `-Dspring.mail.test-connection=false` here if you prefer JVM flags over `application-*.properties`.
+- Replace `prod` with `uat` on UAT. Use **`.`** to load `.env`, not `source`.
+- **`MaxMetaspaceSize` must be at least 256m.** This app sits at ~118 MB metaspace after warmup. `128m` causes `OutOfMemoryError: Metaspace` (seen on prod Nov 2026). That is class metadata, not heap; do not raise `-Xmx` for that error.
 - `chmod +x setenv.sh`
+- After changing `setenv.sh`, restart **one** Tomcat JVM (`shutdown.sh` / confirm no leftover `java`, then `startup.sh` as the `tomcat` user). Two JVMs on a 4 GB droplet will OOM the box.
 
 ---
 
@@ -273,6 +275,8 @@ rm -rf /path/to/tomcat/webapps/ROOT
 | Symptom | Likely cause |
 |---------|----------------|
 | `source: not found` in `setenv.sh` | Use `#!/bin/sh` and `. /path/.env` |
+| `OutOfMemoryError: Metaspace` | `MaxMetaspaceSize` too low (128m). Set 256m in `setenv.sh` (see §7). Confirm with `jcmd <pid> VM.metaspace` — used ~118 MB at rest is expected. |
+| API hung / pending with two `java` processes | Kill both Tomcats, start one as `tomcat`. `startup.sh` does not stop the previous JVM. |
 | `MailSenderValidatorAutoConfiguration` / mail errors at startup | SMTP wrong or blocked; use UAT-style exclude + `test-connection=false`, or fix SMTP |
 | Wrong database | Profile not active or wrong `spring.datasource.url` in profile file |
 | Two apps fighting | Multiple WARs under `webapps/`; keep only `ROOT.war` unless you intend multiple contexts |

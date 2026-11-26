@@ -70,8 +70,7 @@ public class RazorpayServiceImpl implements RazorpayService {
             // RestTemplate
             RestTemplate restTemplate = new RestTemplate();
             ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
-            ObjectMapper mapper = new ObjectMapper();
-            JsonNode rootNode = mapper.readTree(response.getBody());
+            JsonNode rootNode = objectMapper.readTree(response.getBody());
 
             savedCheckoutDetails.setCheckoutStatus("PENDING");
             savedCheckoutDetails.setOrderId(orderId);

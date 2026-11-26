@@ -1,0 +1,22 @@
+#!/bin/sh
+# Copy to {tomcat}/bin/setenv.sh and point the .env path at the real secrets file.
+# Tomcat catalina.sh uses /bin/sh — POSIX only (use `.`, not `source`).
+#
+# Prod (Nov 2026): Spring Boot 3.4 + Hibernate 6 uses ~118 MB metaspace at rest.
+# MaxMetaspaceSize=128m leaves ~10 MB headroom and causes OutOfMemoryError: Metaspace.
+# Heap OOM was not the failure; do not raise -Xmx unless heap dumps show it.
+
+. /etc/offleet-backend.env
+
+export CATALINA_OPTS="\
+-Dspring.profiles.active=prod \
+-Dspring.mail.test-connection=false \
+-Xms256m \
+-Xmx512m \
+-XX:+UseG1GC \
+-XX:MetaspaceSize=128m \
+-XX:MaxMetaspaceSize=256m \
+-XX:+HeapDumpOnOutOfMemoryError \
+-XX:HeapDumpPath=/opt/tomcat/logs"
+
+# UAT: change spring.profiles.active=uat and keep the same memory flags.

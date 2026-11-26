@@ -189,10 +189,14 @@ ssh offleet-uat-fe 'pm2 logs frontend --lines 50 --nostream'
 
 ---
 
+## Tomcat JVM memory
+
+Keep the same heap/metaspace flags as prod (`MaxMetaspaceSize=256m`). See [deploy/tomcat-setenv.sh.example](../deploy/tomcat-setenv.sh.example) (`spring.profiles.active=uat`).
+
 ## Do not change (contact ops)
 
 - `/etc/offleet-backend.env`
-- `/opt/tomcat/bin/setenv.sh`
+- `/opt/tomcat/bin/setenv.sh` except memory flags when applying the Metaspace fix
 - Nginx / Certbot / firewall
 - PostgreSQL data or credentials
 - DNS records
@@ -204,6 +208,7 @@ ssh offleet-uat-fe 'pm2 logs frontend --lines 50 --nostream'
 | Symptom | Check |
 |---------|--------|
 | API `502` / connection refused | Tomcat not up — BE deploy step 3 + logs |
+| `OutOfMemoryError: Metaspace` | `MaxMetaspaceSize=256m` in `setenv.sh`; one Tomcat JVM only |
 | Site `502` | FE not on port 3000 — `ssh offleet-uat-fe 'pm2 ls'` |
 | FE calls wrong API | Rebuild FE with correct `API_DOMAIN` |
 | `Permission denied (publickey)` | SSH key not in `authorized_keys` — ask ops |

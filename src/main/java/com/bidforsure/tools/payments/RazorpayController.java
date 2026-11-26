@@ -23,14 +23,14 @@ public class RazorpayController {
 
     private CheckoutService checkoutService;
     private LeadPaymentRepository leadPaymentRepository;
+    private ObjectMapper objectMapper;
 
     @PostMapping
     RequestEntity<?> webhookResponse(@RequestBody String webhookResponse) {
         try {
             log.debug("Razorpay webhook raw payload: {}", webhookResponse);
 
-            ObjectMapper mapper = new ObjectMapper();
-            JsonNode rootNode = mapper.readTree(webhookResponse);
+            JsonNode rootNode = objectMapper.readTree(webhookResponse);
 
             String orderStatus = rootNode
                     .path("payload")
